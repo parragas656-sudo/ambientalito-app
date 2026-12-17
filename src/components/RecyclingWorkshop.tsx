@@ -1,27 +1,16 @@
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { 
-  Sparkles, 
-  Droplet, 
-  HelpCircle, 
-  Compass, 
-  ArrowRight, 
-  CheckCircle2, 
-  ShieldAlert, 
-  Trash2, 
-  VolumeX, 
-  Volume2,
-  ThumbsUp,
-  RotateCcw
-} from "lucide-react";
+import { motion } from "motion/react";
+import WorkshopStage from "./game/WorkshopStage";
+import { Confetti } from "./game/Effects";
+import { getAudioContext } from "./game/audio";
+import { Droplet, ArrowRight, CheckCircle2, VolumeX, Volume2 } from "lucide-react";
 
 // Web Audio API Retro Sound Effects Synthesizer
 const playSynthSound = (type: "rinse" | "crush" | "cap" | "success" | "wrong" | "click", muted: boolean) => {
   if (muted) return;
   try {
-    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioContextClass) return;
-    const ctx = new AudioContextClass();
+    const ctx = getAudioContext();
+    if (!ctx) return;
     const now = ctx.currentTime;
 
     if (type === "click") {
@@ -154,7 +143,7 @@ const WORKSHOP_ITEMS: WorkshopItem[] = [
     initialState: {
       cleanPercent: 20,
       isCrushed: false,
-      isCapped: false,
+      isCapped: true,
     },
     steps: [
       {
@@ -272,6 +261,22 @@ const WORKSHOP_ITEMS: WorkshopItem[] = [
   }
 ];
 
+const ACTION_UI: Record<StepInfo["actionType"], { hint: string; button: string }> = {
+  uncap: { hint: "Toca la tapa del envase o usa el botón.", button: "Quitar la tapa" },
+  rinse: { hint: "Mantén presionado el grifo, el envase o este botón.", button: "Lavar" },
+  crush: { hint: "Toca el envase 5 veces para aplastarlo.", button: "¡Aplastar!" },
+  cap: { hint: "Toca la tapa que está sobre el mesón.", button: "Poner la tapa" },
+  fold_lid: { hint: "Dobla la tapa hacia adentro para que nadie se corte.", button: "Doblar la tapa" },
+  skip: { hint: "El vidrio no se aplasta: al romperse deja astillas que cortan.", button: "Entendido, sigo con cuidado" },
+  sort: { hint: "Toca el tacho para depositar el envase limpio.", button: "Depositar" },
+};
+
+const REBORN: Record<string, { icon: string; text: string }> = {
+  pet_bottle: { icon: "👕", text: "El PET reciclado puede convertirse en fibra para ropa o en nuevos envases." },
+  glass_beer: { icon: "🫙", text: "El vidrio limpio se funde para fabricar nuevos frascos y botellas." },
+  tin_can: { icon: "🚲", text: "El metal recuperado puede volver como latas nuevas, piezas o herramientas." },
+};
+
 export default function RecyclingWorkshop({ 
   onPurityChange, 
   onRewardStars 
@@ -292,53 +297,57 @@ export default function RecyclingWorkshop({
   const [isCrushed, setIsCrushed] = useState<boolean>(false);
   const [lidIsFolded, setLidIsFolded] = useState<boolean>(false);
   const [crushClicks, setCrushClicks] = useState<number>(0);
-  const [isSquishing, setIsSquishing] = useState<boolean>(false);
   
   const [isRinsing, setIsRinsing] = useState<boolean>(false);
   const [showExplanation, setShowExplanation] = useState<boolean>(false);
   const [feedbackMsg, setFeedbackMsg] = useState<string>("");
   const [gameFinished, setGameFinished] = useState<boolean>(false);
-  const [purityRewardAdded, setPurityRewardAdded] = useState<boolean>(false);
 
   // Load selected item
   const selectedItem = WORKSHOP_ITEMS[activeItemIndex] || WORKSHOP_ITEMS[0];
   const stepToUse = selectedItem.steps[currentStepIndex] ? currentStepIndex : 0;
   const currentStep = selectedItem.steps[stepToUse];
 
-  // Sync state with selected item initial attributes on switch
-  useEffect(() => {
-    setCleanPercent(selectedItem.initialState.cleanPercent);
-    setIsCapped(selectedItem.initialState.isCapped);
-    setIsCrushed(selectedItem.initialState.isCrushed);
-    setLidIsFolded(selectedItem.initialState.lidIsFolded || false);
+  const resetTo = (item: WorkshopItem) => {
+    setCleanPercent(item.initialState.cleanPercent);
+    setIsCapped(item.initialState.isCapped);
+    setIsCrushed(item.initialState.isCrushed);
+    setLidIsFolded(item.initialState.lidIsFolded || false);
     setCrushClicks(0);
+    setIsRinsing(false);
     setCurrentStepIndex(0);
     setShowExplanation(false);
     setFeedbackMsg("");
     setGameFinished(false);
-    setPurityRewardAdded(false);
-  }, [activeItemIndex]);
+  };
 
-  // Rinse Interval
+  // Lavado: avanza mientras se mantiene presionado
   useEffect(() => {
-    let interval: any = null;
-    if (isRinsing) {
-      interval = setInterval(() => {
-        setCleanPercent((prev) => {
-          if (prev >= 100) {
-            setIsRinsing(false);
-            playSynthSound("success", muted);
-            setFeedbackMsg(currentStep.helpTip);
-            setShowExplanation(true);
-            return 100;
-          }
-          playSynthSound("rinse", muted);
-          return Math.min(100, prev + 10);
-        });
-      }, 150);
-    }
+    if (!isRinsing) return;
+    let tick = 0;
+    const interval = setInterval(() => {
+      if (tick++ % 2 === 0) playSynthSound("rinse", muted);
+      setCleanPercent((prev) => Math.min(100, prev + 4));
+    }, 100);
     return () => clearInterval(interval);
-  }, [isRinsing, currentStepIndex, muted]);
+  }, [isRinsing, muted]);
+
+  const completeStep = () => {
+    setFeedbackMsg(currentStep.helpTip);
+    setShowExplanation(true);
+  };
+
+  useEffect(() => {
+    if (cleanPercent < 100 || !isRinsing) return;
+    setIsRinsing(false);
+    playSynthSound("success", muted);
+    completeStep();
+  }, [cleanPercent, isRinsing]);
+
+  const setRinse = (active: boolean) => {
+    if (active && (currentStep.actionType !== "rinse" || showExplanation)) return;
+    setIsRinsing(active);
+  };
 
   const handleNextStep = () => {
     playSynthSound("click", muted);
@@ -360,71 +369,53 @@ export default function RecyclingWorkshop({
     }
   };
 
-  const handleUncapAction = () => {
-    setIsCapped(false);
-    playSynthSound("cap", muted);
-    setFeedbackMsg(currentStep.helpTip);
-    setShowExplanation(true);
-  };
-
-  const handleCapAction = () => {
-    setIsCapped(true);
-    playSynthSound("cap", muted);
-    setFeedbackMsg(currentStep.helpTip);
-    setShowExplanation(true);
-  };
-
-  const handleFoldLidAction = () => {
-    setLidIsFolded(true);
-    playSynthSound("cap", muted);
-    setFeedbackMsg(currentStep.helpTip);
-    setShowExplanation(true);
-  };
-
-  const handleCrushAction = () => {
-    setIsSquishing(true);
-    setTimeout(() => setIsSquishing(false), 120);
-
-    if (crushClicks < 4) {
-      setCrushClicks((prev) => prev + 1);
-      playSynthSound("crush", muted);
-    } else {
-      setIsCrushed(true);
-      playSynthSound("success", muted);
-      setFeedbackMsg(currentStep.helpTip);
-      setShowExplanation(true);
+  // Ejecuta la acción del paso actual; sirve para la escena y para los botones
+  const performAction = () => {
+    if (showExplanation || gameFinished) return;
+    switch (currentStep.actionType) {
+      case "uncap":
+        setIsCapped(false);
+        playSynthSound("cap", muted);
+        completeStep();
+        break;
+      case "cap":
+        setIsCapped(true);
+        playSynthSound("cap", muted);
+        completeStep();
+        break;
+      case "fold_lid":
+        setLidIsFolded(true);
+        playSynthSound("cap", muted);
+        completeStep();
+        break;
+      case "crush":
+        playSynthSound("crush", muted);
+        if (crushClicks < 4) {
+          setCrushClicks(crushClicks + 1);
+        } else {
+          setIsCrushed(true);
+          playSynthSound("success", muted);
+          completeStep();
+        }
+        break;
+      case "skip":
+      case "sort":
+        playSynthSound("success", muted);
+        completeStep();
+        break;
     }
-  };
-
-  const handleSkipAction = () => {
-    playSynthSound("success", muted);
-    setFeedbackMsg(currentStep.helpTip);
-    setShowExplanation(true);
-  };
-
-  const handleSortAction = () => {
-    playSynthSound("success", muted);
-    setFeedbackMsg(currentStep.helpTip);
-    setShowExplanation(true);
   };
 
   const resetItem = () => {
     playSynthSound("click", muted);
-    setCleanPercent(selectedItem.initialState.cleanPercent);
-    setIsCapped(selectedItem.initialState.isCapped);
-    setIsCrushed(selectedItem.initialState.isCrushed);
-    setLidIsFolded(selectedItem.initialState.lidIsFolded || false);
-    setCrushClicks(0);
-    setCurrentStepIndex(0);
-    setShowExplanation(false);
-    setFeedbackMsg("");
-    setGameFinished(false);
+    resetTo(selectedItem);
   };
 
-  // Switch between items
+  // Cambiar de envase
   const handleItemSelect = (index: number) => {
     playSynthSound("click", muted);
     setActiveItemIndex(index);
+    resetTo(WORKSHOP_ITEMS[index]);
   };
 
   return (
@@ -499,404 +490,85 @@ export default function RecyclingWorkshop({
       {/* THE WORKBENCH LABORATORY */}
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         
-        {/* VISUAL WRAPPER CARD - 5 COLS */}
-        <div id="workbench-visual-stage" className="lg:col-span-5 bg-gradient-to-b from-stone-800 to-stone-900 border-4 border-slate-900 rounded-[28px] p-4 flex flex-col items-center justify-between min-h-[300px] relative shadow-[4px_4px_0px_rgba(15,23,42,1)] overflow-hidden">
-          <div className="absolute inset-0 bg-black/10 pointer-events-none z-0 bg-[radial-gradient(#ffffff_10%,transparent_10%)] bg-[size:16px_16px] opacity-5" />
-          
-          {/* Header info */}
-          <div className="w-full flex justify-between items-center z-10">
-            <span className="text-[8px] font-black text-white bg-slate-700/80 border-2 border-slate-900 px-2 py-0.5 rounded-full uppercase tracking-widest shadow-sm">
-              🔬 LABORATORIO RECICLA
-            </span>
-            <span className="text-[9px] font-mono text-yellow-300 font-extrabold">
-              Estado: {gameFinished ? "Listo 💚" : "Preparando ⚙️"}
-            </span>
-          </div>
-
-          {/* FAUCET SYSTEM */}
-          {currentStep.actionType === "rinse" && (
-            <div className="absolute top-[34px] left-1/2 -translate-x-1/2 z-30 flex flex-col items-center">
-              {/* El grifo/llave de agua interactivo */}
-              <motion.button
-                onPointerDown={() => setIsRinsing(true)}
-                onPointerUp={() => setIsRinsing(false)}
-                onPointerLeave={() => setIsRinsing(false)}
-                onTouchStart={() => setIsRinsing(true)}
-                onTouchEnd={() => setIsRinsing(false)}
-                animate={isRinsing ? { scale: 0.95 } : { scale: [1, 1.05, 1] }}
-                transition={isRinsing ? { duration: 0.1 } : { repeat: Infinity, duration: 1.5 }}
-                className={`w-14 h-14 rounded-full bg-cyan-500 border-4 border-slate-900 flex items-center justify-center shadow-[0_4px_10px_rgba(0,0,0,0.3)] cursor-pointer select-none touch-manipulation active:bg-cyan-600 relative overflow-visible ${
-                  isRinsing ? "ring-4 ring-yellow-400" : "animate-pulse"
-                }`}
-                title="Mantén pulsado para lavar"
-              >
-                <span className="text-3xl select-none">🚰</span>
-                
-                {/* Indicación flotante para pulsar */}
-                {!isRinsing && (
-                  <span className="absolute -bottom-8 bg-yellow-400 border-2 border-slate-900 text-[8px] font-black text-slate-800 px-1.5 py-0.5 rounded shadow whitespace-nowrap animate-bounce leading-none">
-                    👉 MANTÉN PRESIONADO AQUÍ CON EL DEDO
-                  </span>
-                )}
-              </motion.button>
-
-              {/* Animación del chorro de agua limpia */}
-              {isRinsing && (
-                <div className="flex flex-col items-center pointer-events-none mt-1">
-                  <div className="w-2.5 bg-sky-300/80 h-28 animate-pulse border-x border-cyan-400" />
-                  <div className="flex gap-1">
-                    <span className="text-xs animate-ping">🫧</span>
-                    <span className="text-sm animate-bounce text-sky-200">💧</span>
-                    <span className="text-xs animate-ping">🫧</span>
-                  </div>
-                </div>
-              )}
+        {/* ESCENA ILUSTRADA */}
+        <div id="workbench-visual-stage" className="lg:col-span-5 bg-emerald-50 border-4 border-slate-900 rounded-[28px] relative shadow-[4px_4px_0px_rgba(15,23,42,1)] overflow-hidden self-start w-full max-w-md mx-auto">
+          <WorkshopStage
+            itemId={selectedItem.id}
+            action={currentStep.actionType}
+            clean={cleanPercent}
+            capped={isCapped}
+            crushed={isCrushed}
+            crushClicks={crushClicks}
+            folded={lidIsFolded}
+            rinsing={isRinsing}
+            stepDone={showExplanation || gameFinished}
+            onAction={performAction}
+            onRinse={setRinse}
+          />
+          {/* Avance y limpieza */}
+          <div className="absolute top-2.5 inset-x-3 flex items-center justify-between gap-3 pointer-events-none">
+            <div className="flex gap-1.5" aria-label={`Paso ${stepToUse + 1} de ${selectedItem.steps.length}`}>
+              {selectedItem.steps.map((_, i) => (
+                <motion.span
+                  key={i}
+                  className="h-2.5 rounded-full border-2 border-slate-900"
+                  initial={false}
+                  animate={{ width: i === stepToUse ? 26 : 10, backgroundColor: i < stepToUse || (i === stepToUse && showExplanation) || gameFinished ? "#22c55e" : i === stepToUse ? "#fbbf24" : "#ffffff" }}
+                />
+              ))}
             </div>
-          )}
-
-          {/* THE SECT CONTAINER MATERIAL ITEM DESIGN REPRESENTATION */}
-          <div className="my-auto relative flex flex-col items-center justify-center min-h-[200px] z-10">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={`${selectedItem.id}-${isCrushed}-${isCapped}-${cleanPercent}`}
-                initial={{ scale: 0.8, opacity: 0, rotate: -5 }}
-                animate={{ scale: 1, opacity: 1, rotate: 0 }}
-                exit={{ scale: 0.8, opacity: 0 }}
-                transition={{ duration: 0.3 }}
-                className="relative flex flex-col items-center"
-              >
-                 {/* 1. Plastico bottle representation */}
-                 {selectedItem.id === "pet_bottle" && (
-                   <div className="relative flex flex-col items-center animate-fade-in">
-                     {/* Bottle cap floating or on top */}
-                     {isCapped ? (
-                       <motion.button 
-                         onClick={currentStep.actionType === "uncap" ? handleUncapAction : undefined}
-                         onPointerDown={currentStep.actionType === "uncap" ? handleUncapAction : undefined}
-                         onTouchStart={currentStep.actionType === "uncap" ? handleUncapAction : undefined}
-                         animate={currentStep.actionType === "uncap" ? { scale: [1, 1.1, 1], rotate: [0, -3, 3, 0] } : {}}
-                         transition={currentStep.actionType === "uncap" ? { repeat: Infinity, duration: 1.5 } : {}}
-                         className="w-16 h-10 -my-3 z-30 outline-none flex items-center justify-center relative touch-manipulation cursor-pointer"
-                       >
-                         {/* El tapón visual ampliado para dedos grandes */}
-                         <div className={`w-11 h-4 bg-blue-600 rounded-lg border-2 border-slate-900 shadow-sm flex items-center justify-center transition-all ${
-                           currentStep.actionType === "uncap" ? "ring-4 ring-yellow-400 active:bg-blue-700 animate-pulse" : ""
-                         }`}>
-                           <span className="text-[6.5px] font-black text-white pointer-events-none">TAPA</span>
-                         </div>
-                         {currentStep.actionType === "uncap" && (
-                           <span className="absolute -top-7 bg-yellow-400 border-2 border-slate-900 text-[8px] font-black text-slate-900 px-1.5 py-0.5 rounded shadow whitespace-nowrap animate-bounce leading-none">
-                             👉 ¡PÚLSA CON EL DEDO!
-                           </span>
-                         )}
-                       </motion.button>
-                     ) : (
-                       <div className="w-16 h-4 relative flex items-center justify-center">
-                         {/* Cap lying dirty side */}
-                         <motion.button 
-                           onClick={currentStep.actionType === "cap" ? handleCapAction : undefined}
-                           onPointerDown={currentStep.actionType === "cap" ? handleCapAction : undefined}
-                           onTouchStart={currentStep.actionType === "cap" ? handleCapAction : undefined}
-                           className="absolute -top-16 -left-16 text-3xl select-none z-30 filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] focus:outline-none bg-transparent border-0 p-2 cursor-pointer touch-manipulation hover:scale-110 active:scale-95 flex items-center justify-center"
-                           title="Tapa plástica suelta"
-                         >
-                           <span className="relative flex flex-col items-center">
-                             {/* Un tapón plástico azul 3D diseñado con Tailwind */}
-                             <div className="w-12 h-8 bg-blue-600 rounded-lg border-2 border-slate-900 shadow-md flex flex-col items-center justify-center relative hover:bg-blue-700 active:scale-95 transition-all p-0.5">
-                               <div className="w-9 h-1.5 bg-blue-400 rounded-sm border-b border-blue-700 mb-0.5" />
-                               <span className="text-[7.5px] font-black text-white leading-none uppercase tracking-tight">TAPA PET</span>
-                             </div>
-                             {currentStep.actionType === "cap" && (
-                               <span className="absolute -top-8 bg-yellow-400 border-2 border-slate-900 text-[8px] font-black text-slate-900 px-1.5 py-0.5 rounded shadow whitespace-nowrap animate-bounce leading-none">
-                                 👉 ¡TAPAR CON EL DEDO!
-                               </span>
-                             )}
-                           </span>
-                         </motion.button>
-                       </div>
-                     )}
-
-                     {/* Bottleneck mouth */}
-                     <div 
-                       onClick={currentStep.actionType === "cap" ? handleCapAction : undefined}
-                       onPointerDown={currentStep.actionType === "cap" ? handleCapAction : undefined}
-                       onTouchStart={currentStep.actionType === "cap" ? handleCapAction : undefined}
-                       className={`w-10 h-6 -mb-2 z-10 transition-colors flex items-center justify-center ${
-                         currentStep.actionType === "cap" ? "cursor-pointer bg-yellow-250 animate-pulse ring-4 ring-yellow-400" : "bg-sky-200/50"
-                       } border-x-2 border-t-2 border-slate-900`} 
-                     >
-                       {currentStep.actionType === "cap" && (
-                         <span className="text-[6px] font-black text-yellow-900 animate-ping">🕳️</span>
-                       )}
-                     </div>
-
-                     {/* Bottle body */}
-                     <motion.div
-                       onClick={currentStep.actionType === "crush" ? handleCrushAction : undefined}
-                       onPointerDown={currentStep.actionType === "crush" ? handleCrushAction : undefined}
-                       onTouchStart={currentStep.actionType === "crush" ? handleCrushAction : undefined}
-                       animate={
-                         isCrushed 
-                           ? { scaleY: 0.45, scaleX: 1.3, rotate: 3 } 
-                           : isSquishing 
-                             ? { scaleY: 0.75, scaleX: 1.15 } 
-                             : { scaleY: 1, scaleX: 1 }
-                       }
-                       transition={{ type: "spring", stiffness: 350, damping: 15 }}
-                       className={`w-20 h-32 border-4 border-slate-900 origin-bottom rounded-t-xl rounded-b-2xl flex flex-col items-center justify-between p-1.5 shadow-inner transition-colors duration-500 relative select-none touch-manipulation ${
-                         cleanPercent >= 90 ? "bg-sky-200/20" : "bg-yellow-900/40"
-                       } ${currentStep.actionType === "crush" && !isCrushed ? "cursor-pointer hover:brightness-105 ring-4 ring-amber-400 active:scale-95" : ""}`}
-                     >
-                       {currentStep.actionType === "crush" && !isCrushed && (
-                         <span className="absolute -top-9 bg-amber-400 border-2 border-slate-900 text-[8.5px] font-black text-slate-900 px-2 py-0.5 rounded shadow whitespace-nowrap animate-bounce leading-none z-15">
-                           👉 ¡TOCA LA BOTELLA REPETIDAMENTE!
-                         </span>
-                       )}
-                       {/* Soda residue spots */}
-                      {cleanPercent < 90 && (
-                        <div className="absolute inset-0 bg-yellow-950/25 blur-sm rounded-lg m-2 pointer-events-none flex flex-col items-center justify-center">
-                          <span className="text-[10px] text-amber-950 font-black tracking-widest opacity-80 uppercase bg-yellow-500/20 px-1 rounded">SUCIO 🤢</span>
-                        </div>
-                      )}
-
-                      {/* Sparkles on clean */}
-                      {cleanPercent >= 100 && (
-                        <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-                          <span className="text-xl animate-pulse">✨</span>
-                        </div>
-                      )}
-
-                      {/* Brand Label */}
-                      <div className="w-full bg-blue-500 border-2 border-slate-900 py-1 rounded text-center shadow-sm select-none">
-                        <span className="text-[8px] font-black text-white uppercase block leading-none">PEPETO PET</span>
-                        <span className="text-[6px] font-bold text-blue-100 block mt-0.5 font-mono">100% Reciclable</span>
-                      </div>
-
-                      {/* Water Volume status bar interior */}
-                      <div className="w-full h-4 bg-sky-300/40 border border-slate-900/50 rounded-md overflow-hidden relative">
-                        <div 
-                          className="h-full bg-cyan-400/80 transition-all duration-300" 
-                          style={{ width: `${cleanPercent}%` }}
-                        />
-                        <span className="absolute inset-0 flex items-center justify-center text-[6.5px] font-black text-slate-800">
-                          LIMPIEZA: {cleanPercent}%
-                        </span>
-                      </div>
-                    </motion.div>
-                  </div>
-                )}
-
-                {/* 2. Glass Jar representation */}
-                {selectedItem.id === "glass_beer" && (
-                  <div className="relative flex flex-col items-center">
-                    {/* Metal cap on top or separate */}
-                    {isCapped ? (
-                      <motion.button 
-                        onClick={currentStep.actionType === "uncap" ? handleUncapAction : undefined}
-                        onPointerDown={currentStep.actionType === "uncap" ? handleUncapAction : undefined}
-                        onTouchStart={currentStep.actionType === "uncap" ? handleUncapAction : undefined}
-                        animate={currentStep.actionType === "uncap" ? { scale: [1, 1.1, 1], rotate: [0, -3, 3, 0] } : {}}
-                        transition={currentStep.actionType === "uncap" ? { repeat: Infinity, duration: 1.5 } : {}}
-                        className={`w-12 h-3.5 bg-yellow-500 rounded-t-md border-2 border-slate-900 z-20 shadow text-[6px] flex items-center justify-center text-amber-955 font-black outline-none relative touch-manipulation ${
-                          currentStep.actionType === "uncap" ? "cursor-pointer ring-4 ring-yellow-400 active:bg-yellow-600 animate-pulse" : ""
-                        }`}
-                      >
-                        <span>METAL</span>
-                        {currentStep.actionType === "uncap" && (
-                          <span className="absolute -top-7 bg-yellow-400 border-2 border-slate-900 text-[8px] font-black text-slate-900 px-1.5 py-0.5 rounded shadow whitespace-nowrap animate-bounce leading-none">
-                            👉 ¡PÚLSA CON EL DEDO!
-                          </span>
-                        )}
-                      </motion.button>
-                    ) : (
-                      <div className="h-0 w-12 relative">
-                        <motion.button
-                          onClick={currentStep.actionType === "cap" ? handleCapAction : undefined}
-                          onPointerDown={currentStep.actionType === "cap" ? handleCapAction : undefined}
-                          onTouchStart={currentStep.actionType === "cap" ? handleCapAction : undefined}
-                          className="absolute -top-14 -left-14 text-2xl select-none z-30 filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] bg-transparent border-0 p-0 cursor-pointer touch-manipulation"
-                          title="Tapa metálica separada"
-                        >
-                          <span className="relative flex flex-col items-center">
-                            {/* Chapa metálica dorada de diseño 3D */}
-                            <div className="w-12 h-8 bg-amber-500 rounded-lg border-2 border-slate-900 shadow-md flex flex-col items-center justify-center relative hover:bg-amber-600 active:scale-95 transition-all p-0.5">
-                              <div className="w-9 h-1.5 bg-amber-300 rounded-sm border-b border-amber-600 mb-0.5" />
-                              <span className="text-[7.5px] font-black text-slate-900 leading-none uppercase tracking-tight">TAPA METAL</span>
-                            </div>
-                            {currentStep.actionType === "cap" && (
-                              <span className="absolute -top-8 bg-yellow-400 border-2 border-slate-900 text-[8px] font-black text-slate-900 px-1.5 py-0.5 rounded shadow whitespace-nowrap animate-bounce leading-none">
-                                👉 ¡TAPAR CON EL DEDO!
-                              </span>
-                            )}
-                          </span>
-                        </motion.button>
-                      </div>
-                    )}
-
-                    {/* Jar neck */}
-                    <div className="w-8 h-3.5 bg-emerald-150/40 border-x-2 border-t-2 border-slate-900 z-10" />
-
-                    {/* Jar jar body */}
-                    <div
-                      className={`w-24 h-28 border-4 border-slate-900 rounded-3xl flex flex-col items-center justify-between p-2 shadow-inner transition-colors duration-500 relative ${
-                        cleanPercent >= 90 ? "bg-teal-200/20" : "bg-red-950/40"
-                      }`}
-                    >
-                      {/* Jam dark residue */}
-                      {cleanPercent < 90 && (
-                        <div className="absolute inset-x-2 bottom-2 h-1/2 bg-red-800/60 blur-sm rounded-lg pointer-events-none flex flex-col items-center justify-center">
-                          <span className="text-[8px] bg-red-100 text-red-900 px-1 py-0.5 rounded font-black tracking-widest uppercase">MERMELADA 🍓</span>
-                        </div>
-                      )}
-
-                      {/* Sparkles */}
-                      {cleanPercent >= 100 && (
-                        <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-                          <span className="text-xl animate-spin">✨</span>
-                        </div>
-                      )}
-
-                      {/* Logo tag */}
-                      <div className="w-16 bg-white/90 border border-slate-900 py-0.5 rounded shadow-sm text-center select-none mt-2">
-                        <span className="text-[7px] font-black text-rose-800 uppercase block leading-none">LUPITA GLAS</span>
-                      </div>
-
-                      {/* Cleanliness bar */}
-                      <div className="w-full h-3 bg-teal-300/20 border border-slate-900/50 rounded-md overflow-hidden relative mt-auto">
-                        <div 
-                          className="h-full bg-emerald-400/80 transition-all duration-300" 
-                          style={{ width: `${cleanPercent}%` }}
-                        />
-                        <span className="absolute inset-0 flex items-center justify-center text-[6px] font-extrabold text-slate-900 leading-none">
-                          LAVADO: {cleanPercent}%
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* 3. Tin Can representation */}
-                {selectedItem.id === "tin_can" && (
-                  <div className="relative flex flex-col items-center">
-                    
-                    {/* Metal sharp lid */}
-                    {isCapped && (
-                      <motion.button 
-                        onClick={currentStep.actionType === "fold_lid" && !lidIsFolded ? handleFoldLidAction : undefined}
-                        onPointerDown={currentStep.actionType === "fold_lid" && !lidIsFolded ? handleFoldLidAction : undefined}
-                        onTouchStart={currentStep.actionType === "fold_lid" && !lidIsFolded ? handleFoldLidAction : undefined}
-                        animate={lidIsFolded 
-                          ? { rotateX: 90, y: 4, scaleX: 0.9 } 
-                          : (currentStep.actionType === "fold_lid" ? { scale: [1, 1.05, 1], rotate: [-1, 2, -1] } : { rotate: [-1, 2, -1] })
-                        }
-                        transition={lidIsFolded ? {} : { repeat: Infinity, duration: 2 }}
-                        className={`w-18 h-4 border-2 border-slate-900 z-20 bg-slate-400 rounded-t-full shadow relative flex items-center justify-center outline-none touch-manipulation ${
-                          currentStep.actionType === "fold_lid" && !lidIsFolded ? "cursor-pointer ring-4 ring-yellow-400 active:bg-slate-500" : ""
-                        }`}
-                      >
-                        <span className="text-[5px] font-black text-white tracking-widest uppercase">
-                          {lidIsFolded ? "PLEGADO" : "⚠️ TAPA FILOSA"}
-                        </span>
-                        {currentStep.actionType === "fold_lid" && !lidIsFolded && (
-                          <span className="absolute -top-7 bg-yellow-400 border-2 border-slate-900 text-[8px] font-black text-slate-900 px-1.5 py-0.5 rounded shadow whitespace-nowrap animate-bounce leading-none overflow-visible">
-                            👉 ¡PLEGAR CON EL DEDO!
-                          </span>
-                        )}
-                      </motion.button>
-                    )}
-
-                    {/* Can cylindrical body */}
-                    <motion.div
-                      animate={isCrushed ? { scaleY: 0.4, scaleX: 1.2, skewX: 5 } : {}}
-                      className={`w-20 h-28 border-4 border-slate-900 rounded-xl flex flex-col items-center justify-between p-2 shadow-inner transition-colors duration-500 relative ${
-                        cleanPercent >= 90 ? "bg-slate-300" : "bg-amber-900/40"
-                      }`}
-                    >
-                      {/* Oil tomato rest */}
-                      {cleanPercent < 90 && (
-                        <div className="absolute inset-1 m-1 bg-amber-950/40 rounded-lg blur-xs pointer-events-none flex flex-col items-center justify-center">
-                          <span className="text-[9px] bg-yellow-400 text-slate-950 px-1 rounded font-black tracking-wider uppercase">GRASA 🥫</span>
-                        </div>
-                      )}
-
-                      {/* Sparkles */}
-                      {cleanPercent >= 100 && (
-                        <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-                          <span className="text-xl">⭐</span>
-                        </div>
-                      )}
-
-                      {/* Brand label wrapper */}
-                      <div className="w-full bg-slate-700 text-stone-200 border border-slate-950 py-1 rounded text-center leading-none">
-                        <span className="text-[8px] font-black uppercase">MANOLO ATÚN</span>
-                      </div>
-
-                      {/* Cleanliness progress bar inside */}
-                      <div className="w-full h-3 bg-slate-200/50 border border-slate-900/40 rounded overflow-hidden relative">
-                        <div 
-                          className="h-full bg-blue-400 transition-all duration-300" 
-                          style={{ width: `${cleanPercent}%` }}
-                        />
-                        <span className="absolute inset-0 flex items-center justify-center text-[6px] font-black text-slate-800">
-                          SALSAS: {100 - cleanPercent}%
-                        </span>
-                      </div>
-                    </motion.div>
-                  </div>
-                )}
-              </motion.div>
-            </AnimatePresence>
-
-            {/* Simulated Workbench shadow */}
-            <div className="w-36 h-3 bg-black/30 rounded-full blur-xs mt-3" />
+            <div className="flex items-center gap-1.5 bg-white/90 border-2 border-slate-900 rounded-full pl-2 pr-2.5 py-1">
+              <Droplet className="w-3.5 h-3.5 text-sky-500 fill-sky-400" />
+              <div className="w-16 h-2 bg-slate-200 rounded-full overflow-hidden">
+                <motion.div className="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full" initial={false} animate={{ width: `${cleanPercent}%` }} transition={{ duration: 0.2 }} />
+              </div>
+              <span className="text-[10px] font-black text-slate-800 tabular-nums">{cleanPercent}%</span>
+            </div>
           </div>
 
-          {/* Sparkles / Confetti celebration on finish */}
+          {/* Celebración final */}
           {gameFinished && (
             <motion.div 
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center p-4 text-center z-30"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="absolute inset-0 bg-gradient-to-b from-emerald-500 to-teal-700 flex flex-col items-center justify-center p-5 text-center z-30 overflow-hidden"
             >
-              <div className="w-14 h-14 rounded-full bg-yellow-400 border-4 border-slate-900 flex items-center justify-center text-3xl mb-2 animate-bounce shadow-[2px_2px_0px_rgba(15,23,42,1)]">
-                ⭐
+              <motion.div
+                aria-hidden="true"
+                className="absolute left-1/2 top-[34%] w-[680px] h-[680px] -ml-[340px] -mt-[340px] opacity-25"
+                style={{ background: "repeating-conic-gradient(#fef08a 0deg 12deg, transparent 12deg 24deg)", borderRadius: "50%" }}
+                animate={{ rotate: 360 }}
+                transition={{ repeat: Infinity, duration: 40, ease: "linear" }}
+              />
+              <Confetti count={44} spread={200} />
+              <div className="relative flex items-center justify-center gap-3 mb-3 text-5xl">
+                <motion.span initial={{ scale: 0, rotate: -120 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 170, damping: 11 }}>{selectedItem.icon}</motion.span>
+                <motion.span className="text-3xl text-white font-black" initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 }}>➜</motion.span>
+                <motion.span className="text-6xl" initial={{ scale: 0 }} animate={{ scale: [0, 1.4, 1] }} transition={{ delay: 0.6, duration: 0.55 }}>{REBORN[selectedItem.id].icon}</motion.span>
               </div>
-              <h4 className="text-sm font-black text-yellow-350 uppercase tracking-widest">
-                ¡ENVASADO PERFECTO!
-              </h4>
-              <p className="text-[10px] font-bold text-white max-w-[180px] leading-relaxed mt-1">
-                Remitiste un resto 100% sano. Ambientalito te premia con:
+              <h4 className="relative text-lg font-black text-white leading-tight">¡Listo para reciclar!</h4>
+              <p className="relative text-xs font-semibold text-emerald-50 max-w-[230px] leading-relaxed mt-1">
+                {REBORN[selectedItem.id].text}
               </p>
-              <div className="flex gap-2.5 my-2">
-                <span className="text-[10px] font-black text-slate-900 bg-yellow-300 border-2 border-slate-900 px-3 py-1 rounded-full uppercase shadow-[1.5px_1.5px_0px_rgba(255,255,255,1)]">
-                  ⭐ +25 Estrellas
-                </span>
-                <span className="text-[10px] font-black text-white bg-emerald-600 border-2 border-slate-900 px-3 py-1 rounded-full uppercase shadow-[1.5px_1.5px_0px_rgba(15,23,42,1)]">
-                  🌊 +15% Pureza
-                </span>
+              <div className="relative flex gap-2 my-3">
+                {["⭐ +25 estrellas", "🌊 +15 % pureza"].map((t, i) => (
+                  <motion.span key={t} initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.85 + i * 0.15, type: "spring", stiffness: 260, damping: 14 }} className="text-[11px] font-black text-slate-900 bg-yellow-300 border-2 border-slate-900 px-3 py-1.5 rounded-full shadow-[2px_2px_0px_rgba(15,23,42,1)]">
+                    {t}
+                  </motion.span>
+                ))}
               </div>
-              <p className="text-[9px] text-slate-350">
-                ¡Mira cómo el lago de tu mascota se torna más cristalino y verde!
-              </p>
-              <div className="flex gap-2 mt-3 w-full">
+              <div className="relative flex gap-2 w-full max-w-xs">
                 <button
                   onClick={resetItem}
                   type="button"
-                  className="flex-1 py-1 px-2.5 bg-slate-700 text-white rounded-xl border-2 border-slate-900 text-[9px] font-bold uppercase hover:bg-slate-650 cursor-pointer shadow-[1.5px_1.5px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 leading-none"
+                  className="flex-1 py-2.5 px-2.5 bg-slate-800 text-white rounded-xl border-2 border-slate-900 text-[11px] font-bold uppercase hover:bg-slate-650 cursor-pointer shadow-[1.5px_1.5px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 leading-none"
                 >
                   Nuevo Intento
                 </button>
                 <button
-                  onClick={() => {
-                    playSynthSound("click", muted);
-                    if (activeItemIndex < WORKSHOP_ITEMS.length - 1) {
-                      setActiveItemIndex((prev) => prev + 1);
-                    } else {
-                      setActiveItemIndex(0);
-                    }
-                  }}
+                  onClick={() => handleItemSelect((activeItemIndex + 1) % WORKSHOP_ITEMS.length)}
                   type="button"
-                  className="flex-1 py-1 px-2.5 bg-yellow-400 text-slate-900 rounded-xl border-2 border-slate-900 text-[9px] font-black uppercase hover:bg-yellow-350 cursor-pointer shadow-[1.5px_1.5px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 leading-none"
+                  className="flex-1 py-2.5 px-2.5 bg-yellow-400 text-slate-900 rounded-xl border-2 border-slate-900 text-[11px] font-black uppercase hover:bg-yellow-350 cursor-pointer shadow-[1.5px_1.5px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 leading-none"
                 >
                   Siguiente envase
                 </button>
@@ -940,7 +612,7 @@ export default function RecyclingWorkshop({
 
                 <div className="bg-white border-2 border-slate-900 p-3 rounded-xl text-left shadow-[2px_2px_0px_rgba(15,23,42,1)]">
                   <p className="text-[10.5px] font-medium text-slate-800 leading-relaxed">
-                    💡 <strong>Sabb-Tip:</strong> {feedbackMsg}
+                    💡 <strong>Consejo:</strong> {feedbackMsg}
                   </p>
                 </div>
 
@@ -954,148 +626,44 @@ export default function RecyclingWorkshop({
                 </button>
               </motion.div>
             ) : (
-              <div className="w-full flex flex-col items-center justify-center gap-4 relative z-10">
-                {/* DYNAMIC ACTION RENDERING BOUND TO CURRENT ACTIONTYPE */}
-                
-                {/* 1. Rinsing holds button */}
-                {currentStep.actionType === "rinse" && (
-                  <div className="flex flex-col items-center gap-3 w-full">
-                    <span className="text-xs font-black text-slate-400 block text-center uppercase tracking-wider">
-                      Mantén presionado el botón manguera para verter agua limpia:
-                    </span>
-                    <motion.button
-                      onPointerDown={() => setIsRinsing(true)}
-                      onPointerUp={() => setIsRinsing(false)}
-                      onPointerLeave={() => setIsRinsing(false)}
-                      onTouchStart={() => setIsRinsing(true)}
-                      onTouchEnd={() => setIsRinsing(false)}
-                      whileTap={{ scale: 0.95 }}
-                      type="button"
-                      className="w-24 h-24 rounded-full bg-sky-400 border-4 border-slate-900 flex flex-col items-center justify-center hover:bg-sky-350 shadow-[4px_4px_0px_rgba(15,23,42,1)] select-none cursor-merge outline-none active:bg-cyan-400"
-                    >
-                      <Droplet className="w-8 h-8 text-white stroke-[2.5] fill-white animate-bounce" />
-                      <span className="text-[9px] font-black text-slate-950 uppercase tracking-tight mt-1">¡LAVAR!</span>
-                    </motion.button>
-                    <span className="text-[8px] font-bold text-slate-500 italic block">
-                      (Mantén pulsado o presiona para alimentar el agua)
-                    </span>
-                  </div>
-                )}
+              <div className="w-full flex flex-col items-center gap-3 relative z-10 text-center">
+                <p className="text-xs font-bold text-slate-700 leading-snug">{ACTION_UI[currentStep.actionType].hint}</p>
 
-                {/* 2. Uncap click */}
-                {currentStep.actionType === "uncap" && (
-                  <div className="flex flex-col items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-600 block text-center">
-                      Haz clic en girar tapa para separar los componentes del envase:
-                    </span>
-                    <button
-                      onClick={handleUncapAction}
-                      type="button"
-                      className="py-3 px-6 bg-yellow-400 border-4 border-slate-900 rounded-2xl text-xs font-black uppercase hover:bg-yellow-350 cursor-pointer shadow-[3px_3px_0px_rgba(15,23,42,1)] active:translate-x-0.5 active:translate-y-0.5 flex items-center gap-1.5"
-                    >
-                      <span>🔄 Separar Tapa de Metal o Rosca</span>
-                    </button>
-                  </div>
-                )}
-
-                {/* 3. Cap action */}
-                {currentStep.actionType === "cap" && (
-                  <div className="flex flex-col items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-600 block text-center">
-                      Coloca la tapa en su lugar para mantener la botella aplastada:
-                    </span>
-                    <button
-                      onClick={handleCapAction}
-                      type="button"
-                      className="py-3 px-6 bg-blue-500 text-white border-4 border-slate-900 rounded-2xl text-xs font-black uppercase hover:bg-blue-400 cursor-pointer shadow-[3px_3px_0px_rgba(15,23,42,1)] active:translate-x-0.5 active:translate-y-0.5 flex items-center gap-1.5"
-                    >
-                      <span>🔒 Enroscar Tapa Plástica</span>
-                    </button>
-                  </div>
-                )}
-
-                {/* 4. Fold sharp metal lid */}
-                {currentStep.actionType === "fold_lid" && (
-                  <div className="flex flex-col items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-600 block text-center">
-                      Pliega la tapa cortante dentro para proteger las manos del recolector:
-                    </span>
-                    <button
-                      onClick={handleFoldLidAction}
-                      type="button"
-                      className="py-3 px-6 bg-slate-500 text-white border-4 border-slate-900 rounded-2xl text-xs font-black uppercase hover:bg-slate-400 cursor-pointer shadow-[3px_3px_0px_rgba(15,23,42,1)] active:translate-x-0.5 active:translate-y-0.5 flex items-center gap-2"
-                    >
-                      <ShieldAlert className="w-5 h-5 text-yellow-300 animate-pulse" />
-                      <span>Pliega Tapa Hacia Adentro Secramente</span>
-                    </button>
-                  </div>
-                )}
-
-                {/* 5. Rapidity crushing clicks */}
                 {currentStep.actionType === "crush" && (
-                  <div className="flex flex-col items-center gap-3 w-full">
-                    <span className="text-[10px] font-black text-rose-800 block text-center uppercase tracking-widest leading-tight">
-                      ¡Pulsa repetidamente sobre el botón para aplastar la lata o botella! ({crushClicks}/5 clicks)
-                    </span>
-                    
-                    <div className="w-full bg-slate-200 border-2 border-slate-900 h-3 rounded-full overflow-hidden">
-                      <div 
-                        className="h-full bg-gradient-to-r from-red-500 to-orange-500 transition-all duration-150" 
-                        style={{ width: `${crushClicks * 20}%` }}
-                      />
-                    </div>
-
-                    <motion.button
-                      whileTap={{ scale: 0.9 }}
-                      onClick={handleCrushAction}
-                      type="button"
-                      className="py-3.5 px-8 bg-orange-500 text-white border-4 border-slate-900 rounded-2xl text-xs font-black uppercase hover:bg-orange-450 cursor-pointer shadow-[3px_3px_0px_rgba(15,23,42,1)] active:translate-x-0.5 active:translate-y-0.5 flex items-center gap-1.5"
-                    >
-                      👊 ¡APLASTAR RESIDUOS!
-                    </motion.button>
+                  <div className="flex gap-1.5" aria-label={`${crushClicks} de 5 golpes`}>
+                    {[0, 1, 2, 3, 4].map((i) => (
+                      <motion.span key={i} className="w-7 h-3 rounded-full border-2 border-slate-900" initial={false} animate={{ backgroundColor: i < crushClicks ? "#f97316" : "#ffffff", scale: i === crushClicks - 1 ? [1, 1.35, 1] : 1 }} />
+                    ))}
                   </div>
                 )}
 
-                {/* 6. Skip glass crush safety lesson */}
-                {currentStep.actionType === "skip" && (
-                  <div className="flex flex-col items-center gap-3 text-center">
-                    <div className="w-12 h-12 rounded-full bg-rose-100 border-2 border-slate-900 flex items-center justify-center text-rose-600 animate-pulse">
-                      <ShieldAlert className="w-6 h-6 stroke-[2.5]" />
-                    </div>
-                    <span className="text-xs font-extrabold text-red-700 max-w-sm block leading-relaxed">
-                      ¡ALERTA DE SEGURIDAD! El vidrio NO debe ser triturado ni aplastado a mano porque genera astillas cortantes sumamente peligrosas.
-                    </span>
-                    <button
-                      onClick={handleSkipAction}
-                      type="button"
-                      className="py-2.5 px-6 bg-white border-4 border-slate-900 rounded-xl text-xs font-extrabold text-slate-800 uppercase hover:bg-slate-50 cursor-pointer shadow-[3px_3px_0px_rgba(15,23,42,1)] active:translate-x-0.5 active:translate-y-0.5 leading-none"
-                    >
-                      Avanzar de forma segura ✅
-                    </button>
-                  </div>
+                {currentStep.actionType === "rinse" ? (
+                  <motion.button
+                    onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setRinse(true); }}
+                    onPointerUp={() => setRinse(false)}
+                    onPointerCancel={() => setRinse(false)}
+                    onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") setRinse(true); }}
+                    onKeyUp={() => setRinse(false)}
+                    onContextMenu={(e) => e.preventDefault()}
+                    style={{ touchAction: "none", WebkitTouchCallout: "none" } as React.CSSProperties}
+                    animate={{ scale: isRinsing ? 0.93 : 1 }}
+                    type="button"
+                    className="relative w-28 h-28 rounded-full bg-gradient-to-b from-sky-300 to-sky-500 border-4 border-slate-900 flex flex-col items-center justify-center shadow-[4px_4px_0px_rgba(15,23,42,1)] select-none cursor-pointer overflow-hidden"
+                  >
+                    <motion.span className="absolute inset-x-0 bottom-0 bg-sky-700/50" initial={false} animate={{ height: `${cleanPercent}%` }} transition={{ duration: 0.2 }} />
+                    <Droplet className="relative w-9 h-9 text-white fill-white" />
+                    <span className="relative text-xs font-black text-slate-950 mt-1">{isRinsing ? "Lavando…" : "Mantén aquí"}</span>
+                  </motion.button>
+                ) : (
+                  <motion.button
+                    whileTap={{ scale: 0.92 }}
+                    onClick={performAction}
+                    type="button"
+                    className={`py-3.5 px-7 border-4 border-slate-900 rounded-2xl text-sm font-black cursor-pointer shadow-[3px_3px_0px_rgba(15,23,42,1)] ${currentStep.actionType === "sort" ? selectedItem.binColor + (selectedItem.category === "plastic" ? " text-white" : "") : "bg-yellow-400 text-slate-900"}`}
+                  >
+                    {currentStep.actionType === "sort" ? `Depositar en el ${selectedItem.binName.toLowerCase()}` : ACTION_UI[currentStep.actionType].button}
+                  </motion.button>
                 )}
-
-                {/* 7. Classify into correct can */}
-                {currentStep.actionType === "sort" && (
-                  <div className="flex flex-col items-center gap-3 w-full">
-                    <span className="text-xs font-semibold text-slate-600 text-center block">
-                      Disposita el residuo limpio en su compartimento oficial:
-                    </span>
-                    
-                    <button
-                      onClick={handleSortAction}
-                      type="button"
-                      className={`w-full max-w-sm py-4 ${selectedItem.binColor} text-white border-4 border-slate-900 rounded-2xl flex items-center justify-center gap-2.5 shadow-[4px_4px_0px_rgba(15,23,42,1)] active:translate-x-0.5 active:translate-y-0.5 hover:brightness-110 shrink-0 text-left`}
-                    >
-                      <span className="text-2xl select-none shrink-0">{selectedItem.binIcon}</span>
-                      <div className="min-w-0">
-                        <span className="block text-[8px] font-black uppercase tracking-widest opacity-80 leading-none">TACHO CORRECTO</span>
-                        <strong className="text-xs font-black uppercase tracking-wide truncate">{selectedItem.binName}</strong>
-                      </div>
-                    </button>
-                  </div>
-                )}
-
               </div>
             )}
           </div>
@@ -1106,7 +674,7 @@ export default function RecyclingWorkshop({
             <div>
               <strong className="text-slate-950 text-[10px] uppercase font-black tracking-wide block mb-0.5">La Regla de Oro</strong>
               <p className="text-[10px] text-slate-700 leading-snug">
-                El 90% de los envases que llegan sucios a las plantas de reciclaje terminan incinerándose en vertederos debido a que la materia orgánica pudre el plástico o funde de forma contaminada. ¡Lava siempre y reduce el volumen!
+                Un envase con restos de comida puede ensuciar el papel y los demás materiales del tacho. Enjuágalo con poca agua y reduce su volumen siempre que sea seguro.
               </p>
             </div>
           </div>

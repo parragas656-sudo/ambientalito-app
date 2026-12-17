@@ -742,7 +742,7 @@ export default function App() {
   const theme = CATEGORY_THEMES[activeCategory] || CATEGORY_THEMES.other;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white pb-16 antialiased relative overflow-hidden selection:bg-emerald-500/30 selection:text-emerald-100">
+    <div className="min-h-screen bg-slate-950 text-white pb-16 antialiased relative overflow-clip selection:bg-emerald-500/30 selection:text-emerald-100">
 
       {/* Onboarding Dialog for Device Permissions */}
       <AnimatePresence>
@@ -967,7 +967,7 @@ export default function App() {
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-teal-500 rounded-full blur-[160px] opacity-10 pointer-events-none" />
 
       {/* Upper Navigation Header */}
-      <header className="sticky top-0 z-40 bg-slate-950/40 backdrop-blur-xl border-b border-white/10 px-6 py-4">
+      <header className="relative md:sticky md:top-0 z-40 bg-slate-950/40 backdrop-blur-xl border-b border-white/10 px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="p-1 bg-emerald-950/40 rounded-xl border border-emerald-500/30 shadow-md shadow-emerald-500/5 hover:scale-105 transition-transform duration-300">
@@ -1998,7 +1998,10 @@ export default function App() {
       </main>
 
       {/* Floating Animated Companion Overlay */}
-      <AmbientalitoCompanion />
+      {/* Se oculta en los minijuegos para no tapar los tachos; el chat conserva la conversación */}
+      <div className={activeTab === "game" ? "hidden" : undefined}>
+        <AmbientalitoCompanion />
+      </div>
     </div>
   );
 }

@@ -1,0 +1,78 @@
+/* Bucles suaves del juego. Solo transform y opacity, para que vayan fluidos en el celular. */
+.g-anim { transform-box: fill-box; transform-origin: center; }
+.g-anim-bottom { transform-box: fill-box; transform-origin: 50% 100%; }
+
+@keyframes g-wave { to { transform: translateX(-200px); } }
+.g-wave { animation: g-wave 9s linear infinite; }
+.g-wave-slow { animation: g-wave 15s linear infinite reverse; }
+
+@keyframes g-drift { from { transform: translateX(-120px); } to { transform: translateX(460px); } }
+.g-cloud { animation: g-drift 46s linear infinite; }
+
+@keyframes g-spin { to { transform: rotate(360deg); } }
+.g-spin { animation: g-spin 40s linear infinite; }
+
+@keyframes g-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
+.g-sway { animation: g-sway 4.5s ease-in-out infinite; }
+
+@keyframes g-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(6px) rotate(5deg); } }
+.g-bob { animation: g-bob 4s ease-in-out infinite; }
+
+@keyframes g-rise { 0% { transform: translateY(0) scale(0.5); opacity: 0; } 20% { opacity: 0.7; } 100% { transform: translateY(-90px) scale(1.1); opacity: 0; } }
+.g-rise { animation: g-rise 5s ease-in infinite; }
+
+@keyframes g-twinkle { 0%, 100% { transform: scale(0.2); opacity: 0; } 50% { transform: scale(1); opacity: 1; } }
+.g-twinkle { animation: g-twinkle 2.6s ease-in-out infinite; }
+
+@keyframes g-blink { 0%, 93%, 100% { transform: scaleY(0); } 96% { transform: scaleY(1); } }
+.g-blink { transform-box: fill-box; transform-origin: 50% 0; animation: g-blink 4.4s ease-in-out infinite; }
+
+@keyframes g-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, 0.975); } }
+.g-breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: g-breathe 3s ease-in-out infinite; }
+
+@keyframes g-flap { from { transform: scaleX(1); } to { transform: scaleX(0.25); } }
+.g-flap { transform-box: fill-box; animation: g-flap 0.16s ease-in-out infinite alternate; }
+
+@keyframes g-flutter {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(70px, -26px); }
+  50% { transform: translate(150px, 8px); }
+  75% { transform: translate(60px, 30px); }
+}
+.g-flutter { animation: g-flutter 14s ease-in-out infinite; }
+
+@keyframes g-fish {
+  0%, 70% { transform: translate(0, 40px) rotate(-60deg); opacity: 0; }
+  73% { opacity: 1; }
+  82% { transform: translate(38px, -42px) rotate(0deg); opacity: 1; }
+  91% { opacity: 1; }
+  94%, 100% { transform: translate(76px, 40px) rotate(60deg); opacity: 0; }
+}
+.g-fish { transform-box: fill-box; transform-origin: center; animation: g-fish 8s ease-in-out infinite; }
+
+@keyframes g-tear { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(34px); opacity: 0; } }
+.g-tear { animation: g-tear 1.1s ease-in infinite; }
+
+@keyframes g-chew { 0%, 100% { transform: scale(1, 0.35); } 50% { transform: scale(0.9, 1); } }
+.g-chew { transform-box: fill-box; transform-origin: 50% 40%; animation: g-chew 0.26s ease-in-out infinite; }
+
+@keyframes g-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.g-float { animation: g-float 2.4s ease-in-out infinite; }
+
+@keyframes g-flow { to { stroke-dashoffset: -36; } }
+.g-flow { animation: g-flow 0.28s linear infinite; }
+
+@keyframes g-splash { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; } }
+.g-splash { animation: g-splash 0.5s ease-out infinite; }
+
+@keyframes g-pulse-ring { 0% { transform: scale(0.8); opacity: 0.9; } 100% { transform: scale(1.5); opacity: 0; } }
+.g-pulse-ring { transform-box: fill-box; transform-origin: center; animation: g-pulse-ring 1.5s ease-out infinite; }
+
+@keyframes g-tap { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+.g-tap { animation: g-tap 0.9s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  [class^="g-"], [class*=" g-"] { animation: none !important; }
+  .g-blink { transform: scaleY(0); }
+  .g-rise, .g-fish, .g-tear { opacity: 0; }
+}
