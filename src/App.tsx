@@ -552,7 +552,7 @@ export default function App() {
       return;
     }
 
-    const steps = ["Enviando la foto...", "La IA está revisando la foto con detalle...", "Comparando materiales posibles... puede tardar uno o dos minutos."];
+    const steps = ["Enviando la foto...", "La IA está revisando la foto con detalle...", "Comparando materiales posibles... puede tardar hasta un minuto."];
     let currentStep = 0;
     setIsAnalyzing(true);
     setAnalysisSteps(steps[0]);
@@ -561,7 +561,7 @@ export default function App() {
       setAnalysisSteps(steps[currentStep]);
     }, 1800);
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 235000);
+    const timeout = setTimeout(() => controller.abort(), 130000);
 
     try {
       const response = await fetch(getAbsoluteUrl("/api/analyze"), {
@@ -1407,9 +1407,9 @@ export default function App() {
                                 Clasificación: {activeClassification.material} • Confianza: {activeClassification.confidence}%
                               </p>
 
-                              {analysisResult.usedFallback && (
+                              {analysisResult.needsReview && (
                                 <p className="text-[11px] text-amber-200 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2 mb-3">
-                                  El modelo más preciso no estuvo disponible y respondió el de respaldo. Revisa el resultado con más cuidado.
+                                  Las revisiones de la IA no coincidieron del todo. Verifica este resultado antes de confirmarlo.
                                 </p>
                               )}
                               {activeClassification.confidence < 60 && (

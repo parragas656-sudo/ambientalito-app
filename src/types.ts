@@ -26,7 +26,8 @@ export interface ClassificationResult {
 export interface AnalysisResponse {
   detected: boolean;
   classifications: ClassificationResult[];
-  usedFallback?: boolean;
+  /** Las revisiones de la IA no coincidieron: conviene verificar */
+  needsReview?: boolean;
 }
 
 export interface ScanHistoryItem {

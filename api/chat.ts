@@ -1,4 +1,4 @@
-import { getGenAI, generateWithPlan, sendAiError, sendNoKey } from "./_lib/gemini.js";
+import { getGenAI, generateChat, sendAiError, sendNoKey } from "./_lib/gemini.js";
 import { guard } from "./_lib/guard.js";
 import { CATEGORIES, CATEGORY_KEYS } from "../shared/residuos.js";
 
@@ -37,7 +37,7 @@ export default async function handler(req: any, res: any) {
   while (turns.length && turns[0].role !== "user") turns.shift();
 
   try {
-    const { text } = await generateWithPlan(ai, "fast", {
+    const text = await generateChat(ai, {
       contents: [...turns, { role: "user", parts: [{ text: message.trim().slice(0, MAX_MESSAGE) }] }],
       config: { systemInstruction: SYSTEM_INSTRUCTION },
     });

@@ -1,5 +1,5 @@
 import { Type } from "@google/genai";
-import { getGenAI, generateWithPlan, sendAiError, sendNoKey } from "./_lib/gemini.js";
+import { getGenAI, scanImage, sendAiError, sendNoKey } from "./_lib/gemini.js";
 import { guard } from "./_lib/guard.js";
 import { CATEGORIES, CATEGORY_KEYS, computeImpact, normalizeCategory } from "../shared/residuos.js";
 
@@ -56,9 +56,11 @@ export default async function handler(req: any, res: any) {
   if (!ai) return sendNoKey(res);
 
   try {
-    const { text, usedFallback } = await generateWithPlan(ai, "precise", {
-      contents: { parts: [{ inlineData: { mimeType: match[1], data: match[2] } }, { text: PROMPT }] },
-      config: {
+    const { text, previous, precise } = await scanImage(
+      ai,
+      { inlineData: { mimeType: match[1], data: match[2] } },
+      PROMPT,
+      {
         responseMimeType: "application/json",
         responseSchema: {
           type: Type.OBJECT,
@@ -92,10 +94,13 @@ export default async function handler(req: any, res: any) {
           },
           required: ["detected", "classifications"],
         },
-      },
-    });
+      }
+    );
 
     const parsed = JSON.parse(text.trim());
+    // Si las dos revisiones no coinciden en las categorías, se pide a la persona que verifique
+    const categoriesOf = (r: any) => (r?.classifications || []).map((c: any) => c.recyclingCategory).sort().join();
+    const needsReview = previous !== null ? categoriesOf(JSON.parse(previous)) !== categoriesOf(parsed) : !precise;
     const raw = parsed.detected && Array.isArray(parsed.classifications) ? parsed.classifications : [];
     const classifications = raw.map((item: any) => {
       const recyclingCategory = normalizeCategory(item.recyclingCategory);
@@ -113,7 +118,7 @@ export default async function handler(req: any, res: any) {
       };
     });
 
-    return res.status(200).json({ detected: classifications.length > 0, classifications, usedFallback });
+    return res.status(200).json({ detected: classifications.length > 0, classifications, needsReview });
   } catch (error) {
     console.error("Falló el análisis de la imagen:", error);
     return sendAiError(res, error);

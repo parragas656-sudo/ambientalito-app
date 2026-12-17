@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/*.ts": {
-      "maxDuration": 240
+      "maxDuration": 120
     }
   },
   "rewrites": [

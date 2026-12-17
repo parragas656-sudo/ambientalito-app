@@ -15,11 +15,6 @@ export function getGenAI() {
 
 const errorText = (error: any) => (error?.message || String(error)).toLowerCase();
 
-function isOverloadError(error: any) {
-  const s = errorText(error);
-  return error?.status === 503 || s.includes('"code":503') || s.includes("unavailable") || s.includes("overloaded") || s.includes("high demand");
-}
-
 export function isQuotaError(error: any) {
   const s = errorText(error);
   return error?.status === 429 || s.includes("quota") || s.includes("resource_exhausted") || s.includes("free_tier") || s.includes("billing") || s.includes("429");
@@ -28,63 +23,66 @@ export function isQuotaError(error: any) {
 const PRECISE_MODEL = "gemini-3.8-flash";
 const FAST_MODEL = "gemini-3.5-flash-lite";
 
-interface Attempt {
-  model: string;
-  level: ThinkingLevel;
-  timeoutMs: number;
-  /** Esperas (ms) antes de insistir con el mismo modelo si Google responde que está saturado */
-  retryDelays?: number[];
+async function generate(ai: GoogleGenAI, model: string, level: ThinkingLevel, timeoutMs: number, parameters: { contents: any; config?: any }) {
+  const started = Date.now();
+  try {
+    const response = await ai.models.generateContent({
+      ...parameters,
+      model,
+      config: {
+        ...parameters.config,
+        thinkingConfig: { thinkingLevel: level },
+        abortSignal: AbortSignal.timeout(timeoutMs),
+      },
+    });
+    if (!response.text) throw new Error("Respuesta vacía del modelo");
+    console.log(`${model} respondió en ${Date.now() - started} ms`);
+    return response.text;
+  } catch (error: any) {
+    console.warn(`${model} falló a los ${Date.now() - started} ms:`, error?.message || error);
+    throw error;
+  }
 }
 
-// Vercel permite hasta 300 s por función (ver maxDuration en vercel.json).
-const PLANS: Record<"precise" | "fast", Attempt[]> = {
-  // Escáner: primero la exactitud, aunque tarde.
-  precise: [
-    { model: PRECISE_MODEL, level: ThinkingLevel.MEDIUM, timeoutMs: 120_000, retryDelays: [3_000, 8_000, 15_000, 25_000] },
-    { model: FAST_MODEL, level: ThinkingLevel.HIGH, timeoutMs: 60_000 },
-  ],
-  // Chat: respuesta rápida, sin gastar la cuota del modelo preciso.
-  fast: [
-    { model: FAST_MODEL, level: ThinkingLevel.LOW, timeoutMs: 30_000 },
-    { model: PRECISE_MODEL, level: ThinkingLevel.LOW, timeoutMs: 60_000 },
-  ],
-};
-
-/** Prueba los modelos del plan en orden. Indica si tuvo que usar el de respaldo. */
-export async function generateWithPlan(
-  ai: GoogleGenAI,
-  plan: "precise" | "fast",
-  parameters: { contents: any; config?: any }
-) {
-  let lastError: unknown;
-  for (const [index, { model, level, timeoutMs, retryDelays = [] }] of PLANS[plan].entries()) {
-    // El tiempo máximo es por modelo e incluye los reintentos
-    const deadline = Date.now() + timeoutMs;
-    for (let attempt = 0; ; attempt++) {
-      const started = Date.now();
-      try {
-        const response = await ai.models.generateContent({
-          ...parameters,
-          model,
-          config: {
-            ...parameters.config,
-            thinkingConfig: { thinkingLevel: level },
-            abortSignal: AbortSignal.timeout(Math.max(1_000, deadline - started)),
-          },
-        });
-        if (!response.text) throw new Error("Respuesta vacía del modelo");
-        console.log(`${model} respondió en ${Date.now() - started} ms (intento ${attempt + 1})`);
-        return { text: response.text, usedFallback: index > 0 };
-      } catch (error: any) {
-        lastError = error;
-        console.warn(`${model} falló a los ${Date.now() - started} ms (intento ${attempt + 1}):`, error?.message || error);
-        const delay = retryDelays[attempt];
-        if (!isOverloadError(error) || delay === undefined || Date.now() + delay + 10_000 > deadline) break;
-        await new Promise((resolve) => setTimeout(resolve, delay));
-      }
-    }
+/** Chat: el modelo rápido y, si falla, el grande. */
+export async function generateChat(ai: GoogleGenAI, parameters: { contents: any; config?: any }) {
+  try {
+    return await generate(ai, FAST_MODEL, ThinkingLevel.LOW, 25_000, parameters);
+  } catch {
+    return await generate(ai, PRECISE_MODEL, ThinkingLevel.LOW, 30_000, parameters);
   }
-  throw lastError;
+}
+
+/**
+ * Escáner: prioriza la exactitud sobre la velocidad.
+ * - El modelo grande tiene 45 s para responder; si lo logra, se usa su respuesta.
+ * - En paralelo, el modelo rápido analiza la foto y luego la vuelve a revisar corrigiéndose.
+ *   (Con la cuota gratuita, el modelo grande suele estar saturado: en las pruebas de dic 2026 no respondió en 150 s.)
+ */
+export async function scanImage(ai: GoogleGenAI, imagePart: any, prompt: string, config: any) {
+  const ask = (model: string, level: ThinkingLevel, timeoutMs: number, text: string) =>
+    generate(ai, model, level, timeoutMs, { contents: { parts: [imagePart, { text }] }, config });
+
+  const precise = ask(PRECISE_MODEL, ThinkingLevel.MEDIUM, 45_000, prompt).catch(() => null);
+  const reviewed = (async () => {
+    const first = await ask(FAST_MODEL, ThinkingLevel.HIGH, 40_000, prompt);
+    try {
+      const second = await ask(FAST_MODEL, ThinkingLevel.HIGH, 40_000, `${prompt}
+
+SEGUNDA REVISIÓN. Otra persona analizó esta misma foto y propuso este resultado:
+${first}
+
+No asumas que es correcto. Vuelve a mirar la foto desde cero y verifica cada objeto: si existe, si de verdad es un residuo, su material, su categoría y si falta alguno. Corrige lo que esté mal y entrega el resultado final completo con el mismo formato.`);
+      return { text: second, previous: first };
+    } catch {
+      return { text: first, previous: null };
+    }
+  })();
+  // Evita un rechazo sin atender mientras se espera al modelo grande
+  reviewed.catch(() => undefined);
+
+  const best = await precise;
+  return best ? { text: best, previous: null, precise: true } : { ...(await reviewed), precise: false };
 }
 
 /** Traduce cualquier fallo a una respuesta honesta: nunca se inventan resultados. */
