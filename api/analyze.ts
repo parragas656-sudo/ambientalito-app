@@ -37,6 +37,17 @@ const clamp = (n: unknown, min: number, max: number, fallback: number) => {
   return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
 };
 
+const MIN_CONFIDENCE = 75;
+
+/** Las dos revisiones son fiables si ven las mismas categorías y con buena certeza */
+function isReliable(first: string, second: string) {
+  const items = (text: string) => JSON.parse(text).classifications || [];
+  const categories = (list: any[]) => [...new Set(list.map((c) => c.recyclingCategory))].sort().join();
+  const a = items(first);
+  const b = items(second);
+  return categories(a) === categories(b) && b.every((c: any) => c.confidence >= MIN_CONFIDENCE);
+}
+
 export default async function handler(req: any, res: any) {
   if (!guard(req, res, "analyze", 10)) return;
 
@@ -56,7 +67,7 @@ export default async function handler(req: any, res: any) {
   if (!ai) return sendNoKey(res);
 
   try {
-    const { text, previous, precise } = await scanImage(
+    const { text, needsReview } = await scanImage(
       ai,
       { inlineData: { mimeType: match[1], data: match[2] } },
       PROMPT,
@@ -94,13 +105,11 @@ export default async function handler(req: any, res: any) {
           },
           required: ["detected", "classifications"],
         },
-      }
+      },
+      isReliable
     );
 
     const parsed = JSON.parse(text.trim());
-    // Si las dos revisiones no coinciden en las categorías, se pide a la persona que verifique
-    const categoriesOf = (r: any) => (r?.classifications || []).map((c: any) => c.recyclingCategory).sort().join();
-    const needsReview = previous !== null ? categoriesOf(JSON.parse(previous)) !== categoriesOf(parsed) : !precise;
     const raw = parsed.detected && Array.isArray(parsed.classifications) ? parsed.classifications : [];
     const classifications = raw.map((item: any) => {
       const recyclingCategory = normalizeCategory(item.recyclingCategory);

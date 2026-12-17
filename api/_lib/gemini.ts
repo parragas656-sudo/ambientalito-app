@@ -68,35 +68,33 @@ export async function generateChat(ai: GoogleGenAI, parameters: { contents: any;
 }
 
 /**
- * Escáner: prioriza la exactitud sobre la velocidad.
- * - El modelo grande tiene 45 s para responder; si lo logra, se usa su respuesta.
- * - En paralelo, el modelo rápido analiza la foto y luego la vuelve a revisar corrigiéndose.
- *   (Con la cuota gratuita, el modelo grande suele estar saturado: en las pruebas de dic 2026 no respondió en 150 s.)
+ * Escáner: prioriza la exactitud.
+ * 1. El modelo rápido analiza la foto y luego la revisa de nuevo, corrigiéndose.
+ * 2. Si las dos revisiones coinciden y hay buena certeza, se responde de una vez (lo habitual).
+ * 3. Si hay dudas, decide el modelo grande. Si no está disponible, se pide a la persona que verifique.
  */
-export async function scanImage(ai: GoogleGenAI, imagePart: any, prompt: string, config: any) {
+export async function scanImage(
+  ai: GoogleGenAI,
+  imagePart: any,
+  prompt: string,
+  config: any,
+  isReliable: (first: string, second: string) => boolean
+) {
   const ask = (model: string, level: ThinkingLevel, timeoutMs: number, text: string) =>
     generate(ai, model, level, timeoutMs, { contents: { parts: [imagePart, { text }] }, config });
 
-  const precise = ask(PRECISE_MODEL, ThinkingLevel.MEDIUM, 45_000, prompt).catch(() => null);
-  const reviewed = (async () => {
-    const first = await ask(FAST_MODEL, ThinkingLevel.HIGH, 60_000, prompt);
-    try {
-      const second = await ask(FAST_MODEL, ThinkingLevel.HIGH, 40_000, `${prompt}
+  const first = await ask(FAST_MODEL, ThinkingLevel.HIGH, 50_000, prompt);
+  const second = await ask(FAST_MODEL, ThinkingLevel.HIGH, 25_000, `${prompt}
 
 SEGUNDA REVISIÓN. Otra persona analizó esta misma foto y propuso este resultado:
 ${first}
 
-No asumas que es correcto. Vuelve a mirar la foto desde cero y verifica cada objeto: si existe, si de verdad es un residuo, su material, su categoría y si falta alguno. Corrige lo que esté mal y entrega el resultado final completo con el mismo formato.`);
-      return { text: second, previous: first };
-    } catch {
-      return { text: first, previous: null };
-    }
-  })();
-  // Evita un rechazo sin atender mientras se espera al modelo grande
-  reviewed.catch(() => undefined);
+No asumas que es correcto. Vuelve a mirar la foto desde cero y verifica cada objeto: si existe, si de verdad es un residuo, su material, su categoría y si falta alguno. Corrige lo que esté mal y entrega el resultado final completo con el mismo formato.`).catch(() => null);
 
-  const best = await precise;
-  return best ? { text: best, previous: null, precise: true } : { ...(await reviewed), precise: false };
+  if (second && isReliable(first, second)) return { text: second, needsReview: false };
+
+  const precise = await ask(PRECISE_MODEL, ThinkingLevel.MEDIUM, 35_000, prompt).catch(() => null);
+  return precise ? { text: precise, needsReview: false } : { text: second ?? first, needsReview: true };
 }
 
 /** Traduce cualquier fallo a una respuesta honesta: nunca se inventan resultados. */
