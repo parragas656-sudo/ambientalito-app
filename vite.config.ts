@@ -33,6 +33,9 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          // La versión nueva reemplaza a la anterior sin esperar a que se cierren todas las ventanas
+          skipWaiting: true,
+          clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
           // Las respuestas de la IA nunca se guardan en caché
           navigateFallbackDenylist: [/^\/api\//],
