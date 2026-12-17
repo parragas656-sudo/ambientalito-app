@@ -31,7 +31,10 @@ import RecyclingStats from "./components/RecyclingStats";
 import CircularProjects from "./components/CircularProjects";
 import AmbientalitoGame from "./components/AmbientalitoGame";
 import EcuadorMap from "./components/EcuadorMap";
-import { ClassificationResult, GroundingLocation, AnalysisResponse, ScanHistoryItem } from "./types";
+import { AnalysisResponse, ScanHistoryItem } from "./types";
+import { BIN_STANDARD, CATEGORIES, computeImpact } from "../shared/residuos";
+import { loadHistory, HISTORY_KEY } from "./lib/history";
+import InstallButton from "./components/InstallButton";
 import { motion, AnimatePresence } from "motion/react";
 
 import { SapoLogo } from "./components/SapoLogo";
@@ -51,26 +54,26 @@ const CATEGORY_THEMES: Record<
     icon: "🥤"
   },
   glass: {
-    bg: "bg-teal-500/10 backdrop-blur-md",
-    text: "text-teal-200",
-    border: "border-teal-500/30 shadow-[0_0_15px_rgba(20,184,166,0.1)]",
-    accent: "bg-teal-500",
+    bg: "bg-white/10 backdrop-blur-md",
+    text: "text-white",
+    border: "border-white/40 shadow-[0_0_15px_rgba(255,255,255,0.08)]",
+    accent: "bg-white",
     label: "Vidrio",
     icon: "🍾"
   },
   metal: {
-    bg: "bg-slate-500/10 backdrop-blur-md",
-    text: "text-slate-200",
-    border: "border-slate-500/30 shadow-[0_0_15px_rgba(100,116,139,0.1)]",
-    accent: "bg-slate-500",
-    label: "Metais/Aluminio",
+    bg: "bg-zinc-300/10 backdrop-blur-md",
+    text: "text-zinc-100",
+    border: "border-zinc-300/40 shadow-[0_0_15px_rgba(228,228,231,0.08)]",
+    accent: "bg-zinc-300",
+    label: "Metales",
     icon: "🥫"
   },
   paper: {
-    bg: "bg-amber-500/10 backdrop-blur-md",
-    text: "text-amber-250",
-    border: "border-amber-500/30 shadow-[0_0_15px_rgba(245,158,11,0.1)]",
-    accent: "bg-amber-500",
+    bg: "bg-gray-500/20 backdrop-blur-md",
+    text: "text-gray-200",
+    border: "border-gray-400/40 shadow-[0_0_15px_rgba(156,163,175,0.1)]",
+    accent: "bg-gray-500",
     label: "Papel y Cartón",
     icon: "📦"
   },
@@ -87,7 +90,7 @@ const CATEGORY_THEMES: Record<
     text: "text-red-200",
     border: "border-red-500/30 shadow-[0_0_15px_rgba(239,68,68,0.1)]",
     accent: "bg-red-500",
-    label: "Peligroso / Especial",
+    label: "Peligroso",
     icon: "🔋"
   },
   other: {
@@ -95,7 +98,7 @@ const CATEGORY_THEMES: Record<
     text: "text-zinc-200",
     border: "border-zinc-500/30 shadow-[0_0_15px_rgba(120,113,108,0.1)]",
     accent: "bg-zinc-500",
-    label: "Otros Residuos",
+    label: "No reciclable",
     icon: "🗑️"
   }
 };
@@ -146,35 +149,35 @@ const DISPOSAL_STEPS: Record<
     { title: "Escurrir y Secar", desc: "Asegúrate de que no contenga agua acumulada para facilitar el pesaje doméstico o industrial." },
     { title: "Compactar al Máximo", desc: "Aplasta o dobla la botella/envase para reducir su volumen en un 70% y optimizar el transporte." },
     { title: "Envasar con su Tapa", desc: "Coloca la tapa limpia encima, o sepárala si en tu localidad se procesan por separado." },
-    { title: "Disposición Correcta", desc: "Deposítalo en el contenedor correspondiente o llévalo a un centro verde cercano." }
+    { title: "Disposición Correcta", desc: "Deposítalo en el tacho azul (plástico y envases multicapa) o entrégalo a un reciclador de base." }
   ],
   glass: [
     { title: "Separar Tapas e Hilos", desc: "Quita tapones de corcho, tapas metálicas o plásticos que envuelven el cuello del frasco." },
     { title: "Enjuagar a Fondo", desc: "Limpia trazas de alimentos. Las grasas dificultan la fundición limpia del vidrio de alta pureza." },
     { title: "Mantener Entero", desc: "Procura no romper las botellas o tarros para proteger la integridad física de los recolectores." },
     { title: "Evitar Vidrio Templado", desc: "No mezcles focos, espejos, ventanas, vajilla o pirex; funden a temperaturas distintas." },
-    { title: "Disposición Correcta", desc: "Coloca el envase sin tapa en el contenedor para vidrio o llévalo a un punto azul/verde municipal." }
+    { title: "Disposición Correcta", desc: "Coloca el envase entero y sin tapa en el tacho blanco (vidrio y metales)." }
   ],
   metal: [
     { title: "Enjuagar y Cuidar Filos", desc: "Limpia aceites de latas de conservas. Introduce la tapa cortada dentro de la misma lata para evitar heridas." },
     { title: "Remover Alimentos", desc: "Para latas con abre-fácil, ten cuidado en no cortarte al enjuagar y remover restos orgánicos." },
     { title: "Compactar Latas", desc: "Para latas de aluminio (gaseosas), aplástalas lateralmente para que ocupen menor espacio físico." },
     { title: "Prevenir Óxido", desc: "Seca ligeramente la lata tras enjuagarla para evitar procesos de corrosión degradante de metales." },
-    { title: "Disposición Correcta", desc: "Deposítalo en el contenedor amarillo o entrégalo a un reciclador de hojalata y aluminio." }
+    { title: "Disposición Correcta", desc: "Deposítalo en el tacho blanco (vidrio y metales) o entrégalo a un reciclador de base." }
   ],
   paper: [
     { title: "Retirar Cintas y Grapas", desc: "Elimina cintas adhesivas plásticas, grapas metálicas o etiquetas grandes de embalajes." },
     { title: "Plegar por Completo", desc: "Desarma y aplana las cajas para que queden totalmente planas, maximizando el espacio de recolección." },
     { title: "Separar Papel Sucio", desc: "No recicles papel higiénico, servilletas usadas o cartón manchado de comida/aceite (ej. pizza)." },
     { title: "Mantener Seco", desc: "Almacena en un lugar protegido de la lluvia; el papel mojado pudre sus fibras de celulosa útiles." },
-    { title: "Disposición Correcta", desc: "Deposítalo en el contenedor azul para papel/cartón o amárralo limpio para el reciclador local." }
+    { title: "Disposición Correcta", desc: "Deposítalo en el tacho gris (papel y cartón) o amárralo limpio para el reciclador de base." }
   ],
   organic: [
     { title: "Retirar Plásticos y Stickers", desc: "Quita las etiquetas plásticas pequeñas de las frutas, y grapas de bolsas de té antes de agregarlos." },
     { title: "Separar Origen Vegetal", desc: "Clasifica restos vegetales (frutas, verduras) de los restos cocidos o proteicos (que pueden fermentar mal)." },
     { title: "Escurrir Humedad Alta", desc: "Escurre jugos de frutas o agua excedente para evitar la rápida putrefacción anaeróbica pestilente." },
     { title: "Trocear o Picar", desc: "Pica cáscaras duras (por ejemplo de naranja, huevo o piña) para acelerar su descomposición bacteriana." },
-    { title: "Disposición Correcta", desc: "Llévalo a tu compostera doméstica, entiérralo en macetas, o colócalo en el depósito de orgánicos." }
+    { title: "Disposición Correcta", desc: "Llévalo a tu compostera doméstica, entiérralo en macetas, o colócalo en el tacho verde (orgánicos)." }
   ]
 };
 
@@ -188,6 +191,8 @@ export default function App() {
 
   // History & Location
   const [history, setHistory] = useState<ScanHistoryItem[]>([]);
+  // Copia siempre actual del historial, para no perder registros al guardar en paralelo
+  const historyRef = useRef<ScanHistoryItem[]>([]);
 
   // Completed instructions checkboxes
   const [completedSteps, setCompletedSteps] = useState<Record<string, boolean>>({});
@@ -213,16 +218,11 @@ export default function App() {
     setManualCompletedSteps({});
   }, [manualCategory]);
 
-  // Load history on mount
+  // Carga el historial guardado en este dispositivo
   useEffect(() => {
-    const saved = localStorage.getItem("eco_residuos_history");
-    if (saved) {
-      try {
-        setHistory(JSON.parse(saved));
-      } catch (err) {
-        console.error("Error loading historical log:", err);
-      }
-    }
+    const loaded = loadHistory();
+    historyRef.current = loaded;
+    setHistory(loaded);
   }, []);
 
   // Permissions onboarding states
@@ -272,7 +272,7 @@ export default function App() {
     } catch (err: any) {
       console.warn("Onboarding Cámara: fallido o denegado", err);
       setCameraStatus("denied");
-      setPermissionErrorText(`Permiso de cámara rechazado. Puedes habilitar o simular usando la carga de archivos.`);
+      setPermissionErrorText(`Permiso de cámara rechazado. Puedes subir fotos desde tu galería.`);
     }
   };
 
@@ -301,56 +301,41 @@ export default function App() {
     setShowPermissionOverlay(false);
   };
 
-  // Get exact coordinates of the user via high-precision GPS, fallback to mock Ecuador spots if denied/failing
-  const getEcuadorLocationAsync = (): Promise<{ lat: number; lng: number }> => {
-    return new Promise((resolve) => {
-      // Fallback generator inside Ecuador territory
-      const getFallback = () => {
-        const locations = [
-          { name: "Quito", lat: -0.18, lng: -78.47 },
-          { name: "Guayaquil", lat: -2.18, lng: -79.88 },
-          { name: "Cuenca", lat: -2.90, lng: -79.0 },
-          { name: "Manta", lat: -0.95, lng: -80.73 },
-          { name: "Loja", lat: -4.0, lng: -79.2 },
-          { name: "Galápagos", lat: -0.75, lng: -90.3 },
-          { name: "El Coca", lat: -0.46, lng: -76.98 },
-          { name: "Puyo", lat: -1.48, lng: -77.99 },
-          { name: "Esmeraldas", lat: 0.96, lng: -79.65 }
-        ];
-        const point = locations[Math.floor(Math.random() * locations.length)];
-        const latOffset = (Math.random() - 0.5) * 0.12;
-        const lngOffset = (Math.random() - 0.5) * 0.12;
-        return { lat: point.lat + latOffset, lng: point.lng + lngOffset };
-      };
-
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            const { latitude, longitude } = pos.coords;
-            console.log("Geolocalización exacta obtenida:", latitude, longitude);
-            resolve({ lat: latitude, lng: longitude });
-          },
-          (err) => {
-            console.warn("La geolocalización falló o fue rechazada, usando fallback ecológico:", err);
-            resolve(getFallback());
-          },
-          { 
-            enableHighAccuracy: true, 
-            timeout: 10000, 
-            maximumAge: 0 
-          }
-        );
-      } else {
-        resolve(getFallback());
+  // Ubicación real del dispositivo, o null si no hay permiso o señal. Nunca se inventa.
+  const getLocationAsync = (): Promise<{ lat: number; lng: number } | null> =>
+    new Promise((resolve) => {
+      if (!navigator.geolocation) {
+        resolve(null);
+        return;
       }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        (err) => {
+          console.warn("Sin ubicación para este registro:", err.message);
+          resolve(null);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    });
+
+  // Guarda el registro de inmediato y agrega la ubicación después, si se consigue
+  const addHistoryItem = (item: ScanHistoryItem) => {
+    updateAndSaveHistory([item, ...historyRef.current]);
+    getLocationAsync().then((location) => {
+      if (!location || !historyRef.current.some((h) => h.id === item.id)) return;
+      updateAndSaveHistory(historyRef.current.map((h) => (h.id === item.id ? { ...h, location } : h)));
     });
   };
 
   // Save history helper with QuotaExceeded exception protection
   const updateAndSaveHistory = (newHistory: ScanHistoryItem[]) => {
-    setHistory(newHistory);
+    const commit = (items: ScanHistoryItem[]) => {
+      historyRef.current = items;
+      setHistory(items);
+    };
+    commit(newHistory);
     try {
-      localStorage.setItem("eco_residuos_history", JSON.stringify(newHistory));
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(newHistory));
     } catch (err: any) {
       console.warn("Storage quota exceeded or failed. Pruning image assets from older history items to save space:", err);
       try {
@@ -364,9 +349,9 @@ export default function App() {
             
             // Try saving again each time we prune an image
             try {
-              localStorage.setItem("eco_residuos_history", JSON.stringify(prunedHistory));
+              localStorage.setItem(HISTORY_KEY, JSON.stringify(prunedHistory));
               console.log("Successfully saved history to localStorage after pruning oldest image.");
-              setHistory(prunedHistory);
+              commit(prunedHistory);
               return;
             } catch (innerErr) {
               // Still exceeds quota, keep pruning
@@ -378,16 +363,15 @@ export default function App() {
         if (prunedHistory.length > 4) {
           prunedHistory = prunedHistory.slice(0, 4);
           try {
-            localStorage.setItem("eco_residuos_history", JSON.stringify(prunedHistory));
-            setHistory(prunedHistory);
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(prunedHistory));
+            commit(prunedHistory);
             return;
           } catch (lastErr) {
             console.error("Critical failure to save to localStorage after severe pruning:", lastErr);
           }
         }
         
-        // Final fallback: clear localStorage if all else fails
-        localStorage.removeItem("eco_residuos_history");
+        setErrorMessage("No hay espacio en el dispositivo para guardar el historial.");
       } catch (pruningError) {
         console.error("Failed to prune history gracefully:", pruningError);
       }
@@ -554,246 +538,65 @@ export default function App() {
     });
   };
 
-  // Local Mock Items for offline/APK/Local Fallbacks when Express backend is not accessible (e.g., file:/// in Android)
-  const LOCAL_MOCK_ITEMS = [
-    {
-      material: "PET Bottle",
-      spanishMaterialName: "Botella Plástica PET (Refresco 1L)",
-      confidence: 96,
-      recyclable: true,
-      degradationTime: "450 años",
-      co2OffsetEstimate: "Evita ~75g de emisiones de CO2",
-      instructions: [
-        "1. Acondiciona: Vacía cualquier residuo líquido y dale un breve enjuague.",
-        "2. Separa: Retira la etiqueta plástica y la tapa para reciclarlas por separado.",
-        "3. Entrega: Aplástala completamente para ahorrar volumen y deposítala en el contenedor."
-      ],
-      benefits: "Reciclar PET ahorra energía y reduce microplásticos en ríos y playas de Ecuador.",
-      recyclingCategory: "plastic" as const,
-      summaryText: "Se identificaron botellas plásticas PET reciclables de alta circulación.",
-      weightGrams: 45,
-      co2OffsetGrams: 67.5,
-      equivalentKm: 0.34,
-      equivalentTrees: 1.12,
-      ambientalitoAdvice: "¡Amigo/a de la Tierra! 🥤🐸 Esta botella plástica puede transformarse en fibras textiles para prendas ecológicas. ¡Aplástala bien para liberar el aire interior! ♻️✨",
-      boundingBox: [200, 300, 800, 700]
-    },
-    {
-      material: "Aluminum Can",
-      spanishMaterialName: "Lata de Aluminio de Soda",
-      confidence: 98,
-      recyclable: true,
-      degradationTime: "80-100 años",
-      co2OffsetEstimate: "Evita ~135g de emisiones de CO2",
-      instructions: [
-        "1. Acondiciona: Vacía todo exceso dulce para evitar insectos.",
-        "2. Separa: Dobla la anilla de apertura hacia adentro.",
-        "3. Entrega: Aplástala para ahorrar gran espacio de transporte."
-      ],
-      benefits: "El aluminio se recicla infinitamente ahorrando un asombroso 95% de energía virgen.",
-      recyclingCategory: "metal" as const,
-      summaryText: "Lata metálica de aluminio con alta tasa de refundición y recompra.",
-      weightGrams: 15,
-      co2OffsetGrams: 135,
-      equivalentKm: 0.68,
-      equivalentTrees: 2.25,
-      ambientalitoAdvice: "¡Increíble hallazgo! 🥫⚡ Las latas de aluminio se refunden súper rápido. Recuerda que en Ecuador tienen un precio muy atractivo por kilogramo. ¡Sigamos sumando! 💚🍀",
-      boundingBox: [250, 400, 750, 650]
-    },
-    {
-      material: "Cardboard Box",
-      spanishMaterialName: "Caja de Cartón para Envíos",
-      confidence: 94,
-      recyclable: true,
-      degradationTime: "3-5 meses",
-      co2OffsetEstimate: "Evita ~180g de emisiones de CO2",
-      instructions: [
-        "1. Acondiciona: Asegúrate de remover las cintas plásticas de embalar.",
-        "2. Separa: Aplana las cajas completamente desarmando los pliegues.",
-        "3. Entrega: Deposítala limpia y totalmente seca para que no se arruine."
-      ],
-      benefits: "Evita la tala innecesaria de bosques de coníferas y optimiza el consumo de recursos hídricos.",
-      recyclingCategory: "paper" as const,
-      summaryText: "Embalaje corrugado de cartón 100% biodegradable y apto para reprocesar.",
-      weightGrams: 200,
-      co2OffsetGrams: 180,
-      equivalentKm: 0.9,
-      equivalentTrees: 3.0,
-      ambientalitoAdvice: "¡Espectacular, colega! 📦🌱 El cartón seco se convierte en nueva pulpa en un periquete. Por favor, mantenlo alejado de la humedad para un procesamiento óptimo. 🌳♻️",
-      boundingBox: [150, 200, 850, 800]
-    },
-    {
-      material: "Glass Bottle",
-      spanishMaterialName: "Frasco de Vidrio de Mermelada",
-      confidence: 95,
-      recyclable: true,
-      degradationTime: "4,000 años",
-      co2OffsetEstimate: "Evita ~60g de emisiones de CO2",
-      instructions: [
-        "1. Acondiciona: Retira los restos orgánicos o azúcares de su interior.",
-        "2. Separa: Quita la tapa de metal a rosca (esa va con los metales).",
-        "3. Entrega: Llévalo entero sin romperlo al contenedor verde de vidrio."
-      ],
-      benefits: "Se puede reciclar el 100% de las veces sin pérdida alguna de pureza o cristalinidad.",
-      recyclingCategory: "glass" as const,
-      summaryText: "Frasco de vidrio sólido apto para recirculado circular infinito.",
-      weightGrams: 200,
-      co2OffsetGrams: 60,
-      equivalentKm: 0.3,
-      equivalentTrees: 1.0,
-      ambientalitoAdvice: "¡El vidrio es asombroso! 🍾🐸 No se desgasta nunca al fundirse en nuevos envases. Recuerda separar siempre la tapa metálica para doble impacto. ¡Unidos por un Ecuador sin basura! 💎✨",
-      boundingBox: [300, 300, 700, 700]
-    }
-  ];
-
-  // Submit image to backend Express proxy with automatic, seamless client-side offline fallbacks
+  // Envía la imagen a la IA. Si algo falla se informa el error: no se inventan resultados ni se guarda nada.
   const triggerAnalysis = async (imageDataUrl: string) => {
-    setIsAnalyzing(true);
     setAnalysisResult(null);
     setErrorMessage(null);
     setCompletedSteps({});
 
-    // Beautiful simulated prompt state updates for immersive scanning
-    const steps = [
-      "Iniciando procesador de imágenes ecológicas...",
-      "Extrayendo vectores bidimensionales del residuo...",
-      "Consultando clasificador de materiales de Inteligencia Artificial...",
-      "Generando guía especializada de separación..."
-    ];
-
-    let currentStep = 0;
-    setAnalysisSteps(steps[0]);
-    const stepInterval = setInterval(() => {
-      if (currentStep < steps.length - 1) {
-        currentStep++;
-        setAnalysisSteps(steps[currentStep]);
-      }
-    }, 900);
-
-    const runLocalClientSimulation = async () => {
-      // Pick a random class or pair of classes
-      const shuffled = [...LOCAL_MOCK_ITEMS].sort(() => 0.5 - Math.random());
-      const selected = shuffled.slice(0, Math.floor(Math.random() * 2) + 1); // 1 or 2 items
-      
-      const simulatedData: AnalysisResponse = {
-        detected: true,
-        classifications: selected,
-        nearbySpots: [
-          {
-            title: "Punto Verde Comunitario (Local Replicado)",
-            uri: "https://www.google.com/maps/search/recycling+center",
-            address: "Sincronizado vía GPS local en Ecuador (Modo APK Offline)"
-          },
-          {
-            title: "Asociación de Recicladores Reducción Circular",
-            uri: "https://www.google.com/maps/search/red+recicladores+quito",
-            address: "Acopio y reembolso directo autorizado por Ley Orgánica de Economía Circular"
-          }
-        ],
-        spotSearchText: `Centros locales para ${selected.map(item => item.spanishMaterialName).join(" y ")}`,
-        isDemoMode: true,
-        apiWarning: "Operando en Modo Integrado Offline (APK Local). ¡La Inteligencia Artificial local ha procesado el elemento de forma impecable sin consumir datos de red!"
-      };
-
-      // Add a small delay so scanning feels real and authentic
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      clearInterval(stepInterval);
-
-      setAnalysisResult(simulatedData);
-      setActiveItemIndex(0);
-
-      // Append code scan history if a waste was successfully detected
-      if (simulatedData.detected) {
-        const thumbnail = await createThumbnail(imageDataUrl);
-        const ecuadorLoc = await getEcuadorLocationAsync();
-        const historyItem: ScanHistoryItem = {
-          id: String(Date.now()),
-          timestamp: new Date().toISOString(),
-          imageUrl: thumbnail,
-          detected: simulatedData.detected,
-          classifications: simulatedData.classifications,
-          location: ecuadorLoc
-        };
-        updateAndSaveHistory([historyItem, ...history]);
-      }
-    };
-
-    // If protocol is running on local file system (APK / file:/// android asset), bypass raw fetch immediately
-    if (window.location.protocol === "file:") {
-      console.log("Local protocol file: detected. Activating offline APK processing client-side.");
-      try {
-        await runLocalClientSimulation();
-      } catch (simErr: any) {
-        clearInterval(stepInterval);
-        console.error("Simulation error in local protocol:", simErr);
-        setErrorMessage("Ocurrió un contratiempo menor en el procesamiento local offline: " + simErr.message);
-      } finally {
-        setIsAnalyzing(false);
-      }
+    if (!navigator.onLine) {
+      setErrorMessage("No tienes conexión a internet. El escáner necesita conexión; la calculadora y el juego funcionan sin ella.");
       return;
     }
+
+    const steps = ["Enviando la foto...", "La IA está reconociendo los residuos...", "Preparando la guía de separación..."];
+    let currentStep = 0;
+    setIsAnalyzing(true);
+    setAnalysisSteps(steps[0]);
+    const stepInterval = setInterval(() => {
+      currentStep = Math.min(currentStep + 1, steps.length - 1);
+      setAnalysisSteps(steps[currentStep]);
+    }, 1800);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 60000);
 
     try {
       const response = await fetch(getAbsoluteUrl("/api/analyze"), {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          image: imageDataUrl
-        })
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: imageDataUrl }),
+        signal: controller.signal,
       });
+      const data = await response.json().catch(() => null);
 
-      clearInterval(stepInterval);
-
-      if (!response.ok) {
-        // Safe triggering of offline simulation on any server 404 or backend outage (e.g. while checking offline status)
-        console.warn(`Server responded with ${response.status}. Initiating robust offline scanner fallback.`);
-        await runLocalClientSimulation();
+      if (!response.ok || !data || !Array.isArray(data.classifications)) {
+        setErrorMessage(data?.error || "No se pudo analizar la imagen. Intenta de nuevo en unos minutos.");
         return;
       }
 
-      const data: AnalysisResponse = await response.json();
-
-      if (!data.classifications || data.classifications.length === 0) {
-        setAnalysisResult({
-          detected: false,
-          classifications: [],
-          rawResponse: "No detected waste in image."
-        });
-        setActiveItemIndex(0);
-        return;
-      }
-
-      setAnalysisResult(data);
+      const result = data as AnalysisResponse;
+      setAnalysisResult(result);
       setActiveItemIndex(0);
 
-      // Append code scan history if a waste was successfully detected
-      if (data.detected) {
-        const thumbnail = await createThumbnail(imageDataUrl);
-        const ecuadorLoc = await getEcuadorLocationAsync();
-        const historyItem: ScanHistoryItem = {
-          id: String(Date.now()),
+      if (result.detected && result.classifications.length > 0) {
+        addHistoryItem({
+          id: `scan-${Date.now()}`,
           timestamp: new Date().toISOString(),
-          imageUrl: thumbnail,
-          detected: data.detected,
-          classifications: data.classifications,
-          location: ecuadorLoc
-        };
-        updateAndSaveHistory([historyItem, ...history]);
+          imageUrl: await createThumbnail(imageDataUrl),
+          detected: true,
+          classifications: result.classifications,
+        });
       }
-
     } catch (err: any) {
-      clearInterval(stepInterval);
-      console.warn("Network analysis fetch failed. Seamlessly activating offline scanner fallback. Log:", err);
-      try {
-        await runLocalClientSimulation();
-      } catch (innerErr) {
-        setErrorMessage(
-          "No se pudo completar el análisis en modo local ni en línea. Reintenta por favor."
-        );
-      }
+      console.warn("Falló el análisis:", err);
+      setErrorMessage(
+        err?.name === "AbortError"
+          ? "La IA tardó demasiado en responder. Intenta de nuevo."
+          : "No se pudo conectar con el servidor. Revisa tu internet e intenta de nuevo."
+      );
     } finally {
+      clearTimeout(timeout);
+      clearInterval(stepInterval);
       setIsAnalyzing(false);
     }
   };
@@ -813,7 +616,6 @@ export default function App() {
     setAnalysisResult({
       detected: item.detected,
       classifications: item.classifications,
-      isDemoMode: false,
     });
     setCompletedSteps({});
     setActiveItemIndex(0);
@@ -830,13 +632,9 @@ export default function App() {
   };
 
   // Manual Calculator calculations
-  let manualFactor = 1.5;
-  if (manualCategory === "glass") manualFactor = 0.3;
-  else if (manualCategory === "metal") manualFactor = 9.0;
-  else if (manualCategory === "paper") manualFactor = 0.9;
-  else if (manualCategory === "organic") manualFactor = 0.2;
+  const manualFactor = CATEGORIES[manualCategory].co2Factor;
 
-  // Precios referenciales por kilo actuales en el mercado de reciclaje de Ecuador (USD)
+  // Precios referenciales por kilo (USD). Cambian según la ciudad y el centro de acopio.
   let basePricePerKg = 0.38; // Plástico (PET/HDPE soplado)
   if (manualCategory === "glass") basePricePerKg = 0.03;      // Vidrio
   else if (manualCategory === "metal") basePricePerKg = 1.10;  // Aluminio / Metales en lata
@@ -844,9 +642,10 @@ export default function App() {
   else if (manualCategory === "organic") basePricePerKg = 0.00; // Orgánico (abono doméstico/biodisponibilidad)
 
   const calculatedManualWeight = manualUnitWeight * manualQuantity;
-  const calculatedManualCo2 = calculatedManualWeight * manualFactor;
-  const calculatedManualKm = parseFloat(((calculatedManualCo2 / 1000) * 5.0).toFixed(2));
-  const calculatedManualTrees = parseFloat((calculatedManualCo2 / 60.0).toFixed(2));
+  const manualImpact = computeImpact(manualCategory, calculatedManualWeight);
+  const calculatedManualCo2 = manualImpact.co2OffsetGrams;
+  const calculatedManualKm = manualImpact.equivalentKm;
+  const calculatedManualTrees = manualImpact.equivalentTrees;
   const calculatedManualEarnings = parseFloat(((calculatedManualWeight / 1000) * basePricePerKg).toFixed(3));
 
   let degradationLabel = "450 años";
@@ -855,10 +654,10 @@ export default function App() {
   else if (manualCategory === "paper") degradationLabel = "2 a 5 meses";
   else if (manualCategory === "organic") degradationLabel = "3 a 4 semanas";
 
-  const handleSaveManualRecord = async () => {
+  const handleSaveManualRecord = () => {
+    if (calculatedManualWeight <= 0) return;
     const randomId = `manual-${Date.now()}`;
     const timestampStr = new Date().toISOString();
-    const ecuadorLoc = await getEcuadorLocationAsync();
 
     const newHistoryItem: ScanHistoryItem = {
       id: randomId,
@@ -872,11 +671,11 @@ export default function App() {
           confidence: 100,
           recyclable: true,
           degradationTime: degradationLabel,
-          co2OffsetEstimate: `Evita ${Math.round(calculatedManualCo2)}g de CO2`,
+          co2OffsetEstimate: manualImpact.co2OffsetEstimate,
           instructions: [
             `1. Acondiciona: Limpia o remueve restos orgánicos o líquidos del artículo (${manualItemName}).`,
             `2. Separa: Desmonta partes de componentes mixtos (por ejemplo, remueve etiquetas o tapas plásticas si es posible).`,
-            `3. Entrega: Llévalo limpio y seco al contenedor de reciclaje ${CATEGORY_THEMES[manualCategory]?.label || ""} o centro de recolección local.`
+            `3. Entrega: ${CATEGORIES[manualCategory].binLabel}, según la ${BIN_STANDARD}.`
           ],
           benefits: `Registrado manualmente. Ayuda a prolongar el ciclo de vida de los materiales y mitiga la emisión directa de CO₂ de los residuos tipo ${CATEGORY_THEMES[manualCategory]?.label || ""}. Estímulo económico estimado de $${calculatedManualEarnings >= 0.01 ? calculatedManualEarnings.toFixed(2) : calculatedManualEarnings.toFixed(3)} USD en Ecuador.`,
           recyclingCategory: manualCategory,
@@ -887,11 +686,10 @@ export default function App() {
           equivalentTrees: calculatedManualTrees,
           ambientalitoAdvice: `¡Increíble aporte manual, amigo! 💚 Registraste ${manualQuantity}x de ${manualItemName} (~${calculatedManualWeight}g), ahorrando ${Math.round(calculatedManualCo2)}g de CO₂. Además, ¡este lote puede darte una ganancia estimada de $${calculatedManualEarnings >= 0.01 ? calculatedManualEarnings.toFixed(2) : calculatedManualEarnings.toFixed(3)} USD en un punto de acopio ecuatoriano! 💵✨`
         }
-      ],
-      location: ecuadorLoc
+      ]
     };
 
-    updateAndSaveHistory([newHistoryItem, ...history]);
+    addHistoryItem(newHistoryItem);
     setShowSuccessToast(true);
     setTimeout(() => {
       setShowSuccessToast(false);
@@ -923,14 +721,14 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
+            className="fixed inset-0 z-[100] bg-slate-950/95 backdrop-blur-md flex items-start justify-center p-4 overflow-y-auto"
           >
             <motion.div
               initial={{ scale: 0.95, y: 15 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: -15 }}
               transition={{ type: "spring", duration: 0.5 }}
-              className="bg-slate-900 border border-white/10 rounded-3xl p-6 md:p-8 w-full max-w-xl shadow-2xl relative overflow-hidden text-white"
+              className="bg-slate-900 border border-white/10 rounded-3xl p-6 md:p-8 w-full max-w-xl my-auto shadow-2xl relative overflow-hidden text-white"
             >
               {/* Green/Emerald ambient light effect */}
               <div className="absolute top-0 left-1/4 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -949,7 +747,7 @@ export default function App() {
                   Configuración Inicial de Permisos
                 </h2>
                 <p className="text-xs text-slate-300 mt-1 max-w-sm mx-auto leading-relaxed">
-                  Para que Ambientalito funcione sin ningún error técnico, por favor concede o verifica el acceso a las siguientes herramientas básicas:
+                  Estos permisos son opcionales. Puedes concederlos ahora o más tarde, cuando los necesites:
                 </p>
               </div>
 
@@ -967,7 +765,7 @@ export default function App() {
                         {geolocationStatus === "granted" && <span className="text-[9px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded-md font-mono uppercase font-black">Activo</span>}
                       </h4>
                       <p className="text-[10px] text-slate-400 max-w-xs mt-0.5 leading-relaxed">
-                        Esencial para posicionar tus reportes ecológicos y clasificaciones en el Ecomapa de Calor de Ecuador.
+                        Sirve para ubicar tus registros ecológicos y clasificaciones en el Ecomapa de Calor de Ecuador.
                       </p>
                     </div>
                   </div>
@@ -995,7 +793,7 @@ export default function App() {
                       <button
                         onClick={handleTriggerGeolocation}
                         className="bg-amber-550/15 hover:bg-amber-550/25 border border-amber-550/30 text-amber-300 text-[11px] font-bold px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1 w-full"
-                        title="Reintentar o usar fallback ecuatoriano"
+                        title="Reintentar"
                       >
                         Reintentar / Omitir
                       </button>
@@ -1111,7 +909,7 @@ export default function App() {
                 <div className="bg-emerald-950/20 border border-emerald-900/30 p-3 rounded-2xl flex items-start gap-2.5">
                   <span className="text-xl">🐸</span>
                   <div className="text-[10px] text-emerald-300 italic leading-relaxed">
-                    "¡Ningún permiso bloqueará tu experiencia, colega! Si decides omitir o si tu dispositivo no soporta alguna de estas funciones, usaré coordenadas aleatorias inteligentes para el Ecomapa de Ecuador y podrás subir fotos desde tus archivos listos para clasificar."
+                    "Ningún permiso es obligatorio. Si no compartes tu ubicación, tus registros se guardan igual, pero no aparecen en el mapa. Tu historial se queda en este dispositivo."
                   </div>
                 </div>
               </div>
@@ -1154,25 +952,13 @@ export default function App() {
               </h1>
             </div>
           </div>
+          <InstallButton />
         </div>
       </header>
 
       {/* Main Container Layout */}
       <main className="max-w-6xl mx-auto px-4 md:px-6 mt-8">
         
-        {/* Dynamic Warning Alert for Missing API Key */}
-        {analysisResult?.apiWarning && (
-          <div className="mb-6 p-4 bg-amber-500/10 backdrop-blur-md border border-amber-500/20 rounded-2xl flex items-start gap-3 text-amber-250 shadow-[0_0_15px_rgba(245,158,11,0.05)] animate-fade-in">
-            <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-            <div>
-              <h4 className="text-xs font-bold font-display">Conmutado a Modo Demo</h4>
-              <p className="text-[11px] mt-0.5 leading-relaxed text-amber-200/80">
-                {analysisResult.apiWarning} Puedes descargar o clasificar imágenes de prueba para visualizar el flujo completo e interactivo.
-              </p>
-            </div>
-          </div>
-        )}
-
         {/* TAB CONTROLS (Pill-shape switcher) */}
         <div className="flex justify-center md:justify-start mb-8">
           <div className="bg-slate-900/60 p-1.5 rounded-2xl border border-white/5 flex flex-wrap gap-2 w-full max-w-3xl">
@@ -1242,7 +1028,6 @@ export default function App() {
         ) : activeTab === "map" ? (
           <EcuadorMap 
             history={history} 
-            onAddSimulatedScan={(newItem) => updateAndSaveHistory([newItem, ...history])} 
             onClearHistory={() => updateAndSaveHistory([])} 
           />
         ) : (
@@ -1460,10 +1245,19 @@ export default function App() {
 
               {/* Handle request errors */}
               {errorMessage && (
-                <div className="mt-4 p-4 bg-red-950/40 border border-red-500/20 rounded-xl text-red-200 text-xs flex gap-2 animate-bounce">
+                <div role="alert" className="mt-4 p-4 bg-red-950/40 border border-red-500/20 rounded-xl text-red-200 text-xs flex gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
-                  <div>
-                    <span className="font-bold">Error de análisis:</span> {errorMessage}
+                  <div className="space-y-2">
+                    <p>{errorMessage}</p>
+                    {image && image !== "manual" && !isAnalyzing && !analysisResult && (
+                      <button
+                        type="button"
+                        onClick={() => triggerAnalysis(image)}
+                        className="font-bold text-white bg-red-500/30 hover:bg-red-500/50 border border-red-400/40 rounded-lg px-3 py-1.5 cursor-pointer transition"
+                      >
+                        Reintentar
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
@@ -1487,13 +1281,13 @@ export default function App() {
                         <SapoLogo className="w-11 h-11 animate-bounce" />
                       </div>
                       <h3 className="text-base font-black font-display text-emerald-350 mb-2">
-                        ¡Eso, sigue así, mantén nuestro planetita limpio! 🌍✨
+                        No reconocí ningún residuo en la foto
                       </h3>
                       <p className="text-xs text-slate-200 leading-relaxed font-medium mb-3">
-                        ¡Hola! Soy Ambientalito. No he detectado ningún tipo de residuo o desecho en esta imagen. ¡Qué gran alegría! Significa que todo se ve pulcro por aquí.
+                        Puede que no haya residuos, o que la imagen no se vea con suficiente claridad.
                       </p>
                       <p className="text-[11px] text-slate-400 leading-relaxed italic bg-emerald-950/20 py-2 px-3 rounded-xl border border-emerald-900/40">
-                        💡 ¿Intentabas escanear un residuo específico? Prueba enfocando de nuevo con mayor iluminación, bien de cerca y centrándolo para que pueda analizarlo con precisión.
+                        💡 Acércate más, usa buena luz y centra el objeto. Luego toca "Nuevo Escaneo".
                       </p>
                     </div>
                   ) : (
@@ -1539,17 +1333,13 @@ export default function App() {
                           activeClassification.recyclingCategory === "organic" ? 85 : 50
                         );
 
-                        const factor = (
-                          activeClassification.recyclingCategory === "plastic" ? 1.5 :
-                          activeClassification.recyclingCategory === "glass" ? 0.3 :
-                          activeClassification.recyclingCategory === "metal" ? 9.0 :
-                          activeClassification.recyclingCategory === "paper" ? 0.9 : 0.2
-                        );
-
-                        const co2OffsetGrams = activeClassification.co2OffsetGrams ?? (weightGrams * factor);
-                        const co2OffsetEstimate = activeClassification.co2OffsetEstimate ?? `Evita ~${Math.round(co2OffsetGrams)}g de CO2`;
-                        const equivalentKm = activeClassification.equivalentKm ?? parseFloat(((co2OffsetGrams / 1000) * 5.0).toFixed(2));
-                        const equivalentTrees = activeClassification.equivalentTrees ?? parseFloat((co2OffsetGrams / 60.0).toFixed(2));
+                        const impact = computeImpact(activeClassification.recyclingCategory, weightGrams, activeClassification.recyclable);
+                        const co2OffsetGrams = activeClassification.co2OffsetGrams ?? impact.co2OffsetGrams;
+                        const co2OffsetEstimate = activeClassification.co2OffsetEstimate ?? impact.co2OffsetEstimate;
+                        const equivalentKm = activeClassification.equivalentKm ?? impact.equivalentKm;
+                        const equivalentTrees = activeClassification.equivalentTrees ?? impact.equivalentTrees;
+                        const binInfo = CATEGORIES[activeClassification.recyclingCategory] || CATEGORIES.other;
+                        const bin = activeClassification.recyclable || binInfo.bin === "rojo" ? binInfo : CATEGORIES.other;
 
                         const adviceText = activeClassification.ambientalitoAdvice ?? (
                           activeClassification.recyclingCategory === "plastic" ? "¡Hola! Soy Ambientalito 🌱. Este plástico PET puede tardar o acumularse 450 años en descomponerse, ¡pero reciclado evitamos contaminar nuestros hermosos océanos! Aplástalo firmemente. ♻️" :
@@ -1583,8 +1373,22 @@ export default function App() {
                                 {activeClassification.spanishMaterialName}
                               </h2>
                               <p className="text-xs text-emerald-300 font-mono italic mb-4">
-                                Clasificación de modelo: {activeClassification.material} • Confianza: {activeClassification.confidence}%
+                                Clasificación: {activeClassification.material} • Confianza: {activeClassification.confidence}%
                               </p>
+
+                              {activeClassification.confidence < 60 && (
+                                <p className="text-[11px] text-amber-200 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2 mb-3">
+                                  La IA no está segura de este resultado. Verifícalo o toma otra foto más clara.
+                                </p>
+                              )}
+
+                              <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl p-3">
+                                <span className="w-7 h-8 rounded-b-lg rounded-t-sm border-2 border-white/50 shrink-0" style={{ backgroundColor: bin.binHex }} aria-hidden="true" />
+                                <div>
+                                  <p className="text-xs font-bold text-white">{bin.binLabel}</p>
+                                  <p className="text-[10px] text-slate-400">Según la norma {BIN_STANDARD}</p>
+                                </div>
+                              </div>
 
                               <div className="border-t border-white/10 my-4" />
 
@@ -1602,7 +1406,7 @@ export default function App() {
                               <div className="space-y-1">
                                 <h4 className="text-xs font-bold font-display text-emerald-300 flex items-center gap-1.5 leading-none">
                                   <span>Ambientalito dice... 💚</span>
-                                  <span className="text-[9px] bg-emerald-400/20 text-emerald-200 px-1.5 py-0.5 rounded font-mono font-medium">Ing. de Residuos</span>
+                                  <span className="text-[9px] bg-emerald-400/20 text-emerald-200 px-1.5 py-0.5 rounded font-mono font-medium">IA</span>
                                 </h4>
                                 <p className="text-xs leading-relaxed text-slate-200 font-sans italic font-normal pt-1">
                                   "{adviceText}"
@@ -1654,11 +1458,7 @@ export default function App() {
                                     <h4 className="text-[10px] uppercase font-bold text-emerald-300 tracking-wider font-mono">Gases de Efecto Invernadero</h4>
                                     <p className="text-sm font-bold font-display text-white mt-0.5">{co2OffsetEstimate}</p>
                                     <p className="text-[9px] text-slate-400 mt-1 leading-normal">
-                                      Multiplicador científico: {activeClassification.recyclingCategory === "plastic" && "Plástico: 1.5x peso"}
-                                      {activeClassification.recyclingCategory === "metal" && "Can/Metal: 9.0x peso"}
-                                      {activeClassification.recyclingCategory === "paper" && "Papel/Cartón: 0.9x peso"}
-                                      {activeClassification.recyclingCategory === "glass" && "Vidrio: 0.3x peso"}
-                                      {activeClassification.recyclingCategory !== "plastic" && activeClassification.recyclingCategory !== "metal" && activeClassification.recyclingCategory !== "paper" && activeClassification.recyclingCategory !== "glass" && "Orgánico/Otros: 0.2x peso"}
+                                      Factor referencial: {activeClassification.recyclable ? binInfo.co2Factor : 0} kg de CO₂ por kg de material.
                                     </p>
                                   </div>
                                 </div>
@@ -1756,7 +1556,7 @@ export default function App() {
                 {/* Category Glow color background */}
                 <div 
                   className="absolute top-0 right-0 w-32 h-32 rounded-full blur-[80px] opacity-15 pointer-events-none transition-all duration-500"
-                  style={{ backgroundColor: manualCategory === "plastic" ? "#3b82f6" : manualCategory === "glass" ? "#14b8a6" : manualCategory === "metal" ? "#64748b" : manualCategory === "paper" ? "#f59e0b" : "#10b981" }}
+                  style={{ backgroundColor: manualCategory === "plastic" ? "#3b82f6" : manualCategory === "glass" ? "#ffffff" : manualCategory === "metal" ? "#d4d4d8" : manualCategory === "paper" ? "#9ca3af" : "#10b981" }}
                 />
 
                 {/* Toast notifier on success */}
@@ -2084,10 +1884,11 @@ export default function App() {
                   <button
                     type="button"
                     onClick={handleSaveManualRecord}
-                    className="flex-1 bg-emerald-550 border border-emerald-500 hover:bg-emerald-500 text-white font-bold text-xs py-3.5 px-6 rounded-xl flex items-center justify-center gap-2 transition active:scale-[0.98] shadow-lg shadow-emerald-950/20 cursor-pointer"
+                    disabled={calculatedManualWeight <= 0}
+                    className="disabled:opacity-50 disabled:cursor-not-allowed flex-1 bg-emerald-550 border border-emerald-500 hover:bg-emerald-500 text-white font-bold text-xs py-3.5 px-6 rounded-xl flex items-center justify-center gap-2 transition active:scale-[0.98] shadow-lg shadow-emerald-950/20 cursor-pointer"
                   >
                     <PlusCircle className="w-4 h-4 shrink-0 text-emerald-100" />
-                    <span>Registrar en el Diario de Reciclaje</span>
+                    <span>{calculatedManualWeight > 0 ? "Registrar en el Diario de Reciclaje" : "Indica la cantidad para registrar"}</span>
                   </button>
                 </div>
 
@@ -2108,11 +1909,11 @@ export default function App() {
                 </div>
                 <div>
                   <h3 className="text-xs font-bold tracking-tight text-emerald-300 uppercase font-mono">Consumo Responsable</h3>
-                  <h2 className="text-sm font-bold font-display text-white">Comunidad Verde AI</h2>
+                  <h2 className="text-sm font-bold font-display text-white">Ten en cuenta</h2>
                 </div>
               </div>
               <p className="text-xs text-slate-200 leading-relaxed font-sans">
-                Esta herramienta inteligente analiza la firma física de los residuos para guiar su correcto encauce circular. ¡Clasificar correctamente evita la acumulación de plásticos en océanos y ahorra toneladas de CO₂!
+                La IA puede equivocarse: usa el resultado como guía y verifica los casos dudosos. El CO₂ y los pesos son estimaciones referenciales. Tu historial se guarda solo en este dispositivo.
               </p>
             </div>
 

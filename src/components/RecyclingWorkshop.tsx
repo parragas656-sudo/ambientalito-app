@@ -150,7 +150,7 @@ const WORKSHOP_ITEMS: WorkshopItem[] = [
     category: "plastic",
     binColor: "bg-blue-500",
     binIcon: "🔵",
-    binName: "Contenedor Azul (Plásticos)",
+    binName: "Tacho azul (plásticos)",
     initialState: {
       cleanPercent: 20,
       isCrushed: false,
@@ -183,7 +183,7 @@ const WORKSHOP_ITEMS: WorkshopItem[] = [
       },
       {
         title: "Paso 5: Clasificar",
-        instruction: "Arrastra o toca el contenedor azul correspondiente para depositar tu botella plástica PET en su lugar.",
+        instruction: "Arrastra o toca el tacho azul para depositar tu botella plástica PET en su lugar.",
         actionType: "sort",
         helpTip: "¡Ecológico! Los plásticos van al azul para ser triturados y fundidos en nuevas botellas.",
       }
@@ -194,9 +194,9 @@ const WORKSHOP_ITEMS: WorkshopItem[] = [
     name: "Mermelada Lupita (Frasco de Vidrio)",
     icon: "🍾",
     category: "glass",
-    binColor: "bg-teal-500",
-    binIcon: "🟢",
-    binName: "Contenedor Verde (Vidrio templado/Mermeladas)",
+    binColor: "bg-white text-slate-900!",
+    binIcon: "⚪",
+    binName: "Tacho blanco (vidrio y metales)",
     initialState: {
       cleanPercent: 10,
       isCrushed: false,
@@ -207,7 +207,7 @@ const WORKSHOP_ITEMS: WorkshopItem[] = [
         title: "Paso 1: Quitar la tapa",
         instruction: "¡Atención! Este frasco tiene una tapa de metal. Gírala haciendo clic sobre ella para separarla.",
         actionType: "uncap",
-        helpTip: "¡Separada! El vidrio y el metal se funden a temperaturas muy diferentes, por lo que van en contenedores separados.",
+        helpTip: "¡Separada! El vidrio y el metal se funden a temperaturas muy diferentes, por eso se separan antes de depositarlos, aunque compartan el tacho blanco.",
       },
       {
         title: "Paso 2: Enjuagar",
@@ -223,9 +223,9 @@ const WORKSHOP_ITEMS: WorkshopItem[] = [
       },
       {
         title: "Paso 4: Clasificar envases",
-        instruction: "Deposita el frasco de vidrio limpio sin tapa en el contenedor verde, y recuerda que la tapa metálica irá al contenedor de metales.",
+        instruction: "Deposita el frasco de vidrio limpio sin tapa en el tacho blanco. La tapa metálica va en el mismo tacho, pero suelta.",
         actionType: "sort",
-        helpTip: "¡Fantástico! Vidrio limpio en contenedor verde. ¡Listo para convertirse en un nuevo vaso de vidrio de forma infinita!",
+        helpTip: "¡Fantástico! Vidrio limpio en el tacho blanco. ¡Listo para convertirse en un nuevo vaso de vidrio de forma infinita!",
       }
     ]
   },
@@ -234,9 +234,9 @@ const WORKSHOP_ITEMS: WorkshopItem[] = [
     name: "Manolo la Conserva (Lata metálica)",
     icon: "🥫",
     category: "metal",
-    binColor: "bg-slate-500",
-    binIcon: "⚫",
-    binName: "Contenedor Gris/Negro (Metales)",
+    binColor: "bg-white text-slate-900!",
+    binIcon: "⚪",
+    binName: "Tacho blanco (vidrio y metales)",
     initialState: {
       cleanPercent: 30,
       isCrushed: false,
@@ -264,7 +264,7 @@ const WORKSHOP_ITEMS: WorkshopItem[] = [
       },
       {
         title: "Paso 4: Clasificar",
-        instruction: "Envía la lata compactada de forma segura al contenedor gris de metales.",
+        instruction: "Envía la lata compactada de forma segura al tacho blanco (vidrio y metales).",
         actionType: "sort",
         helpTip: "¡Gran trabajo! El acero y aluminio se refunden para fabricar piezas de autos, bicicletas o nuevas latas de conserva.",
       }
@@ -1089,7 +1089,7 @@ export default function RecyclingWorkshop({
                     >
                       <span className="text-2xl select-none shrink-0">{selectedItem.binIcon}</span>
                       <div className="min-w-0">
-                        <span className="block text-[8px] font-black uppercase tracking-widest text-[#eee]/80 leading-none">TACHO COMPATIBLE</span>
+                        <span className="block text-[8px] font-black uppercase tracking-widest opacity-80 leading-none">TACHO CORRECTO</span>
                         <strong className="text-xs font-black uppercase tracking-wide truncate">{selectedItem.binName}</strong>
                       </div>
                     </button>

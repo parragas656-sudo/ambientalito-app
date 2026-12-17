@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { X, Sparkles, Send, Loader2, Trash2, HelpCircle, Mic, MicOff } from "lucide-react";
 import { SapoLogo } from "./SapoLogo";
+import { BIN_STANDARD, CATEGORIES, RecyclingCategory } from "../../shared/residuos";
 
 interface ChatMessage {
   id: string;
@@ -17,6 +18,23 @@ const SUGGESTION_CHIPS = [
   { text: "🍾 Ciclo infinito del vidrio", label: "Vidrio" }
 ];
 
+// Palabras clave para responder en qué tacho va un material cuando la IA no está disponible
+const KEYWORDS: [RegExp, RecyclingCategory][] = [
+  [/pl[aá]stico|\bpet\b|tetra/i, "plastic"],
+  [/vidrio|cristal/i, "glass"],
+  [/metal|\blatas?\b|aluminio/i, "metal"],
+  [/papel|cart[oó]n|peri[oó]dico/i, "paper"],
+  [/org[aá]nic|compost|fruta|verdura|c[aá]scara/i, "organic"],
+  [/pilas?\b|bater[ií]a|medicina|t[oó]xic|peligros/i, "hazardous"],
+];
+
+function offlineReply(question: string, reason: string) {
+  const match = KEYWORDS.find(([re]) => re.test(question));
+  if (!match) return `${reason} Intenta de nuevo en un momento 🐸`;
+  const info = CATEGORIES[match[1]];
+  return `${reason} Mientras tanto, un dato guardado en la app:\n\n• ${info.label}: ${info.binLabel}, según la ${BIN_STANDARD}.`;
+}
+
 export const AmbientalitoCompanion: React.FC = () => {
   const [isOpen, setIsOpen] = useState<boolean>(true);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
@@ -24,7 +42,7 @@ export const AmbientalitoCompanion: React.FC = () => {
     {
       id: "welcome",
       sender: "ambientalito",
-      text: "¡Hola, colega ecológico! 🐸🍀 Soy Ambientalito, tu Ingeniero Ambiental Senior. Pregúntame lo que quieras sobre reciclaje moderno, compostaje, huella de carbono o cómo tratar algún residuo específico. ¡Juntos mantendremos nuestro planetita limpio! 🌍♻️",
+      text: "¡Hola, colega ecológico! 🐸🍀 Soy Ambientalito, tu asistente ambiental con IA. Pregúntame lo que quieras sobre reciclaje moderno, compostaje, huella de carbono o cómo tratar algún residuo específico. ¡Juntos mantendremos nuestro planetita limpio! 🌍♻️",
       timestamp: new Date()
     }
   ]);
@@ -32,7 +50,7 @@ export const AmbientalitoCompanion: React.FC = () => {
   const [isTyping, setIsTyping] = useState<boolean>(false);
   const [isJumping, setIsJumping] = useState<boolean>(false);
   const [showNotification, setShowNotification] = useState<boolean>(true);
-  const [notificationText, setNotificationText] = useState<string>("¡Hola! Haz click en mí para charlar con un Ingeniero Ambiental Senior. 🐸💬");
+  const [notificationText, setNotificationText] = useState<string>("¡Hola! Tócame para preguntar sobre residuos y reciclaje. 🐸💬");
   const [userClosedNotification, setUserClosedNotification] = useState<boolean>(false);
 
   const chatBottomRef = useRef<HTMLDivElement>(null);
@@ -125,7 +143,7 @@ export const AmbientalitoCompanion: React.FC = () => {
   useEffect(() => {
     const reminders = [
       "¿Tienes dudas sobre cómo reciclar un empaque? ¡Pregúntame! 📦🐸",
-      "¡El aluminio es 95% más eficiente si lo reciclamos! 🥫✨",
+      "Reciclar aluminio ahorra cerca del 95% de la energía 🥫✨",
       "¿Sabías que reciclar cartón salva bosques de coníferas? 🌲🍀",
       "¡Dame un toque para resolver tu dilema ecológico! 🐸💚"
     ];
@@ -141,6 +159,13 @@ export const AmbientalitoCompanion: React.FC = () => {
 
     return () => clearInterval(timer);
   }, [isOpen, isChatOpen, userClosedNotification]);
+
+  // La burbuja se oculta sola para no tapar el contenido en pantallas pequeñas
+  useEffect(() => {
+    if (!showNotification) return;
+    const timer = setTimeout(() => setShowNotification(false), 6000);
+    return () => clearTimeout(timer);
+  }, [showNotification, notificationText]);
 
   const triggerJump = () => {
     setIsJumping(true);
@@ -169,115 +194,30 @@ export const AmbientalitoCompanion: React.FC = () => {
     setIsTyping(true);
     triggerJump();
 
-    const getLocalChatbotReply = (message: string): string => {
-      const lowerMsg = message.toLowerCase();
-      
-      if (lowerMsg.includes("hola") || lowerMsg.includes("buen")) {
-        return "¡Hola, guardián de la Tierra! 🐸🍀 Desde mi oficina de Ingeniería Ambiental local, te doy una cálida bienvenida. ¿Qué inquietudes ecológicas o sobre reciclaje tienes hoy? ¡Juntos cuidaremos la Pachamama! ♻️🌍";
-      }
-      
-      if (lowerMsg.includes("plástico") || lowerMsg.includes("pet") || lowerMsg.includes("botella")) {
-        return "¡Tengo grandes consejos sobre plásticos! 🥤🐸 Como Ingeniero Ambiental, te comento que el plástico PET se compra a ~$0.38 por kilo en Ecuador. Recuerda: límpialo, resecálalo, quítale la etiqueta y aplástalo para que rinda más en los puntos de acopio comunitarios. ¡Cuidemos nuestros océanos! 🌊♻️";
-      }
-      
-      if (lowerMsg.includes("papel") || lowerMsg.includes("cartón") || lowerMsg.includes("caja")) {
-        return "¡Ah, el reciclado de celulosa! 📦🌱 En Ecuador el cartón rinde a unos $0.12 por kilo de ganancia. Al reciclarlo preservamos miles de hectáreas forestales y reducimos el consumo de agua dulce de manera espectacular. ¡Asegúrate siempre de que las cajas estén bien secas! 🌳💚";
-      }
-      
-      if (lowerMsg.includes("metal") || lowerMsg.includes("lata") || lowerMsg.includes("aluminio")) {
-        return "¡Increíble consulta técnica! 🥫⚡ El aluminio es el metal mimado del reciclaje en Ecuador, pagándose hasta en $1.10 por kilo. Al reciclarlo ahorramos el 95% de la energía de minería. Aplástalas con cuidado para facilitar su acopio en los centros autorizados. 🐸🏅";
-      }
-      
-      if (lowerMsg.includes("vidrio") || lowerMsg.includes("cristal")) {
-        return "¡El vidrio tiene un ciclo de vida infinito! 🍾✨ Se paga a unos $0.03 por kilo en centros especializados ecuatorianos, pero su mayor beneficio es reducir la fundición mineral de alta temperatura en las vidrieras. Sácale las chapitas metálicas y deposítala limpia y entera. 💎♻️";
-      }
-      
-      if (lowerMsg.includes("compost") || lowerMsg.includes("orgánico") || lowerMsg.includes("fruta") || lowerMsg.includes("comida")) {
-        return "¡Abono, la delicia del jardín! 🌱🐸 Aunque no se lo comercialice por kilo ($0.00), compostar los restos orgánicos en casa evita que produzcan gas metano en los rellenos sanitarios de El Inga o Las Iguanas. ¡Es la forma más noble de fertilizar nuestras macetas de forma natural! 🍏🌻";
-      }
-      
-      if (lowerMsg.includes("precio") || lowerMsg.includes("ganar") || lowerMsg.includes("acopio") || lowerMsg.includes("reembolso") || lowerMsg.includes("dinero") || lowerMsg.includes("kilo") || lowerMsg.includes("dólar") || lowerMsg.includes("ecuador")) {
-        return "¡Claro que sí! 💵🐸 Los precios referenciales por kilo actuales en el mercado informal y formal de reciclaje en Ecuador son:\n\n• Aluminio/Metales: ~$1.10 / kg 🥫\n• Plástico PET/Soplado: ~$0.38 / kg 🥤\n• Cartón y Papel: ~$0.12 / kg 📦\n• Vidrio: ~$0.03 / kg 🍾\n\n¡Llevar tus acumulados te dará un buen estímulo económico extra de forma 100% circular!";
-      }
-
-      const fallbacks = [
-        "¡Esa es una pregunta ecológica maravillosa! 🐸🌱 Como ingenieros ambientales ecuatorianos, buscamos cerrar el ciclo de vida de cada residuo. ¿Tienes alguna pregunta específica sobre plásticos, cartón o los valores de reembolso en nuestro país?",
-        "¡Súper consulta de sostenibilidad! 🐸💚 Recuerda que el mejor residuo es el que no se genera (Reducir), pero para el resto, ¡hagamos reciclaje limpio y seco para sanar nuestra Pachamama! 😊♻️",
-        "¡Me encanta tu energía verde! 🐸🍀 Recuerda que puedes alimentar a Ambientalito depositando tus simulaciones cotidianas en el estanque de juegos para elevar tus estadísticas corporativas. ¡De gotita en gotita formamos un diluvio del bien! 🌊🌱"
-      ];
-      return fallbacks[Math.floor(Math.random() * fallbacks.length)];
-    };
-
-    const runLocalChatSimulation = () => {
-      const textResponse = getLocalChatbotReply(textToSend);
-      const responseMsg: ChatMessage = {
-        id: `ambientalito-${Date.now()}`,
-        sender: "ambientalito",
-        text: textResponse + " \n\n*(Procesado localmente con éxito en Modo Offline/APK)* 🐸✨",
-        timestamp: new Date()
-      };
-      setMessages((prev) => [...prev, responseMsg]);
-    };
-
-    // If running inside local Android files protocol (file://), bypass raw API call entirely
-    if (window.location.protocol === "file:") {
-      console.log("Local protocol file: detected in companion. Activating local chatbot simulator.");
-      setTimeout(() => {
-        runLocalChatSimulation();
-        setIsTyping(false);
-      }, 800);
-      return;
-    }
+    const addReply = (text: string) =>
+      setMessages((prev) => [...prev, { id: `ambientalito-${Date.now()}`, sender: "ambientalito", text, timestamp: new Date() }]);
 
     try {
-      // Map frontend messages to backend history array format [{role: "user" | "model", text: ""}]
-      // Filter out welcome message to save tokens & focus on relevant history
-      const formattedHistory = messages
-        .filter((m) => m.id !== "welcome")
-        .map((m) => ({
-          role: m.sender === "user" ? "user" : "model",
-          text: m.text
-        }));
+      const history = messages
+        .filter((m) => m.id !== "welcome" && !m.id.startsWith("error-"))
+        .slice(-12)
+        .map((m) => ({ role: m.sender === "user" ? "user" : "model", text: m.text }));
 
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: textToSend,
-          history: formattedHistory
-        })
+        body: JSON.stringify({ message: textToSend, history })
       });
+      const data = await response.json().catch(() => null);
 
-      if (!response.ok) {
-        console.warn(`Server responded with ${response.status}. Initiating offline chatbot fallback.`);
-        runLocalChatSimulation();
-        setIsTyping(false);
-        return;
+      if (response.ok && data?.text) {
+        addReply(data.text);
+      } else {
+        addReply(offlineReply(textToSend, data?.error || "No pude responder ahora."));
       }
-
-      const data = await response.json();
-      
-      const responseMsg: ChatMessage = {
-        id: `ambientalito-${Date.now()}`,
-        sender: "ambientalito",
-        text: data.text || "¡Uy! Parece que algo se me cruzó por el lago. ¿Puedes repetirme la inquietud? 🐸💦",
-        timestamp: new Date()
-      };
-
-      setMessages((prev) => [...prev, responseMsg]);
     } catch (e) {
-      console.warn("Chatbot backend post failed. Performing robust keyword matching client-side.", e);
-      try {
-        runLocalChatSimulation();
-      } catch (err) {
-        const errorMsg: ChatMessage = {
-          id: `error-${Date.now()}`,
-          sender: "ambientalito",
-          text: "¡Oh, disculpa! 🐸 Acabo de tener un pequeño corte de señal en la laguna. Sin embargo, no te detengas: recuerda lavar, seca y clasificar tus envases. ¡El planetita es nuestro mayor tesoro! 🍀💚",
-          timestamp: new Date()
-        };
-        setMessages((prev) => [...prev, errorMsg]);
-      }
+      console.warn("Falló el chat:", e);
+      addReply(offlineReply(textToSend, "No tengo conexión con la IA en este momento."));
     } finally {
       setIsTyping(false);
     }
@@ -288,7 +228,7 @@ export const AmbientalitoCompanion: React.FC = () => {
       {
         id: "welcome",
         sender: "ambientalito",
-        text: "¡Chat reiniciado! 🐸✨ Todo listo para tus nuevas consultas de Ingeniería Ambiental. ¿De qué hablaremos hoy, guardián planetario?",
+        text: "Chat reiniciado 🐸 ¿Qué quieres saber?",
         timestamp: new Date()
       }
     ]);
@@ -336,7 +276,7 @@ export const AmbientalitoCompanion: React.FC = () => {
                     Ambientalito AI
                   </h3>
                   <span className="text-[9px] font-mono font-medium text-emerald-400 tracking-wider">
-                    Ingeniero Ambiental Senior 🐸🍀
+                    Asistente ambiental con IA 🐸🍀
                   </span>
                 </div>
               </div>
@@ -504,7 +444,7 @@ export const AmbientalitoCompanion: React.FC = () => {
             <div onClick={() => { setIsChatOpen(true); setShowNotification(false); }} className="cursor-pointer space-y-1">
               <span className="text-[8px] uppercase font-bold text-emerald-400 font-mono tracking-wider flex items-center gap-1">
                 <Sparkles className="w-3 h-3 animate-spin duration-3000 text-emerald-450" />
-                Ing. Ambiental Senior
+                Asistente con IA
               </span>
               <p className="text-xs text-slate-100 font-sans leading-relaxed">
                 "{notificationText}"

@@ -22,13 +22,19 @@ import RecyclingWorkshop from "./RecyclingWorkshop";
 interface GameItem {
   id: string;
   name: string;
-  category: "plastic" | "glass" | "metal" | "paper";
+  category: BinType;
   icon: string;
   hint: string;
   funFact: string;
   difficulty: "Fácil" | "Medio" | "Experto";
   degradation: string;
 }
+
+// Tachos según la NTE INEN 2841: el vidrio y los metales comparten el tacho blanco
+type BinType = "plastic" | "glass_metal" | "paper" | "organic";
+
+const BIN_ICONS: Record<BinType, string> = { plastic: "🥤", glass_metal: "🍾", paper: "📦", organic: "🍌" };
+const BIN_SHORT: Record<BinType, string> = { plastic: "Plást.", glass_metal: "Vid/Met", paper: "Papel", organic: "Orgán." };
 
 const RECYCLABLE_ITEMS: GameItem[] = [
   // Plásticos (Contenedor Azul)
@@ -73,11 +79,11 @@ const RECYCLABLE_ITEMS: GameItem[] = [
     degradation: "400 años"
   },
 
-  // Vidrio (Contenedor Verde)
+  // Vidrio (tacho blanco)
   {
     id: "g1",
     name: "Botella de Vidrio de Gaseosa",
-    category: "glass",
+    category: "glass_metal",
     icon: "🍾",
     hint: "El rey del reciclaje interminable. ¡Se puede transformar infinitamente sin perder pureza!",
     funFact: "¡Reciclar una botella ahorra suficiente electricidad para prender una bombilla clásica por 4 horas!",
@@ -87,7 +93,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   {
     id: "g2",
     name: "Frasco de Vidrio de Mermelada",
-    category: "glass",
+    category: "glass_metal",
     icon: "🫙",
     hint: "Quítale la tapa metálica y dale una enjuagada ligera. Las etiquetas se disuelven solas.",
     funFact: "El vidrio reciclado triturado se llama calcín; se derrite más rápido y reduce drásticamente el uso de gas.",
@@ -96,22 +102,22 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   },
   {
     id: "g3",
-    name: "Copa de Vidrio Común",
-    category: "glass",
-    icon: "🍷",
-    hint: "Recuerda enjuagarla muy bien. Si está rota, colócala con cuidado.",
+    name: "Botella de Vidrio de Jugo",
+    category: "glass_metal",
+    icon: "🧉",
+    hint: "Enjuágala y quítale la tapa. Las copas y vasos no van aquí: se funden a otra temperatura.",
     funFact: "La arena de sílice virgen se conserva gracias a las miles de copas y botellas que devolvemos al ciclo.",
     difficulty: "Medio",
     degradation: "4,000 años"
   },
 
-  // Metales (Contenedor Amarillo)
+  // Metales (tacho blanco)
   {
     id: "m1",
     name: "Lata de Refresco (Aluminio)",
-    category: "metal",
+    category: "glass_metal",
     icon: "🥫",
-    hint: "Súper ligera y 100% biodegradable de forma industrial. ¡A aplastarla bien!",
+    hint: "Súper ligera y reciclable muchas veces. ¡A aplastarla bien!",
     funFact: "¡Reciclar aluminio gasta un 95% MENOS de energía que extraer la roca de bauxita de la mina!",
     difficulty: "Fácil",
     degradation: "80 años"
@@ -119,7 +125,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   {
     id: "m2",
     name: "Lata de Atún o Conservas",
-    category: "metal",
+    category: "glass_metal",
     icon: "🐟",
     hint: "Hecha de hojalata y acero protector. Un imán potente la separará solita en la planta.",
     funFact: "Las latas de atún recicladas vuelven a la vida en forma de vigas de puentes u otras latas.",
@@ -129,7 +135,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   {
     id: "m3",
     name: "Lata de Aerosol vacía",
-    category: "metal",
+    category: "glass_metal",
     icon: "💨",
     hint: "Asegúrate de gastar todo su contenido antes. ¡No intentes romperla bajo ningún motivo!",
     funFact: "El acero se funde en hornos gigantescos purificando todos los compuestos de manera ecológica.",
@@ -171,16 +177,48 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   {
     id: "pa4",
     name: "Envase de Cartón Tetra Pak",
-    category: "paper",
+    category: "plastic",
     icon: "🧃",
-    hint: "Tiene 75% papel, plástico y aluminio en capas. ¡Ábrela por las esquinas y aplástala!",
+    hint: "¡Cuidado! Tiene capas de cartón, plástico y aluminio: es un envase multicapa y va con los plásticos.",
     funFact: "¡Con el residuo prensado de Tetra Pak se fabrican láminas para techos escolares súper resistentes al sol!",
     difficulty: "Experto",
     degradation: "30 años"
+  },
+
+  // Orgánicos (tacho verde)
+  {
+    id: "o1",
+    name: "Cáscara de Plátano",
+    category: "organic",
+    icon: "🍌",
+    hint: "Viene de una planta y puede volver al suelo como abono.",
+    funFact: "Con aire y humedad, las cáscaras se convierten en compost rico en nutrientes.",
+    difficulty: "Fácil",
+    degradation: "3 a 5 semanas"
+  },
+  {
+    id: "o2",
+    name: "Restos de Verdura",
+    category: "organic",
+    icon: "🥬",
+    hint: "Sin fundas ni etiquetas, son el ingrediente perfecto de una compostera.",
+    funFact: "En un botadero sin oxígeno, los restos orgánicos generan metano. En la compostera, mucho menos.",
+    difficulty: "Fácil",
+    degradation: "2 a 4 semanas"
+  },
+  {
+    id: "o3",
+    name: "Cáscara de Huevo",
+    category: "organic",
+    icon: "🥚",
+    hint: "Es de origen biológico. ¡Tritúrala para que se integre más rápido!",
+    funFact: "Aporta calcio al compost.",
+    difficulty: "Medio",
+    degradation: "Varios meses"
   }
 ];
 
-const BINS_CONFIG = [
+const BINS_CONFIG: { type: BinType; name: string; label: string; badge: string; bodyColor: string; lidColor: string; accentColor: string; textColor: string; borderHighlight: string }[] = [
   {
     type: "plastic",
     name: "Tacho Azul",
@@ -193,26 +231,15 @@ const BINS_CONFIG = [
     borderHighlight: "border-blue-400 shadow-blue-500/50"
   },
   {
-    type: "glass",
-    name: "Tacho Verde",
-    label: "Vidrio",
-    badge: "🍾 Botellas/Frascos",
-    bodyColor: "bg-emerald-655",
-    lidColor: "bg-emerald-800",
-    accentColor: "bg-emerald-500",
-    textColor: "text-emerald-100",
-    borderHighlight: "border-emerald-400 shadow-emerald-500/50"
-  },
-  {
-    type: "metal",
-    name: "Tacho Amarillo",
-    label: "Metales",
-    badge: "🥫 Latas/Acero",
-    bodyColor: "bg-yellow-500",
-    lidColor: "bg-yellow-650",
-    accentColor: "bg-yellow-400",
-    textColor: "text-amber-950",
-    borderHighlight: "border-yellow-350 shadow-yellow-550/50"
+    type: "glass_metal",
+    name: "Tacho Blanco",
+    label: "Vidrio y Metal",
+    badge: "🍾 Botellas 🥫 Latas",
+    bodyColor: "bg-white",
+    lidColor: "bg-slate-200",
+    accentColor: "bg-slate-100",
+    textColor: "text-slate-900",
+    borderHighlight: "border-slate-300 shadow-slate-300/50"
   },
   {
     type: "paper",
@@ -224,6 +251,17 @@ const BINS_CONFIG = [
     accentColor: "bg-slate-400",
     textColor: "text-slate-100",
     borderHighlight: "border-slate-350 shadow-slate-500/50"
+  },
+  {
+    type: "organic",
+    name: "Tacho Verde",
+    label: "Orgánicos",
+    badge: "🍌 Restos de comida",
+    bodyColor: "bg-green-600",
+    lidColor: "bg-green-800",
+    accentColor: "bg-green-500",
+    textColor: "text-green-100",
+    borderHighlight: "border-green-400 shadow-green-500/50"
   }
 ];
 
@@ -489,10 +527,9 @@ export default function AmbientalitoGame() {
         });
 
         const successPhrases = [
-          "¡YUM! ¡Este plástico sabe a aire limpio! 🥤🐸",
-          "¡CHOMP! ¡Riquísimo frasco de vidrio! 🌱💚",
-          "¡ÑAM! Aluminio brillante para mi barriga. ⭐",
-          "¡Crunchy! Papel reciclado de primera calidad. 📦"
+          `¡YUM! ${currentItem.name}: ¡al tacho correcto! 🐸`,
+          "¡CHOMP! ¡Muy bien separado! 🌱💚",
+          "¡ÑAM! ¡Así se recicla! ⭐"
         ];
         
         setFeedback({
@@ -509,10 +546,10 @@ export default function AmbientalitoGame() {
       setStreak(0);
       setEnvironmentPurity(prev => Math.max(0, prev - 15));
 
+      const correctBin = BINS_CONFIG.find((b) => b.type === currentItem.category)!;
       const failurePhrases = [
-        "¡Uf! Eso no va en esta sección. ¡Casi me como algo inadecuado! 🤮",
-        "¡Guácala! Mezclar cartón húmedo daña el reciclaje. 💦",
-        "¡Ay-ay! No metas plástico en el papel, Ambientalito se enferma."
+        `¡Uf! Ahí no va. ${currentItem.name} va en el ${correctBin.name} (${correctBin.label}).`,
+        `¡Ay! Casi. El correcto es el ${correctBin.name}: ${correctBin.label}.`
       ];
 
       setFeedback({
@@ -1382,7 +1419,7 @@ export default function AmbientalitoGame() {
                         {/* Lid Handle */}
                         <div className="w-4 h-1.5 mx-auto bg-slate-700 border-2 border-slate-900 rounded-t-sm" />
                         {/* Lid body */}
-                        <div className={`w-full h-2.5 border-2 border-slate-900 rounded-t-md ${bin.type === "metal" ? "bg-slate-350" : bin.lidColor}`} />
+                        <div className={`w-full h-2.5 border-2 border-slate-900 rounded-t-md ${bin.lidColor}`} />
                       </motion.div>
 
                       {/* Tapered garbage bin body with vertical ridges */}
@@ -1403,13 +1440,13 @@ export default function AmbientalitoGame() {
                         {/* Central Category Symbol */}
                         <div className="z-10 bg-white/90 border border-slate-900 rounded-full w-7 h-7 flex items-center justify-center shadow-sm text-base mt-2">
                           <span className="leading-none select-none">
-                            {bin.type === "plastic" ? "🥤" : bin.type === "glass" ? "🍾" : bin.type === "metal" ? "🥫" : "📦"}
+                            {BIN_ICONS[bin.type]}
                           </span>
                         </div>
 
                         {/* Tiny Category Text label inside the bin body */}
-                        <span className={`z-10 text-[7px] font-black tracking-wider uppercase drop-shadow-md mb-0.5 truncate max-w-[48px] ${bin.type === "metal" ? "text-slate-900" : "text-white"}`}>
-                          {bin.type === "plastic" ? "Plást." : bin.type === "glass" ? "Vidr." : bin.type === "metal" ? "Met." : "Pap."}
+                        <span className={`z-10 text-[7px] font-black tracking-wider uppercase drop-shadow-md mb-0.5 truncate max-w-[48px] ${bin.type === "glass_metal" ? "text-slate-900" : "text-white"}`}>
+                          {BIN_SHORT[bin.type]}
                         </span>
                       </div>
 
@@ -1493,7 +1530,7 @@ export default function AmbientalitoGame() {
                       <h5 className="text-xs font-black text-slate-900 uppercase tracking-wider">{bin.label}</h5>
                     </div>
                     <span className="text-2xl bg-yellow-50 border-2 border-slate-900 p-1 rounded-xl block shadow-[1px_1px_0px_rgba(0,0,0,1)]">
-                      {bin.type === "plastic" ? "🥤" : bin.type === "glass" ? "🍾" : bin.type === "metal" ? "🥫" : "📦"}
+                      {BIN_ICONS[bin.type]}
                     </span>
                   </div>
 

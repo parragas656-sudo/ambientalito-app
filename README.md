@@ -1,20 +1,18 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Ambientalito
 
-# Run and deploy your AI Studio app
+App web instalable (PWA) que ayuda a separar residuos: escáner con IA (Gemini), calculadora de impacto, juego y mapa personal.
 
-This contains everything you need to run your app locally.
+- **Colores de los tachos:** NTE INEN 2841:2014, clasificación específica.
+- **Datos únicos:** categorías, tachos y factores de CO₂ están en `shared/residuos.ts`. Los factores son referenciales.
+- **Sin resultados inventados:** si la IA falla, la app lo dice y no guarda nada.
+- **Sin conexión:** abren la calculadora, el juego y las ideas. El escáner y el chat necesitan internet.
 
-View your app in AI Studio: https://ai.studio/apps/cf818c2f-53e6-4a61-b1f1-da2f8c9ba322
+## Ejecutar en tu computadora
 
-## Run Locally
+1. `npm install`
+2. Crea `.env.local` con `GEMINI_API_KEY="tu clave"`
+3. `npm run dev` y abre http://localhost:3000
 
-**Prerequisites:**  Node.js
+## Publicar en Vercel
 
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Vercel usa `vercel.json`. Solo necesita la variable `GEMINI_API_KEY`. No crees variables `VITE_*` con claves: ese prefijo puede dejarlas a la vista en el navegador.

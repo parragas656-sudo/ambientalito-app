@@ -20,17 +20,8 @@ export default function RecyclingStats({ history, onClearHistory, onSelectItem }
   const recyclableRate = totalItemsClassified > 0 ? Math.round((recyclableScans / totalItemsClassified) * 100) : 0;
 
   // Compute total CO2 offset estimate
-  let totalCo2Grams = 0;
-  allClassifications.forEach((c) => {
-    const text = c.co2OffsetEstimate || "";
-    // Extract numbers, e.g., "120g", "300g"
-    const match = text.match(/(\d+)/);
-    if (match) {
-      totalCo2Grams += parseInt(match[1], 10);
-    } else if (text.toLowerCase().includes("evita") || text.toLowerCase().includes("ahorra")) {
-      totalCo2Grams += 100; // general default estimate for items scanned
-    }
-  });
+  const co2Of = (c: ScanHistoryItem["classifications"][number]) => c.co2OffsetGrams ?? 0;
+  const totalCo2Grams = Math.round(allClassifications.reduce((sum, c) => sum + co2Of(c), 0));
 
   const co2Display = totalCo2Grams >= 1000 
     ? `${(totalCo2Grams / 1000).toFixed(2)} kg` 
@@ -39,12 +30,12 @@ export default function RecyclingStats({ history, onClearHistory, onSelectItem }
   // Compute category distributions
   const categories: Record<string, { count: number; color: string; label: string }> = {
     plastic: { count: 0, color: "bg-blue-500", label: "Plástico" },
-    glass: { count: 0, color: "bg-teal-500", label: "Vidrio" },
-    metal: { count: 0, color: "bg-slate-500", label: "Metales" },
-    paper: { count: 0, color: "bg-amber-500", label: "Papel/Cartón" },
+    glass: { count: 0, color: "bg-white", label: "Vidrio" },
+    metal: { count: 0, color: "bg-zinc-300", label: "Metales" },
+    paper: { count: 0, color: "bg-gray-500", label: "Papel/Cartón" },
     organic: { count: 0, color: "bg-emerald-500", label: "Orgánico" },
     hazardous: { count: 0, color: "bg-red-500", label: "Peligroso" },
-    other: { count: 0, color: "bg-zinc-400", label: "Otros" },
+    other: { count: 0, color: "bg-zinc-700", label: "No reciclable" },
   };
 
   allClassifications.forEach((c) => {
@@ -209,12 +200,8 @@ export default function RecyclingStats({ history, onClearHistory, onSelectItem }
               const firstCat = item.classifications?.[0]?.recyclingCategory || "other";
               const catConfig = categories[firstCat] || categories["other"];
               
-              let scanCo2 = 0;
-              item.classifications?.forEach((c) => {
-                const match = c.co2OffsetEstimate?.match(/(\d+)/);
-                if (match) scanCo2 += parseInt(match[1], 10);
-              });
-              const offsetLabel = scanCo2 > 0 ? `Evita ${scanCo2}g CO2` : "Escaneo múltiple";
+              const scanCo2 = Math.round((item.classifications || []).reduce((sum, c) => sum + co2Of(c), 0));
+              const offsetLabel = scanCo2 > 0 ? `Evita ~${scanCo2} g CO₂` : "Sin CO₂ evitado";
 
               return (
                 <button

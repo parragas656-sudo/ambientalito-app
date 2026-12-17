@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#d1fae5"/><g transform="translate(4.0 4.0) scale(0.92)">
+    <circle cx="34" cy="42" r="14" fill="#22c55e" stroke="#0f172a" stroke-width="4.5" />
+    <circle cx="66" cy="42" r="14" fill="#22c55e" stroke="#0f172a" stroke-width="4.5" />
+    <ellipse cx="50" cy="64" rx="34" ry="26" fill="#22c55e" stroke="#0f172a" stroke-width="4.5" />
+    <circle cx="34" cy="42" r="12" fill="#22c55e" />
+    <circle cx="66" cy="42" r="12" fill="#22c55e" />
+    <ellipse cx="50" cy="64" rx="31" ry="23" fill="#22c55e" />
+    <circle cx="34" cy="42" r="8.5" fill="white" stroke="#0f172a" stroke-width="3.5" />
+    <circle cx="66" cy="42" r="8.5" fill="white" stroke="#0f172a" stroke-width="3.5" />
+    <circle cx="34" cy="42" r="4.5" fill="#0f172a" />
+    <circle cx="32" cy="40" r="1.5" fill="white" />
+    <circle cx="66" cy="42" r="4.5" fill="#0f172a" />
+    <circle cx="64" cy="40" r="1.5" fill="white" />
+    <ellipse cx="25" cy="67" rx="5" ry="3.5" fill="#f43f5e" fill-opacity="0.65" />
+    <ellipse cx="75" cy="67" rx="5" ry="3.5" fill="#f43f5e" fill-opacity="0.65" />
+    <path d="M 38 64 Q 50 75 62 64" stroke="#0f172a" stroke-width="4" stroke-linecap="round" fill="none" />
+    <path d="M 46 68.5 Q 50 73.5 54 68.5" fill="#f43f5e" />
+    <path d="M 50 42 Q 47 30, 48 24" stroke="#15803d" stroke-width="4.5" stroke-linecap="round" fill="none" />
+    <g transform="translate(48, 20)">
+      <path d="M 0 0 C -4 -7, 4 -7, 0 0 Z" fill="#10b981" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" />
+      <path d="M 0 0 C -4 -7, 4 -7, 0 0 Z" fill="#10b981" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" transform="rotate(90)" />
+      <path d="M 0 0 C -4 -7, 4 -7, 0 0 Z" fill="#10b981" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" transform="rotate(180)" />
+      <path d="M 0 0 C -4 -7, 4 -7, 0 0 Z" fill="#10b981" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" transform="rotate(270)" />
+      <circle cx="0" cy="0" r="1" fill="#a7f3d0" />
+    </g>
+  </g></svg>

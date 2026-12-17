@@ -15,10 +15,10 @@ import {
 } from "lucide-react";
 import { ScanHistoryItem } from "../types";
 import { SapoLogo } from "./SapoLogo";
+import { RecyclingCategory, computeImpact } from "../../shared/residuos";
 
 interface EcuadorMapProps {
   history: ScanHistoryItem[];
-  onAddSimulatedScan: (item: ScanHistoryItem) => void;
   onClearHistory: () => void;
 }
 
@@ -36,15 +36,19 @@ const EC_PROVINCES = [
   { name: "Esmeraldas", lat: 0.96, lng: -79.65, region: "Costa" }
 ];
 
-const WASTE_TEMPLATES = [
-  { name: "Botella PET Plástico", cat: "plastic", weight: 35, co2: 105 },
-  { name: "Lata de Refresco Aluminio", cat: "metal", weight: 15, co2: 142 },
-  { name: "Fruta Desecho Orgánico", cat: "organic", weight: 150, co2: 75 },
-  { name: "Caja de Cartón Embalaje", cat: "paper", weight: 220, co2: 198 },
-  { name: "Envase de Vidrio", cat: "glass", weight: 300, co2: 240 }
+const WASTE_TEMPLATES: { name: string; cat: RecyclingCategory; weight: number }[] = [
+  { name: "Botella plástica PET", cat: "plastic", weight: 35 },
+  { name: "Lata de refresco de aluminio", cat: "metal", weight: 15 },
+  { name: "Restos de fruta", cat: "organic", weight: 150 },
+  { name: "Caja de cartón", cat: "paper", weight: 220 },
+  { name: "Envase de vidrio", cat: "glass", weight: 300 }
 ];
 
-export default function EcuadorMap({ history, onAddSimulatedScan, onClearHistory }: EcuadorMapProps) {
+export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps) {
+  // Puntos de práctica: viven solo aquí, no se guardan ni se mezclan con los registros reales
+  const [simulated, setSimulated] = useState<ScanHistoryItem[]>([]);
+  const isSimulating = simulated.length > 0;
+  const source = isSimulating ? simulated : history;
   const [mapMode, setMapMode] = useState<"heatmap" | "pins">("heatmap");
   const [selectedPin, setSelectedPin] = useState<ScanHistoryItem | null>(null);
   const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
@@ -93,17 +97,15 @@ export default function EcuadorMap({ history, onAddSimulatedScan, onClearHistory
         {
           material: template.name.toUpperCase().replace(/ /g, "_"),
           spanishMaterialName: template.name,
-          confidence: Math.round(85 + Math.random() * 15),
+          confidence: 0,
           recyclable: true,
-          degradationTime: template.cat === "plastic" ? "450 años" : "100 años",
-          co2OffsetEstimate: `Evita ${template.co2}g de CO2`,
+          degradationTime: "Ejemplo",
           instructions: ["Acondicionar y reciclar de forma usual."],
           benefits: "Aporte sumado mecánicamente de forma ecológica.",
-          recyclingCategory: template.cat as any,
-          summaryText: `Residuo tipo ${template.name} simulado en ${prov.name}.`,
+          recyclingCategory: template.cat,
+          summaryText: `Ejemplo simulado en ${prov.name}. No es un registro real.`,
           weightGrams: template.weight,
-          co2OffsetGrams: template.co2,
-          ambientalitoAdvice: `¡Saludos desde ${prov.name}! 🐸🍀 He registrado este residuo en nuestro ecomapa.`
+          ...computeImpact(template.cat, template.weight)
         }
       ],
       location: {
@@ -112,12 +114,13 @@ export default function EcuadorMap({ history, onAddSimulatedScan, onClearHistory
       }
     };
 
-    onAddSimulatedScan(simulatedItem);
+    setSelectedPin(null);
+    setSimulated((prev) => [simulatedItem, ...prev]);
   };
 
   // Extract all scanned locations from history (filtering only detected ones with location)
   const validScanLocations = useMemo(() => {
-    return history
+    return source
       .filter(item => item.detected && item.location && item.classifications && item.classifications[0])
       .map(item => {
         const coords = projectCoordinate(item.location!.lat, item.location!.lng);
@@ -125,12 +128,12 @@ export default function EcuadorMap({ history, onAddSimulatedScan, onClearHistory
           ...item,
           coords,
           category: item.classifications[0].recyclingCategory,
-          weight: item.classifications[0].weightGrams || 50,
-          co2: item.classifications[0].co2OffsetGrams || 100,
+          weight: item.classifications.reduce((sum, c) => sum + (c.weightGrams ?? 0), 0),
+          co2: item.classifications.reduce((sum, c) => sum + (c.co2OffsetGrams ?? 0), 0),
           material: item.classifications[0].spanishMaterialName
         };
       });
-  }, [history]);
+  }, [source]);
 
   // Compute stat metrics by region
   const statsByRegion = useMemo(() => {
@@ -194,7 +197,7 @@ export default function EcuadorMap({ history, onAddSimulatedScan, onClearHistory
             Ecomapa Sostenible de Calor <span className="text-emerald-450">EC 🇪🇨</span>
           </h2>
           <p className="text-xs text-slate-450 max-w-xl mt-1 leading-relaxed">
-            Visualiza en tiempo real los focos de reciclaje registrados en el Ecuador. Los puntos representan la mitigación de CO₂ y volumen de residuos recuperados.
+            Aquí ves los residuos que registraste en este dispositivo con la ubicación activada. No incluye datos de otras personas.
           </p>
         </div>
 
@@ -232,8 +235,8 @@ export default function EcuadorMap({ history, onAddSimulatedScan, onClearHistory
         <div className="lg:col-span-7 bg-slate-950/60 p-4 border border-white/5 rounded-3xl flex flex-col items-center justify-between min-h-[460px] relative shadow-inner overflow-hidden">
           
           {/* Active Legend Layer */}
-          <div className="absolute top-4 left-4 z-20 bg-slate-950/90 border border-white/10 rounded-xl p-3 text-[10px] space-y-1.5 backdrop-blur-md select-none">
-            <span className="font-bold text-slate-300 block mb-1 uppercase tracking-wide">Regiones Naturales:</span>
+          <div className="order-last sm:order-none w-full sm:w-auto grid grid-cols-2 gap-x-3 gap-y-1.5 sm:block sm:space-y-1.5 sm:absolute sm:top-4 sm:left-4 z-20 bg-slate-950/90 border border-white/10 rounded-xl p-3 text-[10px] backdrop-blur-md select-none">
+            <span className="col-span-2 font-bold text-slate-300 block mb-1 uppercase tracking-wide">Regiones Naturales:</span>
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded bg-emerald-500/20 border border-emerald-500/60" />
               <span className="text-slate-100">Costa (Litoral)</span>
@@ -253,7 +256,7 @@ export default function EcuadorMap({ history, onAddSimulatedScan, onClearHistory
           </div>
 
           {/* Interactive Region Filter Pills */}
-          <div className="absolute top-4 right-4 z-20 flex gap-1 bg-slate-900/90 border border-white/10 p-0.5 rounded-lg text-[9px] backdrop-blur-md select-none">
+          <div className="sm:absolute sm:top-4 sm:right-4 z-20 flex gap-1 bg-slate-900/90 border border-white/10 p-0.5 rounded-lg text-[9px] backdrop-blur-md select-none">
             {["all", "costa", "sierra", "oriente", "insular"].map((f) => (
               <button
                 key={f}
@@ -715,7 +718,7 @@ export default function EcuadorMap({ history, onAddSimulatedScan, onClearHistory
                 <SapoLogo className="w-9 h-9 mx-auto mb-2 animate-bounce" />
                 <h4 className="text-xs font-bold text-white uppercase tracking-wider font-display">Ecomapa Vacío</h4>
                 <p className="text-[10px] text-slate-300 mt-1 leading-relaxed">
-                  ¿No tienes escaneos registrados aún? ¡No te preocupes! Usa la sección de abajo para simular avistamientos en las distintas provincias de inmediato.
+                  Todavía no tienes registros con ubicación. Escanea un residuo con el GPS activado, o prueba el modo de práctica.
                 </p>
               </div>
             )}
@@ -772,7 +775,7 @@ export default function EcuadorMap({ history, onAddSimulatedScan, onClearHistory
                       <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-2 flex flex-col">
                         <span className="text-[8px] text-emerald-400 font-mono uppercase tracking-wider">CO₂ Mitigada</span>
                         <span className="text-[10px] text-emerald-300 mt-0.5 font-bold font-mono">
-                          {Math.round(selectedPin.classifications[0].co2OffsetGrams || 100)}g CO2
+                          {Math.round(selectedPin.classifications.reduce((sum, c) => sum + (c.co2OffsetGrams ?? 0), 0))}g CO2
                         </span>
                       </div>
                     </div>
@@ -781,7 +784,7 @@ export default function EcuadorMap({ history, onAddSimulatedScan, onClearHistory
                   <div className="bg-emerald-950/20 border border-emerald-900/30 p-2.5 rounded-2xl flex items-start gap-2.5">
                     <span className="text-lg">🐸</span>
                     <p className="text-[10px] text-emerald-300 italic leading-relaxed">
-                      "¡Vaya que ayudaste! Al registrar este residuo, evitamos que un contaminante degrade más fauna en nuestras provincias."
+                      {isSimulating ? "Este es un ejemplo para practicar con el mapa." : "¡Bien hecho! Separar este residuo ayuda a que pueda aprovecharse."}
                     </p>
                   </div>
                 </motion.div>
@@ -795,23 +798,23 @@ export default function EcuadorMap({ history, onAddSimulatedScan, onClearHistory
                 >
                   <div className="space-y-2">
                     <span className="text-[9px] font-mono font-bold text-emerald-400 uppercase bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 tracking-wider">
-                      Reporte Consolidado Nacional
+                      {isSimulating ? "Modo práctica" : "Tus registros"}
                     </span>
                     <h4 className="text-base font-black font-display text-white">
-                      Resumen del Inventario Circular
+                      {isSimulating ? "Datos de ejemplo" : "Resumen de tus registros"}
                     </h4>
                     
                     <p className="text-[11px] text-slate-300 leading-relaxed">
-                      Ecuador centraliza su actividad aquí. Puedes tocar los marcadores en el mapa para ver la ficha ambiental o simular actividades.
+                      {isSimulating ? "Estos puntos son ejemplos. No se guardan ni suman a tus estadísticas." : "Toca un marcador del mapa para ver su ficha. Solo se cuentan los registros con ubicación."}
                     </p>
 
                     <div className="grid grid-cols-2 gap-3 pt-3">
                       <div className="bg-white/5 border border-white/5 rounded-2xl p-3 flex flex-col justify-between">
-                        <span className="text-[8px] font-mono uppercase text-slate-400 tracking-wide">Scans Totales</span>
+                        <span className="text-[8px] font-mono uppercase text-slate-400 tracking-wide">Registros</span>
                         <span className="text-xl font-bold text-white font-mono mt-1">{validScanLocations.length}</span>
                       </div>
                       <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-3 flex flex-col justify-between">
-                        <span className="text-[8px] font-mono uppercase text-emerald-400 tracking-wide font-medium">CO₂ Evitado EC</span>
+                        <span className="text-[8px] font-mono uppercase text-emerald-400 tracking-wide font-medium">CO₂ evitado</span>
                         <span className="text-xl font-bold text-emerald-300 font-mono mt-1">
                           {Math.round(statsByRegion.totalCo2)}g
                         </span>
@@ -838,21 +841,27 @@ export default function EcuadorMap({ history, onAddSimulatedScan, onClearHistory
             <div className="flex items-center justify-between">
               <span className="text-[9px] font-bold uppercase tracking-wider font-mono text-emerald-400 flex items-center gap-1.5">
                 <Sparkles className="w-3 h-3 text-emerald-400" />
-                Simulador del Estudiante
+                Modo de práctica
               </span>
-              {history.length > 0 && (
+              {isSimulating ? (
                 <button
-                  onClick={onClearHistory}
-                  className="text-[9px] font-bold text-rose-450 hover:text-rose-400 hover:underline cursor-pointer transition flex items-center gap-1"
-                  title="Borra todos los registros"
+                  onClick={() => { setSimulated([]); setSelectedPin(null); }}
+                  className="text-[10px] font-bold text-emerald-300 hover:underline cursor-pointer"
                 >
-                  <Trash2 className="w-2.5 h-2.5" /> Vaciar
+                  Volver a mis registros
+                </button>
+              ) : history.length > 0 && (
+                <button
+                  onClick={() => { if (window.confirm("¿Borrar todo tu historial de este dispositivo? No se puede deshacer.")) onClearHistory(); }}
+                  className="text-[9px] font-bold text-rose-400 hover:underline cursor-pointer transition flex items-center gap-1"
+                >
+                  <Trash2 className="w-2.5 h-2.5" /> Borrar historial
                 </button>
               )}
             </div>
             
             <p className="text-[10px] text-slate-300 leading-relaxed">
-              Haz click en cualquiera de las provincias para simular un scan de residuo instantáneo y observar cómo evoluciona el mapa de calor:
+              Toca una provincia para agregar un punto de ejemplo y ver cómo cambia el mapa. No se guarda ni se mezcla con tus registros.
             </p>
 
             {/* Quick trigger layout list */}
