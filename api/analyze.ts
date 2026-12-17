@@ -1,5 +1,5 @@
 import { Type } from "@google/genai";
-import { getGenAI, generateContentWithFailover, sendAiError, sendNoKey, PRIMARY_MODEL } from "./_lib/gemini.js";
+import { getGenAI, generateContentWithFailover, sendAiError, sendNoKey } from "./_lib/gemini.js";
 import { guard } from "./_lib/guard.js";
 import { CATEGORIES, CATEGORY_KEYS, computeImpact, normalizeCategory } from "../shared/residuos.js";
 
@@ -51,10 +51,8 @@ export default async function handler(req: any, res: any) {
 
   try {
     const response = await generateContentWithFailover(ai, {
-      model: PRIMARY_MODEL,
       contents: { parts: [{ inlineData: { mimeType: match[1], data: match[2] } }, { text: PROMPT }] },
       config: {
-        temperature: 0.2,
         responseMimeType: "application/json",
         responseSchema: {
           type: Type.OBJECT,

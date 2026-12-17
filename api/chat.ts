@@ -1,4 +1,4 @@
-import { getGenAI, generateContentWithFailover, sendAiError, sendNoKey, PRIMARY_MODEL } from "./_lib/gemini.js";
+import { getGenAI, generateContentWithFailover, sendAiError, sendNoKey } from "./_lib/gemini.js";
 import { guard } from "./_lib/guard.js";
 import { CATEGORIES, CATEGORY_KEYS } from "../shared/residuos.js";
 
@@ -38,9 +38,8 @@ export default async function handler(req: any, res: any) {
 
   try {
     const response = await generateContentWithFailover(ai, {
-      model: PRIMARY_MODEL,
       contents: [...turns, { role: "user", parts: [{ text: message.trim().slice(0, MAX_MESSAGE) }] }],
-      config: { systemInstruction: SYSTEM_INSTRUCTION, temperature: 0.7 },
+      config: { systemInstruction: SYSTEM_INSTRUCTION },
     });
     if (!response.text) throw new Error("Respuesta vacía del modelo");
     return res.status(200).json({ text: response.text });

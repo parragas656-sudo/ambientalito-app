@@ -1,4 +1,4 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 
 let aiClient: GoogleGenAI | null = null;
 export function getGenAI() {
@@ -20,37 +20,35 @@ export function isQuotaError(error: any) {
   return error?.status === 429 || s.includes("quota") || s.includes("resource_exhausted") || s.includes("free_tier") || s.includes("billing") || s.includes("429");
 }
 
-function isOverloadError(error: any) {
-  const s = errorText(error);
-  return error?.status === 503 || s.includes("503") || s.includes("unavailable") || s.includes("overloaded") || s.includes("high demand");
-}
+export const PRIMARY_MODEL = "gemini-3.6-flash";
+const FALLBACK_MODEL = "gemini-3.5-flash-lite";
 
-async function callWithRetry<T>(fn: () => Promise<T>, maxRetries = 2, delayMs = 1000): Promise<T> {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await fn();
-    } catch (error) {
-      if (!isOverloadError(error) || attempt >= maxRetries) throw error;
-      await new Promise((r) => setTimeout(r, delayMs * 2 ** attempt));
-    }
-  }
-}
+// Vercel corta la función a los 60 s: cada modelo tiene un tiempo máximo para poder responder siempre.
+const PRIMARY_TIMEOUT_MS = 28_000;
+const FALLBACK_TIMEOUT_MS = 24_000;
 
-export const PRIMARY_MODEL = "gemini-3.5-flash";
-const FALLBACK_MODEL = "gemini-3.1-flash-lite";
-
-/** Usa el modelo principal y, si está saturado o sin cuota, prueba con el de respaldo. */
+/** Usa el modelo principal y, si falla o tarda demasiado, prueba una vez con el de respaldo. */
 export async function generateContentWithFailover(
   ai: GoogleGenAI,
-  parameters: { model: string; contents: any; config?: any }
-): Promise<any> {
+  parameters: { contents: any; config?: any }
+) {
+  const call = (model: string, timeoutMs: number) =>
+    ai.models.generateContent({
+      ...parameters,
+      model,
+      config: {
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        ...parameters.config,
+        abortSignal: AbortSignal.timeout(timeoutMs),
+      },
+    });
+
+  const started = Date.now();
   try {
-    return await callWithRetry(() => ai.models.generateContent(parameters));
-  } catch (primaryError) {
-    if ((isOverloadError(primaryError) || isQuotaError(primaryError)) && parameters.model !== FALLBACK_MODEL) {
-      return await callWithRetry(() => ai.models.generateContent({ ...parameters, model: FALLBACK_MODEL }), 1);
-    }
-    throw primaryError;
+    return await call(PRIMARY_MODEL, PRIMARY_TIMEOUT_MS);
+  } catch (error: any) {
+    console.warn(`${PRIMARY_MODEL} falló a los ${Date.now() - started} ms; se usa ${FALLBACK_MODEL}:`, error?.message || error);
+    return await call(FALLBACK_MODEL, FALLBACK_TIMEOUT_MS);
   }
 }
 
