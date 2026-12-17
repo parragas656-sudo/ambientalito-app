@@ -34,9 +34,13 @@ import EcuadorMap from "./components/EcuadorMap";
 import { AnalysisResponse, ScanHistoryItem } from "./types";
 import { CATEGORIES, CATEGORY_KEYS, MATERIALS, MaterialType, RecyclingCategory, canBeRecyclable, co2Factor, computeImpact, isSpecialHandling, resolveMaterial } from "../shared/residuos";
 import type { ProfileId } from "../shared/perfiles";
-import { PROFILES, TabId, loadProfile, saveProfile } from "./lib/profile";
+import { MENUS, PROFILES, TabId, loadProfile, saveProfile } from "./lib/profile";
 import Welcome from "./components/Welcome";
 import Inicio from "./components/Inicio";
+import Juegos from "./components/carrera/Juegos";
+import Bitacora from "./components/carrera/Bitacora";
+import Mezcla from "./components/carrera/Mezcla";
+import Denuncia from "./components/denuncia/Denuncia";
 import AgroGuide from "./components/AgroGuide";
 import Normas from "./components/Normas";
 import { loadHistory, HISTORY_KEY } from "./lib/history";
@@ -215,17 +219,6 @@ const DISPOSAL_STEPS: Record<
   ]
 };
 
-const TABS: { id: TabId; icon: string; label: string }[] = [
-  { id: "inicio", icon: "🏡", label: "Inicio" },
-  { id: "scanner", icon: "📷", label: "Escáner" },
-  { id: "calculator", icon: "⚖️", label: "Calcular" },
-  { id: "agro", icon: "🌾", label: "Agrícola" },
-  { id: "upcycling", icon: "💡", label: "Ideas" },
-  { id: "game", icon: "🎮", label: "Juegos" },
-  { id: "map", icon: "🗺️", label: "Mapa" },
-  { id: "normas", icon: "📘", label: "Normas" },
-];
-
 export default function App() {
   // Application states
   const [image, setImage] = useState<string | null>(null);
@@ -258,6 +251,8 @@ export default function App() {
   const [profile, setProfile] = useState<ProfileId | null>(loadProfile);
   // "full": logo y, si hace falta, elección · "choose": solo cambiar el perfil
   const [welcome, setWelcome] = useState<"full" | "choose" | null>("full");
+  // Juego con el que abre la sección cuando se entra desde el inicio
+  const [startGame, setStartGame] = useState<string | undefined>();
   const initialCalculator = PROFILES[profile ?? "invitado"].calculator;
   const [manualCategory, setManualCategory] = useState<ManualCategory>(initialCalculator);
   const [manualMaterial, setManualMaterial] = useState<MaterialType>(MANUAL_PRESETS[initialCalculator][0].material);
@@ -275,7 +270,11 @@ export default function App() {
     setManualMaterial(first.material);
   };
 
-  const openTab = (tab: TabId) => {
+  const menu = MENUS[profile ?? "invitado"];
+  const ownGames = profile === "agronomia" || profile === "agroecologia" ? profile : null;
+
+  const openTab = (tab: TabId, game?: string) => {
+    setStartGame(game);
     setActiveTab(tab);
     window.scrollTo(0, 0);
   };
@@ -1077,14 +1076,14 @@ export default function App() {
       <main className="max-w-6xl mx-auto px-4 md:px-6 mt-8">
         
         {/* TAB CONTROLS (Pill-shape switcher) */}
-        <nav className="mb-6 grid grid-cols-4 gap-1 rounded-2xl border border-white/5 bg-slate-900/60 p-1.5 md:grid-cols-8" aria-label="Secciones">
-          {TABS.map((tab) => {
+        <nav className={`mb-6 grid gap-1 rounded-2xl border border-white/5 bg-slate-900/60 p-1.5 ${menu.length > 8 ? "grid-cols-5 md:grid-cols-9" : "grid-cols-4 md:grid-cols-8"}`} aria-label="Secciones">
+          {menu.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => { setStartGame(undefined); setActiveTab(tab.id); }}
                 aria-current={isActive ? "page" : undefined}
                 className={`flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2.5 text-xs font-semibold transition cursor-pointer ${
                   isActive ? "bg-emerald-600 text-white" : "text-slate-300 hover:bg-white/5 hover:text-white"
@@ -1101,13 +1100,19 @@ export default function App() {
         {activeTab === "inicio" ? (
           <Inicio key={profile ?? "invitado"} profile={profile ?? "invitado"} onOpen={openTab} onChangeProfile={() => setWelcome("choose")} />
         ) : activeTab === "game" ? (
-          <AmbientalitoGame />
+          ownGames ? <Juegos key={`${ownGames}-${startGame}`} career={ownGames} initial={startGame} /> : <AmbientalitoGame />
+        ) : activeTab === "bitacora" ? (
+          <Bitacora onOpenWash={() => openTab("agro")} />
+        ) : activeTab === "mezcla" ? (
+          <Mezcla />
+        ) : activeTab === "denuncia" ? (
+          <Denuncia />
         ) : activeTab === "agro" ? (
-          <AgroGuide />
+          <AgroGuide wasteFirst={profile === "agroecologia"} />
         ) : activeTab === "normas" ? (
           <Normas />
         ) : activeTab === "upcycling" ? (
-          <CircularProjects initialCategory={profile === "agroecologia" ? "organic" : "all"} />
+          <CircularProjects career={ownGames ?? undefined} />
         ) : activeTab === "map" ? (
           <EcuadorMap 
             history={history} 
@@ -2067,8 +2072,8 @@ export default function App() {
       </main>
 
       {/* Floating Animated Companion Overlay */}
-      {/* Se oculta en los minijuegos para no tapar los tachos; el chat conserva la conversación */}
-      <div className={activeTab === "game" ? "hidden" : undefined}>
+      {/* Se oculta en los minijuegos y formularios para no tapar los botones; el chat conserva la conversación */}
+      <div className={["game", "denuncia", "bitacora", "mezcla"].includes(activeTab) ? "hidden" : undefined}>
         <AmbientalitoCompanion profile={profile} />
       </div>
     </div>

@@ -2,7 +2,7 @@ import { ProfileId, isProfileId } from "../../shared/perfiles";
 
 const KEY = "eco_perfil";
 
-export type TabId = "inicio" | "scanner" | "calculator" | "agro" | "upcycling" | "game" | "map" | "normas";
+export type TabId = "bitacora" | "mezcla" | "denuncia" | "inicio" | "scanner" | "calculator" | "agro" | "upcycling" | "game" | "map" | "normas";
 
 interface ProfileInfo {
   name: string;
@@ -59,6 +59,32 @@ export const PROFILES: Record<ProfileId, ProfileInfo> = {
       { label: "Pilas y medicinas", text: "¿Qué hago con pilas y medicinas vencidas?" },
     ],
   },
+};
+
+export interface Tab { id: TabId; icon: string; label: string }
+
+const TAB: Record<TabId, Tab> = {
+  inicio: { id: "inicio", icon: "🏡", label: "Inicio" },
+  scanner: { id: "scanner", icon: "📷", label: "Escáner" },
+  calculator: { id: "calculator", icon: "⚖️", label: "Calcular" },
+  agro: { id: "agro", icon: "🌾", label: "Agrícola" },
+  upcycling: { id: "upcycling", icon: "💡", label: "Ideas" },
+  game: { id: "game", icon: "🎮", label: "Juegos" },
+  map: { id: "map", icon: "🗺️", label: "Mapa" },
+  normas: { id: "normas", icon: "📘", label: "Normas" },
+  bitacora: { id: "bitacora", icon: "📒", label: "Bitácora" },
+  mezcla: { id: "mezcla", icon: "🪱", label: "Compost" },
+  denuncia: { id: "denuncia", icon: "📣", label: "Denuncia" },
+};
+
+const BASE: TabId[] = ["inicio", "scanner", "calculator", "agro", "upcycling", "game", "map", "normas"];
+
+/** Menú de cada perfil */
+export const MENUS: Record<ProfileId, Tab[]> = {
+  agronomia: (["inicio", "scanner", "bitacora", "agro", "game", "upcycling", "calculator", "map", "normas"] as TabId[]).map((t) => TAB[t]),
+  ambiental: [...BASE, "denuncia" as TabId].map((t) => TAB[t]),
+  agroecologia: (["inicio", "scanner", "mezcla", "agro", "game", "upcycling", "calculator", "map", "normas"] as TabId[]).map((t) => (t === "agro" ? { ...TAB.agro, icon: "🏞️", label: "Finca" } : TAB[t])),
+  invitado: BASE.map((t) => TAB[t]),
 };
 
 export function loadProfile(): ProfileId | null {

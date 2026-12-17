@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { 
   Lightbulb, 
   Hammer, 
@@ -29,6 +29,10 @@ interface Project {
   tips?: string[];
   funFact: string;
   imageUrl: string;
+  /** Solo para esta carrera; sin valor, es para todos */
+  career?: "agronomia" | "agroecologia";
+  /** Dibujo cuando no hay foto */
+  icon?: string;
 }
 
 const PROJECTS_DATA: Project[] = [
@@ -321,23 +325,99 @@ const PROJECTS_DATA: Project[] = [
   }
 ];
 
+// Proyectos propios de cada carrera
+const CAREER_PROJECTS: Project[] = [
+  {
+    id: "ag1", career: "agronomia", icon: "🌱",
+    title: "Semillero con Botellas PET",
+    description: "Convierte botellas de agua en bandejas para germinar tus plántulas.",
+    materialCategory: "plastic", difficulty: "Fácil", timeEstimated: "25 min",
+    circularImpact: "Da un segundo uso a botellas limpias antes de reciclarlas.",
+    materialsNeeded: ["6 botellas PET de 1 a 2 litros, limpias", "Tijeras o cúter", "Clavo para hacer huecos", "Sustrato y semillas", "Marcador"],
+    steps: ["Usa solo botellas de agua o gaseosa. Nunca envases de agroquímicos.", "Corta cada botella a lo largo, dejando una tapa abatible.", "Haz 6 huecos pequeños en la base para que drene.", "Llena con sustrato húmedo hasta la mitad y siembra a la profundidad que pide la semilla.", "Cierra la tapa hasta que germinen y ábrela unas horas al día para ventilar.", "Trasplanta cuando tengan 3 o 4 hojas verdaderas. Lava la botella y vuelve a usarla."],
+    tips: ["Anota la variedad y la fecha en cada botella: así comparas la germinación.", "Cuando la botella se rompa, va limpia al tacho azul."],
+    funFact: "La tapa transparente mantiene la humedad, como un pequeño invernadero.",
+    imageUrl: ""
+  },
+  {
+    id: "ag2", career: "agronomia", icon: "🪰",
+    title: "Trampa Amarilla para Monitorear Plagas",
+    description: "Haz trampas con botellas para saber qué insectos hay antes de decidir si fumigas.",
+    materialCategory: "plastic", difficulty: "Fácil", timeEstimated: "20 min",
+    circularImpact: "Reutiliza plástico y ayuda a aplicar agroquímicos solo cuando hace falta: menos envases.",
+    materialsNeeded: ["Botellas PET limpias", "Pintura amarilla", "Aceite vegetal espeso o vaselina", "Piola o alambre", "Cuaderno de registro"],
+    steps: ["Pinta la botella de amarillo por fuera y deja secar.", "Cubre la superficie con una capa fina de aceite o vaselina.", "Cuélgala a la altura del follaje, en varios puntos del lote.", "Cuenta los insectos una vez por semana y anótalo.", "Limpia la trampa y renueva el aceite después de cada conteo.", "Compara los conteos con el umbral que recomiende tu técnico antes de aplicar un producto."],
+    tips: ["Separa insectos plaga de insectos benéficos: también caen polinizadores.", "Retira las trampas al terminar el ciclo para no dejar plástico en el campo."],
+    funFact: "El amarillo atrae a varios insectos, como mosca blanca, pulgones y minadores.",
+    imageUrl: ""
+  },
+  {
+    id: "ag3", career: "agronomia", icon: "📦",
+    title: "Punto Limpio en la Bodega",
+    description: "Organiza un lugar seguro para separar envases, plásticos del cultivo y reciclables.",
+    materialCategory: "paper", difficulty: "Medio", timeEstimated: "1 hora",
+    circularImpact: "Evita que los envases terminen quemados o junto a los reciclables comunes.",
+    materialsNeeded: ["4 cajas grandes de cartón o sacos limpios", "Marcador y cartulina", "Guantes", "Candado para el área de envases"],
+    steps: ["Elige un sitio con techo, ventilado, con llave y lejos de alimentos, animales y agua.", "Rotula cuatro espacios: envases lavados, plásticos del cultivo, peligrosos y reciclables comunes.", "Guarda los envases con triple lavado, perforados y sin tapa. Las tapas van aparte.", "Deja los productos vencidos en su envase original, en el espacio de peligrosos.", "Pon botellas de agua, latas y cartón limpios en los reciclables comunes.", "Registra cada ingreso en la Bitácora y agenda la entrega al acopio."],
+    tips: ["Pega en la pared los pasos del triple lavado."],
+    funFact: "Un envase sin lavar convierte en peligroso todo lo que toca.",
+    imageUrl: ""
+  },
+  {
+    id: "ae1", career: "agroecologia", icon: "🪱",
+    title: "Lombricompostera en Baldes",
+    description: "Produce humus con restos de cocina y baldes que ya no usas.",
+    materialCategory: "organic", difficulty: "Medio", timeEstimated: "45 min",
+    circularImpact: "Transforma restos crudos en abono y alarga la vida de los baldes.",
+    materialsNeeded: ["2 o 3 baldes de alimentos con tapa", "Clavo o taladro", "Cartón o papel periódico mojado", "Tierra y hojas secas", "Lombriz roja californiana"],
+    steps: ["Haz huecos pequeños en la base y los costados de los baldes de arriba. El de abajo queda entero para recoger el líquido.", "Pon una cama húmeda de cartón, hojas secas y un poco de tierra.", "Agrega las lombrices y déjalas un día sin comida.", "Añade restos crudos picados en poca cantidad y tápalos con cartón.", "Agrega más solo cuando hayan comido lo anterior.", "Cuando un balde se llene, pon el siguiente encima: las lombrices subirán. Cosecha el de abajo."],
+    tips: ["Evita carne, lácteos, grasa, sal y mucho cítrico.", "Guárdala a la sombra: el calor fuerte las mata."],
+    funFact: "El cartón usado sirve de cama y de alimento para las lombrices.",
+    imageUrl: ""
+  },
+  {
+    id: "ae2", career: "agroecologia", icon: "🧃",
+    title: "Vivero con Envases Tetra Pak",
+    description: "Reemplaza las fundas plásticas nuevas por envases multicapa limpios.",
+    materialCategory: "plastic", difficulty: "Fácil", timeEstimated: "20 min",
+    circularImpact: "Evita comprar fundas de vivero, que luego quedan en el campo.",
+    materialsNeeded: ["Envases multicapa de 1 litro, lavados", "Tijeras", "Clavo para drenaje", "Compost maduro y tierra", "Semillas o estacas"],
+    steps: ["Lava los envases y corta la parte de arriba.", "Haz 4 huecos en la base.", "Mezcla una parte de compost maduro con dos de tierra.", "Siembra y riega con suavidad.", "Trasplanta cuando las raíces sujeten la tierra. Corta un costado para no dañarlas.", "Lava el envase y reúsalo. Si ya no sirve, va limpio al tacho azul."],
+    tips: ["Agrupa los envases en una caja para moverlos sin volcarlos."],
+    funFact: "El interior reflectante del envase ayuda a que las raíces no se calienten tanto.",
+    imageUrl: ""
+  },
+  {
+    id: "ae3", career: "agroecologia", icon: "🍫",
+    title: "Compost de Cáscaras de Cacao",
+    description: "Recoge las mazorcas abiertas y conviértelas en abono para el cacaotal.",
+    materialCategory: "organic", difficulty: "Medio", timeEstimated: "2 horas",
+    circularImpact: "Saca del lote un foco de enfermedades y devuelve nutrientes al suelo.",
+    materialsNeeded: ["Cáscaras de cacao", "Gallinaza o estiércol", "Hojas secas", "Machete, pala y guantes", "Plástico para cubrir, que reutilizarás"],
+    steps: ["Junta las cáscaras el mismo día de la cosecha, lejos de las plantas.", "Pícalas en trozos pequeños.", "Arma capas: cáscara, gallinaza y hojas secas. Moja un poco cada capa.", "Cubre la pila para protegerla de la lluvia.", "Voltéala cada dos semanas y revisa que no esté seca ni chorreando.", "Úsala cuando esté oscura, fría y huela a tierra."],
+    tips: ["Prueba la proporción en la sección Compost antes de armar la pila.", "No uses esta pila para cáscaras recién fumigadas."],
+    funFact: "La cáscara es la mayor parte del peso de la mazorca: por cada cosecha queda mucho material para abonar.",
+    imageUrl: ""
+  }
+];
+
 type ProjectCategory = "all" | Project["materialCategory"];
 
-export default function CircularProjects({ initialCategory = "all" }: { initialCategory?: ProjectCategory }) {
-  const [activeCategory, setActiveCategory] = useState<ProjectCategory>(initialCategory);
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
-    () => PROJECTS_DATA.find((p) => initialCategory === "all" || p.materialCategory === initialCategory)?.id ?? "p1"
-  );
+export default function CircularProjects({ career }: { career?: "agronomia" | "agroecologia" }) {
+  // Los proyectos de la carrera van primero; los demás siguen disponibles
+  const projects = useMemo(() => [...CAREER_PROJECTS.filter((p) => p.career === career), ...PROJECTS_DATA], [career]);
+  const [activeCategory, setActiveCategory] = useState<ProjectCategory>("all");
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(projects[0].id);
   const [completedSteps, setCompletedSteps] = useState<Record<string, boolean>>({});
   const [gatheredMaterials, setGatheredMaterials] = useState<Record<string, boolean>>({});
   const [expandedTips, setExpandedTips] = useState<boolean>(false);
   const [motivationState, setMotivationState] = useState<boolean>(false);
 
   const filteredProjects = activeCategory === "all" 
-    ? PROJECTS_DATA 
-    : PROJECTS_DATA.filter(p => p.materialCategory === activeCategory);
+    ? projects 
+    : projects.filter(p => p.materialCategory === activeCategory);
 
-  const selectedProject = PROJECTS_DATA.find(p => p.id === selectedProjectId) || PROJECTS_DATA[0];
+  const selectedProject = projects.find(p => p.id === selectedProjectId) || projects[0];
 
   const handleToggleMaterial = (matName: string) => {
     setGatheredMaterials(prev => ({
@@ -403,8 +483,8 @@ export default function CircularProjects({ initialCategory = "all" }: { initialC
                   setActiveCategory(cat.key as any);
                   // Auto-select first matching project of selected category
                   const matches = cat.key === "all" 
-                    ? PROJECTS_DATA 
-                    : PROJECTS_DATA.filter(p => p.materialCategory === cat.key);
+                    ? projects 
+                    : projects.filter(p => p.materialCategory === cat.key);
                   if (matches.length > 0) {
                     setSelectedProjectId(matches[0].id);
                   }
@@ -458,7 +538,7 @@ export default function CircularProjects({ initialCategory = "all" }: { initialC
                     referrerPolicy="no-referrer"
                   />
 ) : (
-<div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-700 to-emerald-950 text-4xl" aria-hidden="true">🌽</div>
+<div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-700 to-emerald-950 text-4xl" aria-hidden="true">{proj.icon ?? "🌽"}</div>
 )}
                 </div>
 
@@ -518,7 +598,7 @@ export default function CircularProjects({ initialCategory = "all" }: { initialC
               referrerPolicy="no-referrer"
             />
 ) : (
-<div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-700 to-emerald-950 text-4xl" aria-hidden="true">🌽</div>
+<div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-700 to-emerald-950 text-4xl" aria-hidden="true">{selectedProject.icon ?? "🌽"}</div>
 )}
             {/* Elegant overlay gradient to dim bottom text */}
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/40 to-transparent" />

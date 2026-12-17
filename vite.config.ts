@@ -37,6 +37,8 @@ export default defineConfig(() => {
           skipWaiting: true,
           clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+          // Piezas opcionales de jsPDF que la app no usa
+          globIgnores: ['**/html2canvas*', '**/purify*', '**/index.es-*'],
           // Las respuestas de la IA nunca se guardan en caché
           navigateFallbackDenylist: [/^\/api\//],
           cleanupOutdatedCaches: true,

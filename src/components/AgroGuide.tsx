@@ -179,20 +179,20 @@ const WASTES = [
 
 const FORBIDDEN = ["Quemarlos", "Enterrarlos", "Botarlos en el relleno, botadero o tacho común", "Dejarlos cerca de ríos, pozos o canales", "Llevarlos junto con alimentos", "Reutilizarlos para agua, comida o medicinas"];
 
-export default function AgroGuide() {
+export default function AgroGuide({ wasteFirst = false }: { wasteFirst?: boolean }) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-display text-3xl font-extrabold tracking-tight text-white">Residuos agrícolas</h2>
+        <h2 className="font-display text-3xl font-extrabold tracking-tight text-white">{wasteFirst ? "Residuos de la finca" : "Residuos agrícolas"}</h2>
         <p className="mt-1 max-w-2xl text-base text-slate-300">Qué hacer con lo que queda después de fumigar, enfundar y cosechar.</p>
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <TripleWash />
+        <div className={wasteFirst ? "order-2" : undefined}><TripleWash /></div>
         <div className="space-y-6">
           <section aria-labelledby="agro-where">
             <h3 id="agro-where" className="font-display text-xl font-bold text-white">¿A dónde va cada uno?</h3>
             <ul className="mt-3 divide-y divide-white/10 rounded-3xl border border-white/10 bg-slate-900/70">
-              {WASTES.map((w) => (
+              {(wasteFirst ? [...WASTES.slice(4), ...WASTES.slice(0, 4)] : WASTES).map((w) => (
                 <li key={w.name} className="flex gap-3.5 p-4">
                   <span className="text-2xl leading-none" aria-hidden="true">{w.icon}</span>
                   <div>

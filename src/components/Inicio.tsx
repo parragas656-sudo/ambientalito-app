@@ -5,10 +5,12 @@ import type { ProfileId } from "../../shared/perfiles";
 import { CAREERS, Question } from "../lib/carreras";
 import { PROFILES, TabId } from "../lib/profile";
 import { SapoLogo } from "./SapoLogo";
+import { Art } from "./carrera/Art";
+import { CAREER_GAMES } from "./carrera/Juegos";
 
 interface Props {
   profile: ProfileId;
-  onOpen: (tab: TabId) => void;
+  onOpen: (tab: TabId, game?: string) => void;
   onChangeProfile: () => void;
 }
 
@@ -82,6 +84,7 @@ export default function Inicio({ profile, onOpen, onChangeProfile }: Props) {
   const reduced = useReducedMotion();
   const career = CAREERS[profile];
   const info = PROFILES[profile];
+  const games = profile === "agronomia" || profile === "agroecologia" ? CAREER_GAMES[profile] : [];
 
   return (
     <div className="space-y-8">
@@ -99,6 +102,20 @@ export default function Inicio({ profile, onOpen, onChangeProfile }: Props) {
           </button>
         </div>
       </section>
+
+      {games.length > 0 && (
+        <section aria-labelledby="juegos-carrera">
+          <h3 id="juegos-carrera" className="font-display text-xl font-bold text-white">Juega y practica</h3>
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            {games.map((g) => (
+              <button key={g.id} type="button" onClick={() => onOpen("game", g.id)} className="flex flex-col items-center gap-2 rounded-3xl border border-white/10 bg-slate-900/70 p-4 text-center transition hover:border-white/30 active:scale-[0.98] cursor-pointer sm:flex-row sm:text-left">
+                <Art kind={g.art} className="h-20 w-20 shrink-0" />
+                <span><span className="block font-display text-lg font-bold leading-tight text-white">{g.name}</span><span className="mt-1 block text-sm leading-snug text-slate-300">{g.text}</span></span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="grid items-start gap-8 lg:grid-cols-2">
         <section aria-labelledby="ruta">
