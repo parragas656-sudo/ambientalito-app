@@ -23,24 +23,38 @@ export function isQuotaError(error: any) {
 const PRECISE_MODEL = "gemini-3.8-flash";
 const FAST_MODEL = "gemini-3.5-flash-lite";
 
+function isOverloadError(error: any) {
+  const s = errorText(error);
+  return error?.status === 503 || s.includes("unavailable") || s.includes("overloaded") || s.includes("high demand");
+}
+
+// Google responde "saturado" por momentos: se insiste con estas esperas mientras quede tiempo
+const RETRY_DELAYS_MS = [1_500, 4_000, 8_000, 12_000, 15_000];
+
+/** Llama a un modelo. `timeoutMs` es el tiempo total, reintentos incluidos. */
 async function generate(ai: GoogleGenAI, model: string, level: ThinkingLevel, timeoutMs: number, parameters: { contents: any; config?: any }) {
-  const started = Date.now();
-  try {
-    const response = await ai.models.generateContent({
-      ...parameters,
-      model,
-      config: {
-        ...parameters.config,
-        thinkingConfig: { thinkingLevel: level },
-        abortSignal: AbortSignal.timeout(timeoutMs),
-      },
-    });
-    if (!response.text) throw new Error("Respuesta vacía del modelo");
-    console.log(`${model} respondió en ${Date.now() - started} ms`);
-    return response.text;
-  } catch (error: any) {
-    console.warn(`${model} falló a los ${Date.now() - started} ms:`, error?.message || error);
-    throw error;
+  const deadline = Date.now() + timeoutMs;
+  for (let attempt = 0; ; attempt++) {
+    const started = Date.now();
+    try {
+      const response = await ai.models.generateContent({
+        ...parameters,
+        model,
+        config: {
+          ...parameters.config,
+          thinkingConfig: { thinkingLevel: level },
+          abortSignal: AbortSignal.timeout(Math.max(1_000, deadline - started)),
+        },
+      });
+      if (!response.text) throw new Error("Respuesta vacía del modelo");
+      console.log(`${model} respondió en ${Date.now() - started} ms (intento ${attempt + 1})`);
+      return response.text;
+    } catch (error: any) {
+      console.warn(`${model} falló a los ${Date.now() - started} ms (intento ${attempt + 1}):`, error?.message || error);
+      const delay = RETRY_DELAYS_MS[attempt];
+      if (!isOverloadError(error) || delay === undefined || Date.now() + delay + 5_000 > deadline) throw error;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
   }
 }
 
@@ -65,7 +79,7 @@ export async function scanImage(ai: GoogleGenAI, imagePart: any, prompt: string,
 
   const precise = ask(PRECISE_MODEL, ThinkingLevel.MEDIUM, 45_000, prompt).catch(() => null);
   const reviewed = (async () => {
-    const first = await ask(FAST_MODEL, ThinkingLevel.HIGH, 40_000, prompt);
+    const first = await ask(FAST_MODEL, ThinkingLevel.HIGH, 60_000, prompt);
     try {
       const second = await ask(FAST_MODEL, ThinkingLevel.HIGH, 40_000, `${prompt}
 
