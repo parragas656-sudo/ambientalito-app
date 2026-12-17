@@ -15,6 +15,11 @@ export function getGenAI() {
 
 const errorText = (error: any) => (error?.message || String(error)).toLowerCase();
 
+function isOverloadError(error: any) {
+  const s = errorText(error);
+  return error?.status === 503 || s.includes('"code":503') || s.includes("unavailable") || s.includes("overloaded") || s.includes("high demand");
+}
+
 export function isQuotaError(error: any) {
   const s = errorText(error);
   return error?.status === 429 || s.includes("quota") || s.includes("resource_exhausted") || s.includes("free_tier") || s.includes("billing") || s.includes("429");
@@ -27,13 +32,15 @@ interface Attempt {
   model: string;
   level: ThinkingLevel;
   timeoutMs: number;
+  /** Esperas (ms) antes de insistir con el mismo modelo si Google responde que está saturado */
+  retryDelays?: number[];
 }
 
 // Vercel permite hasta 300 s por función (ver maxDuration en vercel.json).
 const PLANS: Record<"precise" | "fast", Attempt[]> = {
   // Escáner: primero la exactitud, aunque tarde.
   precise: [
-    { model: PRECISE_MODEL, level: ThinkingLevel.MEDIUM, timeoutMs: 150_000 },
+    { model: PRECISE_MODEL, level: ThinkingLevel.MEDIUM, timeoutMs: 120_000, retryDelays: [3_000, 8_000, 15_000, 25_000] },
     { model: FAST_MODEL, level: ThinkingLevel.HIGH, timeoutMs: 60_000 },
   ],
   // Chat: respuesta rápida, sin gastar la cuota del modelo preciso.
@@ -50,24 +57,31 @@ export async function generateWithPlan(
   parameters: { contents: any; config?: any }
 ) {
   let lastError: unknown;
-  for (const [index, { model, level, timeoutMs }] of PLANS[plan].entries()) {
-    const started = Date.now();
-    try {
-      const response = await ai.models.generateContent({
-        ...parameters,
-        model,
-        config: {
-          ...parameters.config,
-          thinkingConfig: { thinkingLevel: level },
-          abortSignal: AbortSignal.timeout(timeoutMs),
-        },
-      });
-      if (!response.text) throw new Error("Respuesta vacía del modelo");
-      console.log(`${model} respondió en ${Date.now() - started} ms`);
-      return { text: response.text, usedFallback: index > 0 };
-    } catch (error: any) {
-      lastError = error;
-      console.warn(`${model} falló a los ${Date.now() - started} ms:`, error?.message || error);
+  for (const [index, { model, level, timeoutMs, retryDelays = [] }] of PLANS[plan].entries()) {
+    // El tiempo máximo es por modelo e incluye los reintentos
+    const deadline = Date.now() + timeoutMs;
+    for (let attempt = 0; ; attempt++) {
+      const started = Date.now();
+      try {
+        const response = await ai.models.generateContent({
+          ...parameters,
+          model,
+          config: {
+            ...parameters.config,
+            thinkingConfig: { thinkingLevel: level },
+            abortSignal: AbortSignal.timeout(Math.max(1_000, deadline - started)),
+          },
+        });
+        if (!response.text) throw new Error("Respuesta vacía del modelo");
+        console.log(`${model} respondió en ${Date.now() - started} ms (intento ${attempt + 1})`);
+        return { text: response.text, usedFallback: index > 0 };
+      } catch (error: any) {
+        lastError = error;
+        console.warn(`${model} falló a los ${Date.now() - started} ms (intento ${attempt + 1}):`, error?.message || error);
+        const delay = retryDelays[attempt];
+        if (!isOverloadError(error) || delay === undefined || Date.now() + delay + 10_000 > deadline) break;
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
     }
   }
   throw lastError;
