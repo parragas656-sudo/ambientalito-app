@@ -675,6 +675,7 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
                             {cat === "metal" && "🥫"}
                             {cat === "paper" && "📦"}
                             {cat === "organic" && "🍎"}
+                            {cat === "agro" && "🌾"}
                             {cat === "hazardous" && "🔋"}
                             {cat === "other" && "🪵"}
                           </div>

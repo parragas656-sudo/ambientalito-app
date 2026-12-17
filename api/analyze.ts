@@ -1,7 +1,9 @@
 import { Type } from "@google/genai";
 import { getGenAI, scanImage, sendAiError, sendNoKey } from "./_lib/gemini.js";
 import { guard } from "./_lib/guard.js";
-import { CATEGORIES, CATEGORY_KEYS, computeImpact, normalizeCategory } from "../shared/residuos.js";
+import { CATEGORIES, CATEGORY_KEYS, MATERIALS, MATERIAL_KEYS, canBeRecyclable, computeImpact, normalizeCategory, resolveMaterial } from "../shared/residuos.js";
+import { profilePrompt } from "../shared/perfiles.js";
+import { AGRO_RULES } from "../shared/normas.js";
 
 const MAX_IMAGE_CHARS = 4_000_000; // Vercel corta las peticiones de más de 4,5 MB
 
@@ -22,15 +24,19 @@ Reglas de honestidad:
 
 Para cada residuo:
 1. boundingBox: [ymin, xmin, ymax, xmax] en escala de 0 a 1000.
-2. recyclingCategory: plastic, glass, metal, paper, organic, hazardous u other. Usa "hazardous" para pilas, medicinas, aceites usados, agroquímicos y sus envases, focos fluorescentes y cortopunzantes. Usa "other" para lo no reciclable: papel higiénico, servilletas usadas, pañales, envases con restos de comida, cerámica. Los envases multicapa (Tetra Pak) van en "plastic".
+2. recyclingCategory: ${CATEGORY_KEYS.join(", ")}. Usa "hazardous" para pilas, medicinas, aceites usados, focos fluorescentes, cortopunzantes, y para agroquímicos o sus envases cuando no se vea con claridad que están lavados y perforados. Usa "agro" solo para envases de agroquímicos o fertilizantes lavados y perforados, fundas o mangas de cultivo, corbatines, protectores y plástico de invernadero. Los restos de cosecha sin plástico (cáscaras de cacao, hojas, frutas, ramas) van en "organic". Usa "other" para lo no reciclable: papel higiénico, servilletas usadas, pañales, envases con restos de comida, cerámica. Los envases multicapa (Tetra Pak) van en "plastic".
+   materialType: el que corresponda: ${MATERIAL_KEYS.filter((k) => k !== "none").map((k) => `${k} (${MATERIALS[k].label})`).join(", ")}; usa "none" si ninguno aplica.
+   isAgrochemical: true solo si es un envase de plaguicida, herbicida, fungicida o fertilizante.
 3. recyclable: false si está contaminado o no se puede aprovechar.
 4. weightGrams: peso estimado. Referencias: botella PET vacía 20-50, lata de aluminio 15, botella de vidrio 200-400, caja de cartón 100-300, hoja de papel 5.
 5. degradationTime: tiempo aproximado en español, por ejemplo "unos 450 años".
-6. instructions: exactamente 3 pasos en español que empiecen así: "1. Acondiciona: ", "2. Separa: ", "3. Entrega: ". El paso 3 debe nombrar el recipiente correcto según la NTE INEN 2841:
+6. instructions: exactamente 3 pasos en español que empiecen así: "1. Acondiciona: ", "2. Separa: ", "3. Entrega: ". El paso 3 debe nombrar el recipiente o destino correcto (NTE INEN 2841 y norma agrícola):
 ${CATEGORY_KEYS.map((k) => `   - ${k}: ${CATEGORIES[k].binLabel}`).join("\n")}
 7. summaryText y benefits: 1 o 2 frases claras en español, sin cifras que no puedas respaldar.
 8. ambientalitoAdvice: un consejo breve, amable y motivador con algunos emojis.
-No calcules CO2: la app lo hace.`;
+No calcules CO2: la app lo hace.
+
+${AGRO_RULES}`;
 
 const clamp = (n: unknown, min: number, max: number, fallback: number) => {
   const v = Number(n);
@@ -52,6 +58,7 @@ export default async function handler(req: any, res: any) {
   if (!guard(req, res, "analyze", 10)) return;
 
   const image = req.body?.image;
+  const focus = profilePrompt(req.body?.profile);
   if (typeof image !== "string" || !image) {
     return res.status(400).json({ code: "BAD_IMAGE", error: "No se recibió ninguna imagen." });
   }
@@ -70,7 +77,7 @@ export default async function handler(req: any, res: any) {
     const { text, needsReview } = await scanImage(
       ai,
       { inlineData: { mimeType: match[1], data: match[2] } },
-      PROMPT,
+      PROMPT + (focus && `${focus} Este enfoque solo cambia ambientalitoAdvice y benefits. Nunca cambia la clasificación, el recipiente ni los pasos.`),
       {
         responseMimeType: "application/json",
         responseSchema: {
@@ -90,6 +97,8 @@ export default async function handler(req: any, res: any) {
                   instructions: { type: Type.ARRAY, items: { type: Type.STRING } },
                   benefits: { type: Type.STRING },
                   recyclingCategory: { type: Type.STRING, enum: CATEGORY_KEYS },
+                  materialType: { type: Type.STRING, enum: MATERIAL_KEYS },
+                  isAgrochemical: { type: Type.BOOLEAN },
                   summaryText: { type: Type.STRING },
                   weightGrams: { type: Type.INTEGER },
                   ambientalitoAdvice: { type: Type.STRING },
@@ -97,7 +106,7 @@ export default async function handler(req: any, res: any) {
                 },
                 required: [
                   "material", "spanishMaterialName", "confidence", "recyclable", "degradationTime",
-                  "instructions", "benefits", "recyclingCategory", "summaryText", "weightGrams",
+                  "instructions", "benefits", "recyclingCategory", "materialType", "isAgrochemical", "summaryText", "weightGrams",
                   "ambientalitoAdvice", "boundingBox",
                 ],
               },
@@ -113,7 +122,7 @@ export default async function handler(req: any, res: any) {
     const raw = parsed.detected && Array.isArray(parsed.classifications) ? parsed.classifications : [];
     const classifications = raw.map((item: any) => {
       const recyclingCategory = normalizeCategory(item.recyclingCategory);
-      const recyclable = Boolean(item.recyclable) && recyclingCategory !== "other" && recyclingCategory !== "hazardous";
+      const recyclable = Boolean(item.recyclable) && canBeRecyclable(recyclingCategory);
       const weightGrams = Math.round(clamp(item.weightGrams, 0, 50_000, 0));
       const box = item.boundingBox;
       return {
@@ -123,7 +132,7 @@ export default async function handler(req: any, res: any) {
         weightGrams,
         confidence: Math.round(clamp(item.confidence, 0, 100, 0)),
         boundingBox: Array.isArray(box) && box.length === 4 ? box.map((n: unknown) => clamp(n, 0, 1000, 0)) : undefined,
-        ...computeImpact(recyclingCategory, weightGrams, recyclable),
+        ...computeImpact(recyclingCategory, weightGrams, recyclable, resolveMaterial(recyclingCategory, item.materialType, `${item.spanishMaterialName} ${item.material}`)),
       };
     });
 

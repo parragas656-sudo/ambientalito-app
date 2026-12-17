@@ -1,4 +1,4 @@
-import type { RecyclingCategory } from "../shared/residuos";
+import type { MaterialType, RecyclingCategory } from "../shared/residuos";
 
 export interface ClassificationResult {
   material: string; // Ej: "PET Bottle", "Glass Bottle", "Aluminum Can", "Cardboard Box"
@@ -10,6 +10,11 @@ export interface ClassificationResult {
   instructions: string[]; // Instrucciones paso a paso en español
   benefits: string; // Beneficios ecológicos en español
   recyclingCategory: RecyclingCategory;
+  materialType?: MaterialType;
+  /** Envase de plaguicida o fertilizante: se ofrece la guía de triple lavado */
+  isAgrochemical?: boolean;
+  /** Fuente del factor de CO2 con que se calculó */
+  co2Source?: string;
   summaryText: string; // Resumen totalizador de los residuos detectados en la imagen
   weightGrams?: number; // Peso estimado del objeto en gramos (ej: 40)
   co2OffsetGrams?: number; // CO2 evitado calculado en gramos (ej: 60)

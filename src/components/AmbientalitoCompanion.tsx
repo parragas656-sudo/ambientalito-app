@@ -2,7 +2,10 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { X, Sparkles, Send, Loader2, Trash2, HelpCircle, Mic, MicOff } from "lucide-react";
 import { SapoLogo } from "./SapoLogo";
-import { BIN_STANDARD, CATEGORIES, RecyclingCategory } from "../../shared/residuos";
+import { CATEGORIES, RecyclingCategory } from "../../shared/residuos";
+import type { ProfileId } from "../../shared/perfiles";
+import { PROFILES } from "../lib/profile";
+import { CAREERS } from "../lib/carreras";
 
 interface ChatMessage {
   id: string;
@@ -11,20 +14,14 @@ interface ChatMessage {
   timestamp: Date;
 }
 
-const SUGGESTION_CHIPS = [
-  { text: "🥤 ¿Cómo reciclar plástico PET?", label: "Plástico PET" },
-  { text: "🥬 Compostaje de orgánicos", label: "Compostaje" },
-  { text: "🌡️ ¿Qué es el CO2 equivalente?", label: "CO2eq" },
-  { text: "🍾 Ciclo infinito del vidrio", label: "Vidrio" }
-];
-
 // Palabras clave para responder en qué tacho va un material cuando la IA no está disponible
 const KEYWORDS: [RegExp, RecyclingCategory][] = [
+  [/agroqu[ií]mic|plaguicida|pesticida|herbicida|fungicida|fertilizante|triple lavado|corbat[ií]n|invernadero|fundas? de (banano|pl[aá]tano)/i, "agro"],
   [/pl[aá]stico|\bpet\b|tetra/i, "plastic"],
   [/vidrio|cristal/i, "glass"],
   [/metal|\blatas?\b|aluminio/i, "metal"],
   [/papel|cart[oó]n|peri[oó]dico/i, "paper"],
-  [/org[aá]nic|compost|fruta|verdura|c[aá]scara/i, "organic"],
+  [/org[aá]nic|compost|cosecha|rastrojo|cacao|fruta|verdura|c[aá]scara/i, "organic"],
   [/pilas?\b|bater[ií]a|medicina|t[oó]xic|peligros/i, "hazardous"],
 ];
 
@@ -32,24 +29,24 @@ function offlineReply(question: string, reason: string) {
   const match = KEYWORDS.find(([re]) => re.test(question));
   if (!match) return `${reason} Intenta de nuevo en un momento 🐸`;
   const info = CATEGORIES[match[1]];
-  return `${reason} Mientras tanto, un dato guardado en la app:\n\n• ${info.label}: ${info.binLabel}, según la ${BIN_STANDARD}.`;
+  return `${reason} Mientras tanto, un dato guardado en la app:\n\n• ${info.label}: ${info.binLabel}, según ${info.standard}.${match[1] === "agro" ? " Primero haz el triple lavado: está paso a paso en la sección Agrícola." : ""}`;
 }
 
-export const AmbientalitoCompanion: React.FC = () => {
+export const AmbientalitoCompanion: React.FC<{ profile: ProfileId | null }> = ({ profile }) => {
   const [isOpen, setIsOpen] = useState<boolean>(true);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
       sender: "ambientalito",
-      text: "¡Hola, colega ecológico! 🐸🍀 Soy Ambientalito, tu asistente ambiental con IA. Pregúntame lo que quieras sobre reciclaje moderno, compostaje, huella de carbono o cómo tratar algún residuo específico. ¡Juntos mantendremos nuestro planetita limpio! 🌍♻️",
+      text: "¡Hola! 🐸🍀 Soy Ambientalito, un asistente con IA. Pregúntame cómo separar, aprovechar o disponer cualquier residuo.",
       timestamp: new Date()
     }
   ]);
   const [inputText, setInputText] = useState<string>("");
   const [isTyping, setIsTyping] = useState<boolean>(false);
   const [isJumping, setIsJumping] = useState<boolean>(false);
-  const [showNotification, setShowNotification] = useState<boolean>(true);
+  const [showNotification, setShowNotification] = useState<boolean>(false);
   const [notificationText, setNotificationText] = useState<string>("¡Hola! Tócame para preguntar sobre residuos y reciclaje. 🐸💬");
   const [userClosedNotification, setUserClosedNotification] = useState<boolean>(false);
 
@@ -141,12 +138,7 @@ export const AmbientalitoCompanion: React.FC = () => {
 
   // Periodic reminder notifications every 180 seconds (3 minutes) to avoid spamming the screen
   useEffect(() => {
-    const reminders = [
-      "¿Tienes dudas sobre cómo reciclar un empaque? ¡Pregúntame! 📦🐸",
-      "Reciclar aluminio ahorra cerca del 95% de la energía 🥫✨",
-      "¿Sabías que reciclar cartón salva bosques de coníferas? 🌲🍀",
-      "¡Dame un toque para resolver tu dilema ecológico! 🐸💚"
-    ];
+    const reminders = [...CAREERS[profile ?? "invitado"].reminders, "¿Dudas sobre un residuo? ¡Pregúntame! 🐸"];
 
     const timer = setInterval(() => {
       if (isOpen && !isChatOpen && !userClosedNotification) {
@@ -158,7 +150,7 @@ export const AmbientalitoCompanion: React.FC = () => {
     }, 180000);
 
     return () => clearInterval(timer);
-  }, [isOpen, isChatOpen, userClosedNotification]);
+  }, [isOpen, isChatOpen, userClosedNotification, profile]);
 
   // La burbuja se oculta sola para no tapar el contenido en pantallas pequeñas
   useEffect(() => {
@@ -206,7 +198,7 @@ export const AmbientalitoCompanion: React.FC = () => {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: textToSend, history })
+        body: JSON.stringify({ message: textToSend, history, profile })
       });
       const data = await response.json().catch(() => null);
 
@@ -303,7 +295,7 @@ export const AmbientalitoCompanion: React.FC = () => {
             {/* Suggestions Bar */}
             {messages.length <= 1 && (
               <div className="px-3 py-2 bg-slate-900/40 border-b border-white/5 flex flex-wrap gap-1.5 shrink-0">
-                {SUGGESTION_CHIPS.map((chip, idx) => (
+                {PROFILES[profile ?? "invitado"].chips.map((chip, idx) => (
                   <button
                     key={idx}
                     onClick={() => handleSendMessage(chip.text)}

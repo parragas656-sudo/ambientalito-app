@@ -32,7 +32,13 @@ import CircularProjects from "./components/CircularProjects";
 import AmbientalitoGame from "./components/AmbientalitoGame";
 import EcuadorMap from "./components/EcuadorMap";
 import { AnalysisResponse, ScanHistoryItem } from "./types";
-import { BIN_STANDARD, CATEGORIES, CATEGORY_KEYS, RecyclingCategory, computeImpact } from "../shared/residuos";
+import { CATEGORIES, CATEGORY_KEYS, MATERIALS, MaterialType, RecyclingCategory, canBeRecyclable, co2Factor, computeImpact, isSpecialHandling, resolveMaterial } from "../shared/residuos";
+import type { ProfileId } from "../shared/perfiles";
+import { PROFILES, TabId, loadProfile, saveProfile } from "./lib/profile";
+import Welcome from "./components/Welcome";
+import Inicio from "./components/Inicio";
+import AgroGuide from "./components/AgroGuide";
+import Normas from "./components/Normas";
 import { loadHistory, HISTORY_KEY } from "./lib/history";
 import InstallButton from "./components/InstallButton";
 import { motion, AnimatePresence } from "motion/react";
@@ -85,6 +91,14 @@ const CATEGORY_THEMES: Record<
     label: "Orgánico",
     icon: "🍎"
   },
+  agro: {
+    bg: "bg-orange-500/10 backdrop-blur-md",
+    text: "text-orange-200",
+    border: "border-orange-500/30 shadow-[0_0_15px_rgba(249,115,22,0.1)]",
+    accent: "bg-orange-500",
+    label: "Agrícola especial",
+    icon: "🌾"
+  },
   hazardous: {
     bg: "bg-red-500/10 backdrop-blur-md",
     text: "text-red-200",
@@ -103,51 +117,63 @@ const CATEGORY_THEMES: Record<
   }
 };
 
-const MANUAL_PRESETS: Record<
-  "plastic" | "glass" | "metal" | "paper" | "organic",
-  Array<{ name: string; weight: number }>
-> = {
+type ManualCategory = "plastic" | "glass" | "metal" | "paper" | "organic" | "agro";
+const MANUAL_CATEGORIES: ManualCategory[] = ["plastic", "glass", "metal", "paper", "organic", "agro"];
+
+// Pesos aproximados: la persona puede ajustarlos. El material define el factor de CO2 (EPA WARM).
+const MANUAL_PRESETS: Record<ManualCategory, Array<{ name: string; weight: number; material: MaterialType }>> = {
   plastic: [
-    { name: "Botella PET chica (330ml-500ml)", weight: 20 },
-    { name: "Botella PET grande (1.5L-2.5L)", weight: 45 },
-    { name: "Envase de Champú / HDPE", weight: 60 },
-    { name: "Bolsa de plástico común", weight: 5 },
-    { name: "Tapa de botella plástica", weight: 3 },
+    { name: "Botella PET chica (330ml-500ml)", weight: 20, material: "pet" },
+    { name: "Botella PET grande (1.5L-2.5L)", weight: 45, material: "pet" },
+    { name: "Envase de champú (HDPE)", weight: 60, material: "hdpe" },
+    { name: "Bolsa de plástico común", weight: 5, material: "plastic_other" },
+    { name: "Tapa de botella plástica", weight: 3, material: "plastic_other" },
+    { name: "Envase multicapa (Tetra Pak 1L)", weight: 30, material: "multilayer" },
   ],
   glass: [
-    { name: "Botella de Vidrio pequeña", weight: 180 },
-    { name: "Botella de Vidrio estándar (750ml)", weight: 350 },
-    { name: "Frasco de mermelada / conservas", weight: 200 },
-    { name: "Vaso de vidrio roto/viejo", weight: 220 },
+    { name: "Botella de vidrio pequeña", weight: 180, material: "glass" },
+    { name: "Botella de vidrio estándar (750ml)", weight: 350, material: "glass" },
+    { name: "Frasco de mermelada / conservas", weight: 200, material: "glass" },
   ],
   metal: [
-    { name: "Lata de refresco (Aluminio)", weight: 15 },
-    { name: "Lata de conserva (Acero/Hierro)", weight: 50 },
-    { name: "Tapa de lata o chapa metálica", weight: 5 },
-    { name: "Envase aerosol de metal", weight: 40 },
+    { name: "Lata de refresco (Aluminio)", weight: 15, material: "aluminum" },
+    { name: "Lata de conserva (Acero)", weight: 50, material: "steel" },
+    { name: "Tapa o chapa metálica", weight: 5, material: "steel" },
+    { name: "Metales mezclados", weight: 100, material: "metal_other" },
   ],
   paper: [
-    { name: "Caja de Cartón armada / mediana", weight: 180 },
-    { name: "Caja de cartón pequeña / plegada", weight: 80 },
-    { name: "Hoja de papel A4 o carta", weight: 5 },
-    { name: "Periódico / Revista completa", weight: 120 },
+    { name: "Caja de cartón mediana", weight: 180, material: "cardboard" },
+    { name: "Caja de cartón pequeña", weight: 80, material: "cardboard" },
+    { name: "Hoja de papel A4 o carta", weight: 5, material: "paper" },
+    { name: "Periódico / Revista completa", weight: 120, material: "paper" },
   ],
   organic: [
-    { name: "Restos de Fruta / Verdura (mix)", weight: 80 },
-    { name: "Cáscara de Plátano o huevo", weight: 50 },
-    { name: "Restos de café / té filtrado", weight: 40 },
-    { name: "Cáscara de cítricos (Naranja)", weight: 30 },
+    { name: "Restos de fruta / verdura", weight: 80, material: "food" },
+    { name: "Cáscara de plátano o huevo", weight: 50, material: "food" },
+    { name: "Restos de café / té filtrado", weight: 40, material: "food" },
+    { name: "Cáscaras de cacao", weight: 500, material: "plant" },
+    { name: "Hojas, tallos y poda", weight: 1000, material: "plant" },
+  ],
+  agro: [
+    { name: "Envase de agroquímico 1L (con triple lavado)", weight: 80, material: "none" },
+    { name: "Envase de agroquímico 20L (con triple lavado)", weight: 1000, material: "none" },
+    { name: "Funda plástica de banano", weight: 30, material: "none" },
+    { name: "Corbatines y protectores (1 kg)", weight: 1000, material: "none" },
+    { name: "Plástico de invernadero (1 kg)", weight: 1000, material: "none" },
   ],
 };
 
+// Precios de ejemplo por kilo (USD), sin fuente oficial: la persona pone el de su centro de acopio
+const EXAMPLE_PRICES: Record<ManualCategory, number> = { plastic: 0.38, glass: 0.03, metal: 1.1, paper: 0.12, organic: 0, agro: 0 };
+
 const DISPOSAL_STEPS: Record<
-  "plastic" | "glass" | "metal" | "paper" | "organic",
+  ManualCategory,
   Array<{ title: string; desc: string }>
 > = {
   plastic: [
     { title: "Vaciar y Enjuagar", desc: "Retira restos de líquido o comida para evitar malos olores y bacterias." },
     { title: "Escurrir y Secar", desc: "Asegúrate de que no contenga agua acumulada para facilitar el pesaje doméstico o industrial." },
-    { title: "Compactar al Máximo", desc: "Aplasta o dobla la botella/envase para reducir su volumen en un 70% y optimizar el transporte." },
+    { title: "Compactar al Máximo", desc: "Aplasta o dobla la botella/envase para que ocupe menos espacio." },
     { title: "Envasar con su Tapa", desc: "Coloca la tapa limpia encima, o sepárala si en tu localidad se procesan por separado." },
     { title: "Disposición Correcta", desc: "Deposítalo en el tacho azul (plástico y envases multicapa) o entrégalo a un reciclador de base." }
   ],
@@ -173,13 +199,32 @@ const DISPOSAL_STEPS: Record<
     { title: "Disposición Correcta", desc: "Deposítalo en el tacho gris (papel y cartón) o amárralo limpio para el reciclador de base." }
   ],
   organic: [
+    { title: "Aprovechar Primero", desc: "Si todavía se puede comer, consúmelo, dónalo o dáselo a los animales. Compostar viene después." },
     { title: "Retirar Plásticos y Stickers", desc: "Quita las etiquetas plásticas pequeñas de las frutas, y grapas de bolsas de té antes de agregarlos." },
     { title: "Separar Origen Vegetal", desc: "Clasifica restos vegetales (frutas, verduras) de los restos cocidos o proteicos (que pueden fermentar mal)." },
     { title: "Escurrir Humedad Alta", desc: "Escurre jugos de frutas o agua excedente para evitar la rápida putrefacción anaeróbica pestilente." },
     { title: "Trocear o Picar", desc: "Pica cáscaras duras (por ejemplo de naranja, huevo o piña) para acelerar su descomposición bacteriana." },
     { title: "Disposición Correcta", desc: "Llévalo a tu compostera doméstica, entiérralo en macetas, o colócalo en el tacho verde (orgánicos)." }
+  ],
+  agro: [
+    { title: "Triple Lavado", desc: "Solo para envases: lávalos tres veces, 30 segundos cada una, y usa el agua en el tanque de aspersión." },
+    { title: "Perforar", desc: "Haz huecos en el fondo y los costados del envase para que nadie lo reutilice." },
+    { title: "Separar", desc: "Pon las tapas lavadas en una funda aparte. Junta fundas y corbatines limpios de tierra y hojas." },
+    { title: "Guardar con Cuidado", desc: "Mantenlos bajo techo, lejos de alimentos, animales y fuentes de agua." },
+    { title: "Entregar en Acopio", desc: "Llévalos a un centro de acopio primario, a un gestor autorizado o a la campaña del fabricante. Nunca los quemes ni entierres." }
   ]
 };
+
+const TABS: { id: TabId; icon: string; label: string }[] = [
+  { id: "inicio", icon: "🏡", label: "Inicio" },
+  { id: "scanner", icon: "📷", label: "Escáner" },
+  { id: "calculator", icon: "⚖️", label: "Calcular" },
+  { id: "agro", icon: "🌾", label: "Agrícola" },
+  { id: "upcycling", icon: "💡", label: "Ideas" },
+  { id: "game", icon: "🎮", label: "Juegos" },
+  { id: "map", icon: "🗺️", label: "Mapa" },
+  { id: "normas", icon: "📘", label: "Normas" },
+];
 
 export default function App() {
   // Application states
@@ -209,12 +254,39 @@ export default function App() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Layout Tab and Manual Calculator states
-  const [activeTab, setActiveTab] = useState<"scanner" | "calculator" | "upcycling" | "game" | "map">("scanner");
-  const [manualCategory, setManualCategory] = useState<"plastic" | "glass" | "metal" | "paper" | "organic">("plastic");
-  const [manualItemName, setManualItemName] = useState<string>("Botella PET estándar");
-  const [manualUnitWeight, setManualUnitWeight] = useState<number>(20);
+  const [activeTab, setActiveTab] = useState<TabId>("inicio");
+  const [profile, setProfile] = useState<ProfileId | null>(loadProfile);
+  // "full": logo y, si hace falta, elección · "choose": solo cambiar el perfil
+  const [welcome, setWelcome] = useState<"full" | "choose" | null>("full");
+  const initialCalculator = PROFILES[profile ?? "invitado"].calculator;
+  const [manualCategory, setManualCategory] = useState<ManualCategory>(initialCalculator);
+  const [manualMaterial, setManualMaterial] = useState<MaterialType>(MANUAL_PRESETS[initialCalculator][0].material);
+  const [prices, setPrices] = useState(EXAMPLE_PRICES);
+  const [manualItemName, setManualItemName] = useState<string>(MANUAL_PRESETS[initialCalculator][0].name);
+  const [manualUnitWeight, setManualUnitWeight] = useState<number>(MANUAL_PRESETS[initialCalculator][0].weight);
   const [manualQuantity, setManualQuantity] = useState<number>(0);
   const [showSuccessToast, setShowSuccessToast] = useState<boolean>(false);
+
+  const selectManualCategory = (cat: ManualCategory) => {
+    const first = MANUAL_PRESETS[cat][0];
+    setManualCategory(cat);
+    setManualItemName(first.name);
+    setManualUnitWeight(first.weight);
+    setManualMaterial(first.material);
+  };
+
+  const openTab = (tab: TabId) => {
+    setActiveTab(tab);
+    window.scrollTo(0, 0);
+  };
+
+  const handleSelectProfile = (id: ProfileId) => {
+    saveProfile(id);
+    setProfile(id);
+    selectManualCategory(PROFILES[id].calculator);
+    setActiveTab("inicio");
+    window.scrollTo(0, 0);
+  };
 
   // Reset manual completed steps when category changes
   useEffect(() => {
@@ -567,7 +639,7 @@ export default function App() {
       const response = await fetch(getAbsoluteUrl("/api/analyze"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: imageDataUrl }),
+        body: JSON.stringify({ image: imageDataUrl, profile }),
         signal: controller.signal,
       });
       const data = await response.json().catch(() => null);
@@ -613,7 +685,7 @@ export default function App() {
       if (i !== activeItemIndex) return c;
       const aiCategory = c.aiCategory ?? c.recyclingCategory;
       if (category === aiCategory && category === c.recyclingCategory) return { ...c, review: "confirmed" as const };
-      const recyclable = category !== "other" && category !== "hazardous";
+      const recyclable = canBeRecyclable(category);
       return {
         ...c,
         aiCategory,
@@ -621,7 +693,8 @@ export default function App() {
         recyclable,
         review: category === aiCategory ? ("confirmed" as const) : ("corrected" as const),
         instructions: [...(c.instructions || []).slice(0, 2), `3. Entrega: ${CATEGORIES[category].binLabel}.`],
-        ...computeImpact(category, c.weightGrams ?? 0, recyclable),
+        ...computeImpact(category, c.weightGrams ?? 0, recyclable, resolveMaterial(category, undefined, `${c.spanishMaterialName} ${c.material}`)),
+        isAgrochemical: isSpecialHandling(category) && c.isAgrochemical,
       };
     });
     setAnalysisResult({ ...analysisResult, classifications });
@@ -662,17 +735,10 @@ export default function App() {
   };
 
   // Manual Calculator calculations
-  const manualFactor = CATEGORIES[manualCategory].co2Factor;
-
-  // Precios referenciales por kilo (USD). Cambian según la ciudad y el centro de acopio.
-  let basePricePerKg = 0.38; // Plástico (PET/HDPE soplado)
-  if (manualCategory === "glass") basePricePerKg = 0.03;      // Vidrio
-  else if (manualCategory === "metal") basePricePerKg = 1.10;  // Aluminio / Metales en lata
-  else if (manualCategory === "paper") basePricePerKg = 0.12;  // Cartón y Papel
-  else if (manualCategory === "organic") basePricePerKg = 0.00; // Orgánico (abono doméstico/biodisponibilidad)
+  const basePricePerKg = prices[manualCategory];
 
   const calculatedManualWeight = manualUnitWeight * manualQuantity;
-  const manualImpact = computeImpact(manualCategory, calculatedManualWeight);
+  const manualImpact = computeImpact(manualCategory, calculatedManualWeight, canBeRecyclable(manualCategory), manualMaterial);
   const calculatedManualCo2 = manualImpact.co2OffsetGrams;
   const calculatedManualKm = manualImpact.equivalentKm;
   const calculatedManualTrees = manualImpact.equivalentTrees;
@@ -682,7 +748,8 @@ export default function App() {
   if (manualCategory === "glass") degradationLabel = "4,000 años";
   else if (manualCategory === "metal") degradationLabel = "100 años";
   else if (manualCategory === "paper") degradationLabel = "2 a 5 meses";
-  else if (manualCategory === "organic") degradationLabel = "3 a 4 semanas";
+  else if (manualCategory === "organic") degradationLabel = "Semanas a meses";
+  else if (manualCategory === "agro") degradationLabel = "Décadas o más";
 
   const handleSaveManualRecord = () => {
     if (calculatedManualWeight <= 0) return;
@@ -699,22 +766,20 @@ export default function App() {
           material: `MANUAL_${manualCategory.toUpperCase()}`,
           spanishMaterialName: manualItemName || `Residuos de ${CATEGORY_THEMES[manualCategory]?.label || "Otros"}`,
           confidence: 100,
-          recyclable: true,
+          recyclable: canBeRecyclable(manualCategory),
           degradationTime: degradationLabel,
-          co2OffsetEstimate: manualImpact.co2OffsetEstimate,
-          instructions: [
-            `1. Acondiciona: Limpia o remueve restos orgánicos o líquidos del artículo (${manualItemName}).`,
-            `2. Separa: Desmonta partes de componentes mixtos (por ejemplo, remueve etiquetas o tapas plásticas si es posible).`,
-            `3. Entrega: ${CATEGORIES[manualCategory].binLabel}, según la ${BIN_STANDARD}.`
-          ],
-          benefits: `Registrado manualmente. Ayuda a prolongar el ciclo de vida de los materiales y mitiga la emisión directa de CO₂ de los residuos tipo ${CATEGORY_THEMES[manualCategory]?.label || ""}. Estímulo económico estimado de $${calculatedManualEarnings >= 0.01 ? calculatedManualEarnings.toFixed(2) : calculatedManualEarnings.toFixed(3)} USD en Ecuador.`,
+          instructions: DISPOSAL_STEPS[manualCategory].map((step, i) => `${i + 1}. ${step.title}: ${step.desc}`),
+          benefits: manualCategory === "agro"
+            ? "Entregarlo en un centro de acopio evita que contamine el suelo y el agua."
+            : "Registrado manualmente. Separarlo permite que el material vuelva a aprovecharse.",
           recyclingCategory: manualCategory,
-          summaryText: `Registraste ${manualQuantity} unidad(es) de "${manualItemName}" (~${calculatedManualWeight}g), mitigando ${Math.round(calculatedManualCo2)}g de CO2. Ganancia estimada en puntos de reciclaje/compra de Ecuador: $${calculatedManualEarnings >= 0.01 ? calculatedManualEarnings.toFixed(2) : calculatedManualEarnings.toFixed(3)} USD (${basePricePerKg > 0 ? `$${basePricePerKg.toFixed(2)}/kg` : "no comercializable"}).`,
+          summaryText: `Registraste ${manualQuantity} × ${manualItemName} (~${calculatedManualWeight} g).${manualImpact.co2OffsetGrams > 0 ? ` ${manualImpact.co2OffsetEstimate}.` : ""}`,
           weightGrams: calculatedManualWeight,
-          co2OffsetGrams: calculatedManualCo2,
-          equivalentKm: calculatedManualKm,
-          equivalentTrees: calculatedManualTrees,
-          ambientalitoAdvice: `¡Increíble aporte manual, amigo! 💚 Registraste ${manualQuantity}x de ${manualItemName} (~${calculatedManualWeight}g), ahorrando ${Math.round(calculatedManualCo2)}g de CO₂. Además, ¡este lote puede darte una ganancia estimada de $${calculatedManualEarnings >= 0.01 ? calculatedManualEarnings.toFixed(2) : calculatedManualEarnings.toFixed(3)} USD en un punto de acopio ecuatoriano! 💵✨`
+          ...manualImpact,
+          isAgrochemical: manualCategory === "agro" && /agroqu/i.test(manualItemName),
+          ambientalitoAdvice: manualCategory === "agro"
+            ? "¡Bien hecho! Guarda todo bajo techo y entrégalo en el centro de acopio. Nunca lo quemes."
+            : "¡Buen registro! Mantenlo limpio y seco hasta entregarlo."
         }
       ]
     };
@@ -744,9 +809,21 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-950 text-white pb-16 antialiased relative overflow-clip selection:bg-emerald-500/30 selection:text-emerald-100">
 
+      {/* Logo de inicio y elección de perfil */}
+      <AnimatePresence>
+        {welcome && (
+          <Welcome
+            needsProfile={!profile || welcome === "choose"}
+            skipSplash={welcome === "choose"}
+            onSelect={handleSelectProfile}
+            onDone={() => setWelcome(null)}
+          />
+        )}
+      </AnimatePresence>
+
       {/* Onboarding Dialog for Device Permissions */}
       <AnimatePresence>
-        {showPermissionOverlay && (
+        {showPermissionOverlay && !welcome && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -974,15 +1051,25 @@ export default function App() {
               <SapoLogo className="w-8 h-8 select-none" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono font-medium uppercase tracking-widest text-emerald-400">Ambientalito AI • Versión Multirresiduo</span>
-              </div>
               <h1 className="text-xl font-black tracking-tight text-white font-display flex items-center gap-1.5">
                 Ambientalito <span className="text-emerald-400 text-sm animate-pulse">🍀</span> <span className="opacity-70 text-xs font-sans font-normal hidden sm:inline-block">| Diagnóstico & Gestión de Residuos</span>
               </h1>
             </div>
           </div>
-          <InstallButton />
+          <div className="flex items-center gap-2">
+            {profile && (
+              <button
+                type="button"
+                onClick={() => setWelcome("choose")}
+                aria-label={`Perfil: ${PROFILES[profile].name}. Cambiar`}
+                className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-xs font-semibold text-white hover:bg-white/10 cursor-pointer"
+              >
+                <span aria-hidden="true">{PROFILES[profile].icon}</span>
+                <span className="hidden sm:inline">{PROFILES[profile].name}</span>
+              </button>
+            )}
+            <InstallButton />
+          </div>
         </div>
       </header>
 
@@ -990,71 +1077,37 @@ export default function App() {
       <main className="max-w-6xl mx-auto px-4 md:px-6 mt-8">
         
         {/* TAB CONTROLS (Pill-shape switcher) */}
-        <div className="flex justify-center md:justify-start mb-8">
-          <div className="bg-slate-900/60 p-1.5 rounded-2xl border border-white/5 flex flex-wrap gap-2 w-full max-w-3xl">
-            <button
-              onClick={() => setActiveTab("scanner")}
-              className={`flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-xs font-semibold tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                activeTab === "scanner"
-                  ? "bg-emerald-550 text-white shadow-lg shadow-emerald-950/20"
-                  : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
-              }`}
-            >
-              <Sparkles className="w-4 h-4 shrink-0 text-emerald-400 animate-pulse" />
-              <span>Escáner Óptico AI</span>
-            </button>
-            <button
-              onClick={() => setActiveTab("calculator")}
-              className={`flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-xs font-semibold tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                activeTab === "calculator"
-                  ? "bg-emerald-550 text-white shadow-lg shadow-emerald-950/20"
-                  : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
-              }`}
-            >
-              <Calculator className="w-4 h-4 shrink-0 text-amber-400" />
-              <span>Calculadora Manual</span>
-            </button>
-            <button
-              onClick={() => setActiveTab("upcycling")}
-              className={`flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-xs font-semibold tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                activeTab === "upcycling"
-                  ? "bg-emerald-550 text-white shadow-lg shadow-emerald-950/20"
-                  : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
-              }`}
-            >
-              <Lightbulb className="w-4 h-4 shrink-0 text-blue-400 animate-pulse" />
-              <span>Ideas de Reciclaje</span>
-            </button>
-            <button
-              onClick={() => setActiveTab("game")}
-              className={`flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-xs font-semibold tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                activeTab === "game"
-                  ? "bg-emerald-550 text-white shadow-lg shadow-emerald-950/20"
-                  : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
-              }`}
-            >
-              <span className="text-sm shrink-0">🎮</span>
-              <span>Juego Ambientalito</span>
-            </button>
-            <button
-              onClick={() => setActiveTab("map")}
-              className={`flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-xs font-semibold tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                activeTab === "map"
-                  ? "bg-emerald-550 text-white shadow-lg shadow-emerald-950/20"
-                  : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
-              }`}
-            >
-              <span className="text-sm shrink-0">🇪🇨</span>
-              <span>Ecomapa de Calor</span>
-            </button>
-          </div>
-        </div>
+        <nav className="mb-6 grid grid-cols-4 gap-1 rounded-2xl border border-white/5 bg-slate-900/60 p-1.5 md:grid-cols-8" aria-label="Secciones">
+          {TABS.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                aria-current={isActive ? "page" : undefined}
+                className={`flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2.5 text-xs font-semibold transition cursor-pointer ${
+                  isActive ? "bg-emerald-600 text-white" : "text-slate-300 hover:bg-white/5 hover:text-white"
+                }`}
+              >
+                <span className="text-lg leading-none" aria-hidden="true">{tab.icon}</span>
+                {tab.label}
+              </button>
+            );
+          })}
+        </nav>
 
         {/* Section Grid or Upcycling Workspace */}
-        {activeTab === "game" ? (
+        {activeTab === "inicio" ? (
+          <Inicio key={profile ?? "invitado"} profile={profile ?? "invitado"} onOpen={openTab} onChangeProfile={() => setWelcome("choose")} />
+        ) : activeTab === "game" ? (
           <AmbientalitoGame />
+        ) : activeTab === "agro" ? (
+          <AgroGuide />
+        ) : activeTab === "normas" ? (
+          <Normas />
         ) : activeTab === "upcycling" ? (
-          <CircularProjects />
+          <CircularProjects initialCategory={profile === "agroecologia" ? "organic" : "all"} />
         ) : activeTab === "map" ? (
           <EcuadorMap 
             history={history} 
@@ -1210,6 +1263,10 @@ export default function App() {
                             borderClass = isActive ? "border-emerald-400 ring-4 ring-emerald-500/20 z-30 scale-[1.01]" : "border-emerald-500/50 hover:border-emerald-400";
                             bgClass = isActive ? "bg-emerald-500/10" : "bg-emerald-500/5 hover:bg-emerald-500/10";
                             break;
+                          case "agro":
+                            borderClass = isActive ? "border-orange-400 ring-4 ring-orange-500/20 z-30 scale-[1.01]" : "border-orange-500/50 hover:border-orange-400";
+                            bgClass = isActive ? "bg-orange-500/10" : "bg-orange-500/5 hover:bg-orange-500/10";
+                            break;
                           case "hazardous":
                             borderClass = isActive ? "border-red-400 ring-4 ring-red-500/20 z-30 scale-[1.01]" : "border-red-500/50 hover:border-red-400";
                             bgClass = isActive ? "bg-red-500/10" : "bg-red-500/5 hover:bg-red-500/10";
@@ -1364,13 +1421,14 @@ export default function App() {
                           activeClassification.recyclingCategory === "organic" ? 85 : 50
                         );
 
-                        const impact = computeImpact(activeClassification.recyclingCategory, weightGrams, activeClassification.recyclable);
+                        const impact = computeImpact(activeClassification.recyclingCategory, weightGrams, activeClassification.recyclable, activeClassification.materialType);
+                        const material = MATERIALS[impact.materialType];
                         const co2OffsetGrams = activeClassification.co2OffsetGrams ?? impact.co2OffsetGrams;
                         const co2OffsetEstimate = activeClassification.co2OffsetEstimate ?? impact.co2OffsetEstimate;
                         const equivalentKm = activeClassification.equivalentKm ?? impact.equivalentKm;
                         const equivalentTrees = activeClassification.equivalentTrees ?? impact.equivalentTrees;
                         const binInfo = CATEGORIES[activeClassification.recyclingCategory] || CATEGORIES.other;
-                        const bin = activeClassification.recyclable || binInfo.bin === "rojo" ? binInfo : CATEGORIES.other;
+                        const bin = activeClassification.recyclable || isSpecialHandling(activeClassification.recyclingCategory) ? binInfo : CATEGORIES.other;
 
                         const adviceText = activeClassification.ambientalitoAdvice ?? (
                           activeClassification.recyclingCategory === "plastic" ? "¡Hola! Soy Ambientalito 🌱. Este plástico PET puede tardar o acumularse 450 años en descomponerse, ¡pero reciclado evitamos contaminar nuestros hermosos océanos! Aplástalo firmemente. ♻️" :
@@ -1396,7 +1454,7 @@ export default function App() {
                                     : "bg-red-500/20 text-red-350 border border-red-500/30"
                                 }`}>
                                   <CheckCircle2 className="w-3.5 h-3.5" />
-                                  {activeClassification.recyclable ? "Reciclable" : "No Reciclable"}
+                                  {activeClassification.recyclable ? "Aprovechable" : isSpecialHandling(activeClassification.recyclingCategory) ? "Manejo especial" : "No reciclable"}
                                 </span>
                               </div>
 
@@ -1422,9 +1480,16 @@ export default function App() {
                                 <span className="w-7 h-8 rounded-b-lg rounded-t-sm border-2 border-white/50 shrink-0" style={{ backgroundColor: bin.binHex }} aria-hidden="true" />
                                 <div>
                                   <p className="text-xs font-bold text-white">{bin.binLabel}</p>
-                                  <p className="text-[10px] text-slate-400">Según la norma {BIN_STANDARD}</p>
+                                  <button type="button" onClick={() => setActiveTab("normas")} className="text-left text-xs text-emerald-300 underline underline-offset-2 cursor-pointer">Según {bin.standard}</button>
                                 </div>
                               </div>
+
+                              {activeClassification.isAgrochemical && (
+                                <button type="button" onClick={() => setActiveTab("agro")} className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl bg-orange-500 px-4 py-3 text-left text-sm font-bold text-slate-950 hover:bg-orange-400 cursor-pointer">
+                                  Hacer el triple lavado paso a paso
+                                  <ChevronRight className="h-5 w-5 shrink-0" />
+                                </button>
+                              )}
 
                               {!activeClassification.material.startsWith("MANUAL_") && (
                                 <div className="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs">
@@ -1496,7 +1561,7 @@ export default function App() {
                                     <h4 className="text-[10px] uppercase font-bold text-teal-300 tracking-wider font-mono">Tiempo de Degradación</h4>
                                     <p className="text-sm font-bold font-display text-white mt-0.5">{activeClassification.degradationTime}</p>
                                     <p className="text-[10px] text-slate-400 mt-0.5 leading-relaxed">
-                                      Tiempo que tarda en descomponerse naturalmente si se descarta de forma irresponsable.
+                                      Dato orientativo: cambia según el ambiente.
                                     </p>
                                   </div>
                                 </div>
@@ -1524,7 +1589,10 @@ export default function App() {
                                     <h4 className="text-[10px] uppercase font-bold text-emerald-300 tracking-wider font-mono">Gases de Efecto Invernadero</h4>
                                     <p className="text-sm font-bold font-display text-white mt-0.5">{co2OffsetEstimate}</p>
                                     <p className="text-[9px] text-slate-400 mt-1 leading-normal">
-                                      Factor referencial: {activeClassification.recyclable ? binInfo.co2Factor : 0} kg de CO₂ por kg de material.
+                                      {activeClassification.recyclable && material.epaName
+                                        ? `${material.label}: ${co2Factor(impact.materialType).toFixed(2)} kg de CO₂e por kg (EPA WARM v16).`
+                                        : "La EPA no tiene un factor aplicable a este caso."}
+                                      {activeClassification.recyclable && material.epaName && material.note ? ` ${material.note}` : ""}
                                     </p>
                                   </div>
                                 </div>
@@ -1549,7 +1617,7 @@ export default function App() {
                                       </div>
                                     </div>
                                     <p className="text-[8.5px] text-slate-400 mt-1 leading-normal">
-                                      Fórmulas: {co2OffsetGrams}g CO₂ ≈ {equivalentKm}km conducción o {equivalentTrees} días de respiración de árboles.
+                                      Con las equivalencias de la EPA.
                                     </p>
                                   </div>
                                 </div>
@@ -1654,8 +1722,8 @@ export default function App() {
                 {/* 1. Category selector */}
                 <div className="space-y-2.5">
                   <label className="text-[10px] font-mono tracking-wider uppercase font-semibold text-slate-450">1. Tipo de Residuo</label>
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                    {(["plastic", "glass", "metal", "paper", "organic"] as const).map((cat) => {
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                    {MANUAL_CATEGORIES.map((cat) => {
                       const theme = CATEGORY_THEMES[cat];
                       const isSelected = manualCategory === cat;
                       return (
@@ -1663,12 +1731,7 @@ export default function App() {
                           key={cat}
                           type="button"
                           onClick={() => {
-                            setManualCategory(cat);
-                            const firstPreset = MANUAL_PRESETS[cat][0];
-                            if (firstPreset) {
-                              setManualItemName(firstPreset.name);
-                              setManualUnitWeight(firstPreset.weight);
-                            }
+                            selectManualCategory(cat);
                           }}
                           className={`p-3 rounded-xl border flex flex-col items-center justify-center gap-1.5 transition-all text-center cursor-pointer ${
                             isSelected 
@@ -1700,6 +1763,7 @@ export default function App() {
                               onClick={() => {
                                 setManualItemName(preset.name);
                                 setManualUnitWeight(preset.weight);
+                                setManualMaterial(preset.material);
                               }}
                               className={`text-[9.5px] px-2.5 py-1.5 rounded-lg border font-medium transition cursor-pointer select-none leading-tight ${
                                 isPresetSelected
@@ -1729,7 +1793,7 @@ export default function App() {
                   {/* Right sub-column: sliders & quantities */}
                   <div className="space-y-4">
                     {/* Weight sliders */}
-                    <div className="space-y-20 flex flex-col justify-between h-auto gap-2">
+                    <div className="space-y-3">
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
                           <label className="text-[10px] font-mono text-slate-400">Peso Unitario Estimado</label>
@@ -1804,7 +1868,7 @@ export default function App() {
                         <Leaf className="w-4 h-4 text-emerald-400" />
                         ~{Math.round(calculatedManualCo2)} g CO₂
                       </span>
-                      <span className="text-[9.5px] text-slate-400 block leading-tight mt-0.5">de gases de invernaderos mitigados</span>
+                      <span className="text-xs text-slate-400 block leading-tight mt-0.5">{MATERIALS[manualMaterial].epaName ? `${MATERIALS[manualMaterial].label}: ${co2Factor(manualMaterial).toFixed(2)} kg/kg, EPA` : "Sin factor de la EPA"}</span>
                     </div>
                   </div>
 
@@ -1812,7 +1876,12 @@ export default function App() {
                   <div className="py-3 flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-350 flex flex-col items-start">
                       <span>Ganancia Estimada (Ecuador):</span>
-                      <span className="text-[9.5px] text-slate-450 font-normal mt-0.5 font-mono">Precio: ${basePricePerKg.toFixed(2)} / kilo</span>
+                      {EXAMPLE_PRICES[manualCategory] > 0 && (
+                        <label className="mt-1 flex items-center gap-1.5 text-xs font-normal text-slate-300">
+                          USD por kilo
+                          <input type="number" min="0" step="0.01" inputMode="decimal" value={basePricePerKg} onChange={(e) => setPrices({ ...prices, [manualCategory]: Math.max(0, Number(e.target.value) || 0) })} className="w-20 rounded-lg border border-white/15 bg-slate-950 px-2 py-1.5 font-mono text-white" />
+                        </label>
+                      )}
                     </span>
                     <div className="text-right">
                       {basePricePerKg > 0 ? (
@@ -1821,14 +1890,14 @@ export default function App() {
                             <Coins className="w-4 h-4 text-cyan-400 animate-pulse" />
                             ${calculatedManualEarnings >= 0.01 ? calculatedManualEarnings.toFixed(2) : calculatedManualEarnings.toFixed(3)} USD
                           </span>
-                          <span className="text-[9.5px] text-slate-400 block leading-tight mt-0.5">al venderlo en centros de acopio</span>
+                          <span className="text-[9.5px] text-slate-400 block leading-tight mt-0.5">Precio de ejemplo: pon el de tu centro</span>
                         </>
                       ) : (
                         <>
                           <span className="text-xs font-bold text-violet-400 font-sans tracking-tight flex items-center gap-1 justify-end">
-                            Compostaje Doméstico 🌱
+                            {manualCategory === "agro" ? "Entrega en acopio" : "Compost"}
                           </span>
-                          <span className="text-[9.5px] text-slate-400 block leading-tight mt-0.5">No comercializable directo</span>
+                          <span className="text-[9.5px] text-slate-400 block leading-tight mt-0.5">No se vende</span>
                         </>
                       )}
                     </div>
@@ -1863,7 +1932,7 @@ export default function App() {
                       <span>⏱️ Degradación en vertedero:</span>
                       <strong className="text-amber-300 font-semibold">{degradationLabel}</strong>
                     </span>
-                    <span>Tasa de material: <strong className="font-mono text-white text-[10px]">{manualFactor}x</strong></span>
+                    <button type="button" onClick={() => setActiveTab("normas")} className="text-xs text-emerald-300 underline underline-offset-2 cursor-pointer">Ver cómo se calcula</button>
                   </div>
                 </div>
 
@@ -2000,7 +2069,7 @@ export default function App() {
       {/* Floating Animated Companion Overlay */}
       {/* Se oculta en los minijuegos para no tapar los tachos; el chat conserva la conversación */}
       <div className={activeTab === "game" ? "hidden" : undefined}>
-        <AmbientalitoCompanion />
+        <AmbientalitoCompanion profile={profile} />
       </div>
     </div>
   );

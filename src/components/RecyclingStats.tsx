@@ -34,6 +34,7 @@ export default function RecyclingStats({ history, onClearHistory, onSelectItem }
     metal: { count: 0, color: "bg-zinc-300", label: "Metales" },
     paper: { count: 0, color: "bg-gray-500", label: "Papel/Cartón" },
     organic: { count: 0, color: "bg-emerald-500", label: "Orgánico" },
+    agro: { count: 0, color: "bg-orange-500", label: "Agrícola" },
     hazardous: { count: 0, color: "bg-red-500", label: "Peligroso" },
     other: { count: 0, color: "bg-zinc-700", label: "No reciclable" },
   };
@@ -75,7 +76,7 @@ export default function RecyclingStats({ history, onClearHistory, onSelectItem }
           </div>
           <div>
             <div className="text-xl md:text-2xl font-bold font-display text-white">{recyclableRate}%</div>
-            <p className="text-[10px] text-blue-300/80 mt-1">{recyclableScans} de {totalItemsClassified || 1} aptos</p>
+            <p className="text-[10px] text-blue-300/80 mt-1">{recyclableScans} de {totalItemsClassified} aprovechables</p>
           </div>
         </div>
 

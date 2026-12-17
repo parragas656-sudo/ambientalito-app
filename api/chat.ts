@@ -1,11 +1,13 @@
 import { getGenAI, generateChat, sendAiError, sendNoKey } from "./_lib/gemini.js";
 import { guard } from "./_lib/guard.js";
 import { CATEGORIES, CATEGORY_KEYS } from "../shared/residuos.js";
+import { profilePrompt } from "../shared/perfiles.js";
+import { AGRO_RULES, NORMAS_PROMPT, REVIEWED_ON } from "../shared/normas.js";
 
 const MAX_MESSAGE = 1000;
 const MAX_HISTORY = 12;
 
-const SYSTEM_INSTRUCTION = `Eres "Ambientalito" 🐸🍀, un asistente virtual de educación ambiental con forma de sapito con un trébol en la cabeza. Ayudas a estudiantes de Ecuador a separar residuos, compostar y entender la economía circular.
+const SYSTEM_INSTRUCTION = `Eres "Ambientalito" 🐸🍀, un asistente virtual de educación ambiental con forma de sapito con un trébol en la cabeza. Ayudas a personas de Ecuador a separar residuos, compostar y entender la economía circular.
 
 Normas:
 1. Eres una inteligencia artificial. No digas que eres una persona ni un profesional titulado.
@@ -14,12 +16,16 @@ Normas:
 4. Para los colores de los recipientes usa siempre la NTE INEN 2841 de Ecuador:
 ${CATEGORY_KEYS.map((k) => `   - ${CATEGORIES[k].label}: ${CATEGORIES[k].binLabel}`).join("\n")}
 5. Con residuos peligrosos, recomienda no manipularlos y entregarlos a un gestor autorizado.
-6. Si la pregunta no tiene que ver con el ambiente, redirige con amabilidad al tema.`;
+6. Si la pregunta no tiene que ver con el ambiente, redirige con amabilidad al tema.
+7. Cita solo normas de esta lista, revisada el ${REVIEWED_ON}. No inventes artículos. Si preguntan por otra norma, di que no la tienes verificada y sugiere el Registro Oficial. Los factores de CO2 de la app vienen de EPA WARM v16: son promedios de Estados Unidos, útiles como referencia.
+${NORMAS_PROMPT}
+
+${AGRO_RULES}`;
 
 export default async function handler(req: any, res: any) {
   if (!guard(req, res, "chat", 20)) return;
 
-  const { message, history } = req.body || {};
+  const { message, history, profile } = req.body || {};
   if (typeof message !== "string" || !message.trim()) {
     return res.status(400).json({ code: "BAD_MESSAGE", error: "Escribe un mensaje." });
   }
@@ -39,7 +45,7 @@ export default async function handler(req: any, res: any) {
   try {
     const text = await generateChat(ai, {
       contents: [...turns, { role: "user", parts: [{ text: message.trim().slice(0, MAX_MESSAGE) }] }],
-      config: { systemInstruction: SYSTEM_INSTRUCTION },
+      config: { systemInstruction: SYSTEM_INSTRUCTION + profilePrompt(profile) },
     });
     return res.status(200).json({ text });
   } catch (error) {

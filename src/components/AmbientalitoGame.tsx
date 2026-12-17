@@ -164,7 +164,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
     category: "paper",
     icon: "📰",
     hint: "Las fibras de celulosa del papel de diario pueden renacer hasta 7 veces en papel nuevo.",
-    funFact: "La fabricación con papel reciclado consume un 60% menos de energía que la pulpa de madera virgen.",
+    funFact: "Fabricar con papel reciclado gasta menos energía que partir de madera virgen.",
     difficulty: "Fácil",
     degradation: "6 semanas"
   },
@@ -218,6 +218,26 @@ const RECYCLABLE_ITEMS: GameItem[] = [
     hint: "Es de origen biológico. ¡Tritúrala para que se integre más rápido!",
     funFact: "Aporta calcio al compost.",
     difficulty: "Medio",
+    degradation: "Varios meses"
+  },
+  {
+    id: "o4",
+    name: "Mazorca de Maíz",
+    category: "organic",
+    icon: "🌽",
+    hint: "Es un resto de cosecha: salió del suelo y puede volver a él.",
+    funFact: "Los restos de cosecha sanos sirven como compost o como cobertura que protege el suelo.",
+    difficulty: "Medio",
+    degradation: "Varios meses"
+  },
+  {
+    id: "o5",
+    name: "Hojas y Ramas de Poda",
+    category: "organic",
+    icon: "🌿",
+    hint: "Son material seco, ideal para equilibrar los restos húmedos de cocina.",
+    funFact: "Quemar los restos de poda contamina el aire. Picados, mejoran el suelo.",
+    difficulty: "Fácil",
     degradation: "Varios meses"
   }
 ];

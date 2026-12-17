@@ -41,13 +41,13 @@ export const SapoLogo = ({ className = "w-10 h-10" }: { className?: string }) =>
     {/* Four heart-shaped leaflets centered around (48, 20) */}
     <g transform="translate(48, 20)">
       {/* Top Leaf */}
-      <path d="M 0 0 C -4 -7, 4 -7, 0 0 Z" fill="#10b981" stroke="#0f172a" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M 0 0 C -10 -5, -7 -15, 0 -10 C 7 -15, 10 -5, 0 0 Z" fill="#34d399" stroke="#0f172a" strokeWidth="2" strokeLinejoin="round" />
       {/* Right Leaf */}
-      <path d="M 0 0 C -4 -7, 4 -7, 0 0 Z" fill="#10b981" stroke="#0f172a" strokeWidth="2.5" strokeLinejoin="round" transform="rotate(90)" />
+      <path d="M 0 0 C -10 -5, -7 -15, 0 -10 C 7 -15, 10 -5, 0 0 Z" fill="#34d399" stroke="#0f172a" strokeWidth="2" strokeLinejoin="round" transform="rotate(90)" />
       {/* Bottom Leaf */}
-      <path d="M 0 0 C -4 -7, 4 -7, 0 0 Z" fill="#10b981" stroke="#0f172a" strokeWidth="2.5" strokeLinejoin="round" transform="rotate(180)" />
+      <path d="M 0 0 C -10 -5, -7 -15, 0 -10 C 7 -15, 10 -5, 0 0 Z" fill="#34d399" stroke="#0f172a" strokeWidth="2" strokeLinejoin="round" transform="rotate(180)" />
       {/* Left Leaf */}
-      <path d="M 0 0 C -4 -7, 4 -7, 0 0 Z" fill="#10b981" stroke="#0f172a" strokeWidth="2.5" strokeLinejoin="round" transform="rotate(270)" />
+      <path d="M 0 0 C -10 -5, -7 -15, 0 -10 C 7 -15, 10 -5, 0 0 Z" fill="#34d399" stroke="#0f172a" strokeWidth="2" strokeLinejoin="round" transform="rotate(270)" />
       
       {/* Center detail node */}
       <circle cx="0" cy="0" r="1" fill="#a7f3d0" />

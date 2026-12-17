@@ -88,7 +88,7 @@ const PROJECTS_DATA: Project[] = [
       "Asegúrate de que el cordón sea de algodón 100%, ya que los materiales sintéticos no transportan tan bien el agua.",
       "Limpia el depósito de agua inferior cada 2 semanas para evitar la proliferación de algas."
     ],
-    funFact: "Los sistemas de autorriego imitan el fenómeno natural de la capilaridad del suelo, reduciendo el consumo de agua hasta en un 60% comparado con el riego tradicional.",
+    funFact: "Los sistemas de autorriego imitan el fenómeno natural de la capilaridad del suelo, y ayudan a perder menos agua que el riego desde arriba.",
     imageUrl: "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=600&q=80"
   },
   {
@@ -262,13 +262,41 @@ const PROJECTS_DATA: Project[] = [
     imageUrl: "https://images.unsplash.com/photo-1616440347437-b1c73416efc2?auto=format&fit=crop&w=600&q=80"
   },
   {
+    id: "p10",
+    title: "Cobertura con Restos de Cosecha",
+    description: "Protege el suelo de tu huerto o finca con hojas, tallos y cáscaras picadas en lugar de quemarlas.",
+    materialCategory: "organic",
+    difficulty: "Fácil",
+    timeEstimated: "40 min",
+    circularImpact: "Los nutrientes vuelven al suelo, se conserva la humedad y se evita la quema.",
+    materialsNeeded: [
+      "Restos de cosecha sanos: hojas, tallos, cáscaras de cacao o rastrojo de maíz",
+      "Machete o picadora",
+      "Guantes",
+      "Rastrillo"
+    ],
+    steps: [
+      "Separa los restos con plagas o enfermedades: no los uses como cobertura. Consulta a un técnico qué hacer con ellos.",
+      "Retira plásticos, piolas y corbatines. Van al centro de acopio agrícola.",
+      "Pica los restos en trozos pequeños para que cubran mejor.",
+      "Riega el suelo si está seco y extiende una capa de 5 a 10 cm.",
+      "Deja libres unos centímetros alrededor del tallo para evitar pudriciones.",
+      "Revisa cada mes y agrega más material cuando la capa se adelgace."
+    ],
+    tips: [
+      "Las cáscaras de cacao frescas pueden propagar enfermedades del cultivo: compóstalas antes de devolverlas al cacaotal."
+    ],
+    funFact: "Una capa de rastrojo protege el suelo del golpe de la lluvia y ayuda a frenar la erosión.",
+    imageUrl: ""
+  },
+  {
     id: "p9",
     title: "Composta Doméstica Básica",
     description: "Diseña un minicompostador casero para convertir los restos orgánicos de tu cocina en humus rico de alta calidad nutritiva para tus plantas.",
     materialCategory: "organic",
     difficulty: "Medio",
     timeEstimated: "35 min",
-    circularImpact: "Reduce el volumen total de tus basuras municipales entre un 40% y 50% y mitiga emisiones de gas metano en vertederos públicos.",
+    circularImpact: "Reduce la basura que sale de tu casa y evita metano en el relleno sanitario.",
     materialsNeeded: [
       "1 Contenedor de plástico grande con tapa (cubeta vieja, balde o bidón de 10L)",
       "Taladro con broca fina o un clavo caliente para make muchos hoyos de ventilación",
@@ -293,9 +321,13 @@ const PROJECTS_DATA: Project[] = [
   }
 ];
 
-export default function CircularProjects() {
-  const [activeCategory, setActiveCategory] = useState<"all" | "plastic" | "glass" | "metal" | "paper" | "organic">("all");
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>("p1");
+type ProjectCategory = "all" | Project["materialCategory"];
+
+export default function CircularProjects({ initialCategory = "all" }: { initialCategory?: ProjectCategory }) {
+  const [activeCategory, setActiveCategory] = useState<ProjectCategory>(initialCategory);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
+    () => PROJECTS_DATA.find((p) => initialCategory === "all" || p.materialCategory === initialCategory)?.id ?? "p1"
+  );
   const [completedSteps, setCompletedSteps] = useState<Record<string, boolean>>({});
   const [gatheredMaterials, setGatheredMaterials] = useState<Record<string, boolean>>({});
   const [expandedTips, setExpandedTips] = useState<boolean>(false);
@@ -418,12 +450,16 @@ export default function CircularProjects() {
               >
                 {/* Project Image Thumbnail */}
                 <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-white/10 relative bg-slate-900">
-                  <img
+                  {proj.imageUrl ? (
+<img
                     src={proj.imageUrl}
                     alt={proj.title}
                     className="w-full h-full object-cover transition-all duration-300 group-hover:scale-105"
                     referrerPolicy="no-referrer"
                   />
+) : (
+<div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-700 to-emerald-950 text-4xl" aria-hidden="true">🌽</div>
+)}
                 </div>
 
                 <div className="min-w-0 flex-1">
@@ -474,12 +510,16 @@ export default function CircularProjects() {
           
           {/* Active project header image banner */}
           <div className="relative h-44 w-full overflow-hidden border-b border-white/5 bg-slate-900">
-            <img
+            {selectedProject.imageUrl ? (
+<img
               src={selectedProject.imageUrl}
               alt={selectedProject.title}
               className="w-full h-full object-cover grayscale-[15%] hover:grayscale-0 transition-all duration-550"
               referrerPolicy="no-referrer"
             />
+) : (
+<div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-700 to-emerald-950 text-4xl" aria-hidden="true">🌽</div>
+)}
             {/* Elegant overlay gradient to dim bottom text */}
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/40 to-transparent" />
             
