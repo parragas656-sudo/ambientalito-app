@@ -20,12 +20,13 @@ export function isQuotaError(error: any) {
   return error?.status === 429 || s.includes("quota") || s.includes("resource_exhausted") || s.includes("free_tier") || s.includes("billing") || s.includes("429");
 }
 
-export const PRIMARY_MODEL = "gemini-3.6-flash";
-const FALLBACK_MODEL = "gemini-3.5-flash-lite";
+// Flash-Lite responde en pocos segundos; el modelo grande tardó más de 28 s en las pruebas (dic 2026).
+const PRIMARY_MODEL = "gemini-3.5-flash-lite";
+const FALLBACK_MODEL = "gemini-3.6-flash";
 
 // Vercel corta la función a los 60 s: cada modelo tiene un tiempo máximo para poder responder siempre.
-const PRIMARY_TIMEOUT_MS = 28_000;
-const FALLBACK_TIMEOUT_MS = 24_000;
+const PRIMARY_TIMEOUT_MS = 18_000;
+const FALLBACK_TIMEOUT_MS = 36_000;
 
 /** Usa el modelo principal y, si falla o tarda demasiado, prueba una vez con el de respaldo. */
 export async function generateContentWithFailover(

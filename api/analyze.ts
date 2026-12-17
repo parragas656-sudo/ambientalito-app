@@ -11,6 +11,7 @@ Analiza la imagen e identifica cada residuo sólido distinto que se vea con clar
 
 Reglas de honestidad:
 - Describe solo lo que realmente se ve. No inventes objetos, marcas ni materiales.
+- No son residuos el dinero, las personas, los animales, los muebles ni los objetos que claramente están en uso.
 - Si no hay residuos, o la imagen no permite reconocerlos, responde detected=false y classifications=[].
 - "confidence" (0 a 100) debe reflejar tu certeza real: usa valores bajos si la foto está borrosa, el objeto está tapado o el material es dudoso.
 
