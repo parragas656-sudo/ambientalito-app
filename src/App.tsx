@@ -32,7 +32,7 @@ import CircularProjects from "./components/CircularProjects";
 import AmbientalitoGame from "./components/AmbientalitoGame";
 import EcuadorMap from "./components/EcuadorMap";
 import { AnalysisResponse, ScanHistoryItem } from "./types";
-import { BIN_STANDARD, CATEGORIES, computeImpact } from "../shared/residuos";
+import { BIN_STANDARD, CATEGORIES, CATEGORY_KEYS, RecyclingCategory, computeImpact } from "../shared/residuos";
 import { loadHistory, HISTORY_KEY } from "./lib/history";
 import InstallButton from "./components/InstallButton";
 import { motion, AnimatePresence } from "motion/react";
@@ -193,6 +193,9 @@ export default function App() {
   const [history, setHistory] = useState<ScanHistoryItem[]>([]);
   // Copia siempre actual del historial, para no perder registros al guardar en paralelo
   const historyRef = useRef<ScanHistoryItem[]>([]);
+  // Registro del historial que se está viendo, para guardar las correcciones
+  const activeRecordId = useRef<string | null>(null);
+  const [isCorrecting, setIsCorrecting] = useState(false);
 
   // Completed instructions checkboxes
   const [completedSteps, setCompletedSteps] = useState<Record<string, boolean>>({});
@@ -398,7 +401,7 @@ export default function App() {
     }
   };
 
-  const compressAndResizeImage = (base64Str: string, maxWidth = 960, maxHeight = 960): Promise<string> => {
+  const compressAndResizeImage = (base64Str: string, maxWidth = 1600, maxHeight = 1600): Promise<string> => {
     return new Promise((resolve) => {
       if (!base64Str || !base64Str.startsWith("data:")) {
         resolve(base64Str);
@@ -429,8 +432,8 @@ export default function App() {
           const ctx = canvas.getContext("2d");
           if (ctx) {
             ctx.drawImage(img, 0, 0, width, height);
-            // Compress with a highly polished 0.82 quality ratio for maximum speed and excellent visual details
-            resolve(canvas.toDataURL("image/jpeg", 0.82));
+            // Resolución alta para que la IA distinga detalles; pesa menos de 4 MB
+            resolve(canvas.toDataURL("image/jpeg", 0.88));
             return;
           }
         } catch (err) {
@@ -456,7 +459,7 @@ export default function App() {
       if (typeof reader.result === "string") {
         try {
           // Pre-compress and resize the image immediately to ensure lightning fast uploading & instant Gemini Vision responses!
-          const optimizedImage = await compressAndResizeImage(reader.result, 960, 960);
+          const optimizedImage = await compressAndResizeImage(reader.result);
           setImage(optimizedImage);
           setErrorMessage(null);
           // Auto trigger analysis
@@ -549,7 +552,7 @@ export default function App() {
       return;
     }
 
-    const steps = ["Enviando la foto...", "La IA está reconociendo los residuos...", "Preparando la guía de separación..."];
+    const steps = ["Enviando la foto...", "La IA está revisando la foto con detalle...", "Comparando materiales posibles... puede tardar uno o dos minutos."];
     let currentStep = 0;
     setIsAnalyzing(true);
     setAnalysisSteps(steps[0]);
@@ -558,7 +561,7 @@ export default function App() {
       setAnalysisSteps(steps[currentStep]);
     }, 1800);
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 60000);
+    const timeout = setTimeout(() => controller.abort(), 235000);
 
     try {
       const response = await fetch(getAbsoluteUrl("/api/analyze"), {
@@ -579,8 +582,10 @@ export default function App() {
       setActiveItemIndex(0);
 
       if (result.detected && result.classifications.length > 0) {
+        const id = `scan-${Date.now()}`;
+        activeRecordId.current = id;
         addHistoryItem({
-          id: `scan-${Date.now()}`,
+          id,
           timestamp: new Date().toISOString(),
           imageUrl: await createThumbnail(imageDataUrl),
           detected: true,
@@ -601,6 +606,29 @@ export default function App() {
     }
   };
 
+  // La persona confirma o corrige lo que dijo la IA; el tacho y el CO2 se recalculan
+  const handleReview = (category: RecyclingCategory) => {
+    if (!analysisResult) return;
+    const classifications = analysisResult.classifications.map((c, i) => {
+      if (i !== activeItemIndex) return c;
+      const aiCategory = c.aiCategory ?? c.recyclingCategory;
+      if (category === aiCategory && category === c.recyclingCategory) return { ...c, review: "confirmed" as const };
+      const recyclable = category !== "other" && category !== "hazardous";
+      return {
+        ...c,
+        aiCategory,
+        recyclingCategory: category,
+        recyclable,
+        review: category === aiCategory ? ("confirmed" as const) : ("corrected" as const),
+        instructions: [...(c.instructions || []).slice(0, 2), `3. Entrega: ${CATEGORIES[category].binLabel}.`],
+        ...computeImpact(category, c.weightGrams ?? 0, recyclable),
+      };
+    });
+    setAnalysisResult({ ...analysisResult, classifications });
+    setIsCorrecting(false);
+    updateAndSaveHistory(historyRef.current.map((h) => (h.id === activeRecordId.current ? { ...h, classifications } : h)));
+  };
+
   // Reset current workspace screen
   const handleReset = () => {
     setImage(null);
@@ -612,6 +640,8 @@ export default function App() {
 
   const handleSelectItemFromLog = (item: ScanHistoryItem) => {
     setActiveTab("scanner");
+    activeRecordId.current = item.id;
+    setIsCorrecting(false);
     setImage(item.imageUrl);
     setAnalysisResult({
       detected: item.detected,
@@ -1201,6 +1231,7 @@ export default function App() {
                             onClick={(e) => {
                               e.stopPropagation();
                               setActiveItemIndex(idx);
+                              setIsCorrecting(false);
                             }}
                             className={`absolute border-2 ${borderClass} ${bgClass} transition-all duration-300 rounded-lg cursor-pointer group/box flex flex-col justify-start`}
                             title={`${item.spanishMaterialName} (${item.confidence}%)`}
@@ -1304,7 +1335,7 @@ export default function App() {
                             return (
                               <button
                                 key={idx}
-                                onClick={() => setActiveItemIndex(idx)}
+                                onClick={() => { setActiveItemIndex(idx); setIsCorrecting(false); }}
                                 className={`px-3.5 py-2 rounded-xl text-xs font-bold font-display transition-all duration-200 border flex items-center gap-2 cursor-pointer ${
                                   isActive
                                     ? "bg-emerald-500/20 border-emerald-500/50 text-white shadow-md scale-105"
@@ -1376,6 +1407,11 @@ export default function App() {
                                 Clasificación: {activeClassification.material} • Confianza: {activeClassification.confidence}%
                               </p>
 
+                              {analysisResult.usedFallback && (
+                                <p className="text-[11px] text-amber-200 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2 mb-3">
+                                  El modelo más preciso no estuvo disponible y respondió el de respaldo. Revisa el resultado con más cuidado.
+                                </p>
+                              )}
                               {activeClassification.confidence < 60 && (
                                 <p className="text-[11px] text-amber-200 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2 mb-3">
                                   La IA no está segura de este resultado. Verifícalo o toma otra foto más clara.
@@ -1389,6 +1425,36 @@ export default function App() {
                                   <p className="text-[10px] text-slate-400">Según la norma {BIN_STANDARD}</p>
                                 </div>
                               </div>
+
+                              {!activeClassification.material.startsWith("MANUAL_") && (
+                                <div className="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs">
+                                  {activeClassification.review && !isCorrecting ? (
+                                    <div className="flex items-center justify-between gap-3">
+                                      <span className="font-semibold text-emerald-200">
+                                        {activeClassification.review === "confirmed" ? "✓ Confirmado por ti" : "✓ Corregido por ti"}
+                                      </span>
+                                      <button type="button" onClick={() => setIsCorrecting(true)} className="text-slate-300 underline cursor-pointer">Cambiar</button>
+                                    </div>
+                                  ) : isCorrecting ? (
+                                    <>
+                                      <p className="font-semibold text-white mb-2">¿Qué es en realidad?</p>
+                                      <div className="flex flex-wrap gap-2">
+                                        {CATEGORY_KEYS.map((key) => (
+                                          <button key={key} type="button" onClick={() => handleReview(key)} className="px-3 py-2 rounded-lg border border-white/15 bg-white/10 hover:bg-white/20 text-white font-semibold cursor-pointer">
+                                            {CATEGORY_THEMES[key].icon} {CATEGORIES[key].label}
+                                          </button>
+                                        ))}
+                                      </div>
+                                    </>
+                                  ) : (
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span className="font-semibold text-white mr-auto">¿La IA acertó?</span>
+                                      <button type="button" onClick={() => handleReview(activeClassification.recyclingCategory)} className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer">Sí</button>
+                                      <button type="button" onClick={() => setIsCorrecting(true)} className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold cursor-pointer">No, corregir</button>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
 
                               <div className="border-t border-white/10 my-4" />
 

@@ -20,37 +20,57 @@ export function isQuotaError(error: any) {
   return error?.status === 429 || s.includes("quota") || s.includes("resource_exhausted") || s.includes("free_tier") || s.includes("billing") || s.includes("429");
 }
 
-// Flash-Lite responde en pocos segundos; el modelo grande tardó más de 28 s en las pruebas (dic 2026).
-const PRIMARY_MODEL = "gemini-3.5-flash-lite";
-const FALLBACK_MODEL = "gemini-3.6-flash";
+const PRECISE_MODEL = "gemini-3.8-flash";
+const FAST_MODEL = "gemini-3.5-flash-lite";
 
-// Vercel corta la función a los 60 s: cada modelo tiene un tiempo máximo para poder responder siempre.
-const PRIMARY_TIMEOUT_MS = 18_000;
-const FALLBACK_TIMEOUT_MS = 36_000;
+interface Attempt {
+  model: string;
+  level: ThinkingLevel;
+  timeoutMs: number;
+}
 
-/** Usa el modelo principal y, si falla o tarda demasiado, prueba una vez con el de respaldo. */
-export async function generateContentWithFailover(
+// Vercel permite hasta 300 s por función (ver maxDuration en vercel.json).
+const PLANS: Record<"precise" | "fast", Attempt[]> = {
+  // Escáner: primero la exactitud, aunque tarde.
+  precise: [
+    { model: PRECISE_MODEL, level: ThinkingLevel.MEDIUM, timeoutMs: 150_000 },
+    { model: FAST_MODEL, level: ThinkingLevel.HIGH, timeoutMs: 60_000 },
+  ],
+  // Chat: respuesta rápida, sin gastar la cuota del modelo preciso.
+  fast: [
+    { model: FAST_MODEL, level: ThinkingLevel.LOW, timeoutMs: 30_000 },
+    { model: PRECISE_MODEL, level: ThinkingLevel.LOW, timeoutMs: 60_000 },
+  ],
+};
+
+/** Prueba los modelos del plan en orden. Indica si tuvo que usar el de respaldo. */
+export async function generateWithPlan(
   ai: GoogleGenAI,
+  plan: "precise" | "fast",
   parameters: { contents: any; config?: any }
 ) {
-  const call = (model: string, timeoutMs: number) =>
-    ai.models.generateContent({
-      ...parameters,
-      model,
-      config: {
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-        ...parameters.config,
-        abortSignal: AbortSignal.timeout(timeoutMs),
-      },
-    });
-
-  const started = Date.now();
-  try {
-    return await call(PRIMARY_MODEL, PRIMARY_TIMEOUT_MS);
-  } catch (error: any) {
-    console.warn(`${PRIMARY_MODEL} falló a los ${Date.now() - started} ms; se usa ${FALLBACK_MODEL}:`, error?.message || error);
-    return await call(FALLBACK_MODEL, FALLBACK_TIMEOUT_MS);
+  let lastError: unknown;
+  for (const [index, { model, level, timeoutMs }] of PLANS[plan].entries()) {
+    const started = Date.now();
+    try {
+      const response = await ai.models.generateContent({
+        ...parameters,
+        model,
+        config: {
+          ...parameters.config,
+          thinkingConfig: { thinkingLevel: level },
+          abortSignal: AbortSignal.timeout(timeoutMs),
+        },
+      });
+      if (!response.text) throw new Error("Respuesta vacía del modelo");
+      console.log(`${model} respondió en ${Date.now() - started} ms`);
+      return { text: response.text, usedFallback: index > 0 };
+    } catch (error: any) {
+      lastError = error;
+      console.warn(`${model} falló a los ${Date.now() - started} ms:`, error?.message || error);
+    }
   }
+  throw lastError;
 }
 
 /** Traduce cualquier fallo a una respuesta honesta: nunca se inventan resultados. */

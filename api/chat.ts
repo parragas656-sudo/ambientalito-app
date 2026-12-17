@@ -1,4 +1,4 @@
-import { getGenAI, generateContentWithFailover, sendAiError, sendNoKey } from "./_lib/gemini.js";
+import { getGenAI, generateWithPlan, sendAiError, sendNoKey } from "./_lib/gemini.js";
 import { guard } from "./_lib/guard.js";
 import { CATEGORIES, CATEGORY_KEYS } from "../shared/residuos.js";
 
@@ -37,12 +37,11 @@ export default async function handler(req: any, res: any) {
   while (turns.length && turns[0].role !== "user") turns.shift();
 
   try {
-    const response = await generateContentWithFailover(ai, {
+    const { text } = await generateWithPlan(ai, "fast", {
       contents: [...turns, { role: "user", parts: [{ text: message.trim().slice(0, MAX_MESSAGE) }] }],
       config: { systemInstruction: SYSTEM_INSTRUCTION },
     });
-    if (!response.text) throw new Error("Respuesta vacía del modelo");
-    return res.status(200).json({ text: response.text });
+    return res.status(200).json({ text });
   } catch (error) {
     console.error("Falló el chat:", error);
     return sendAiError(res, error);

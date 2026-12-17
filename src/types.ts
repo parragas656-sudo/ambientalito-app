@@ -16,12 +16,17 @@ export interface ClassificationResult {
   equivalentKm?: number; // Kilómetros en auto equivalentes
   equivalentTrees?: number; // Días de trabajo de un árbol
   ambientalitoAdvice?: string; // Mensaje entusiasta de Ambientalito con emojis 🌱🌍♻️
+  /** Revisión de la persona: confirmó o corrigió lo que dijo la IA */
+  review?: "confirmed" | "corrected";
+  /** Categoría que propuso la IA, si la persona la corrigió */
+  aiCategory?: RecyclingCategory;
   boundingBox?: number[]; // [ymin, xmin, ymax, xmax] coordinates normalized to 0-1000
 }
 
 export interface AnalysisResponse {
   detected: boolean;
   classifications: ClassificationResult[];
+  usedFallback?: boolean;
 }
 
 export interface ScanHistoryItem {

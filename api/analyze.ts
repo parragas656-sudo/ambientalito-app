@@ -1,5 +1,5 @@
 import { Type } from "@google/genai";
-import { getGenAI, generateContentWithFailover, sendAiError, sendNoKey } from "./_lib/gemini.js";
+import { getGenAI, generateWithPlan, sendAiError, sendNoKey } from "./_lib/gemini.js";
 import { guard } from "./_lib/guard.js";
 import { CATEGORIES, CATEGORY_KEYS, computeImpact, normalizeCategory } from "../shared/residuos.js";
 
@@ -8,6 +8,11 @@ const MAX_IMAGE_CHARS = 4_000_000; // Vercel corta las peticiones de más de 4,5
 const PROMPT = `Eres "Ambientalito", un asistente de educación ambiental para Ecuador que identifica residuos sólidos en fotos.
 
 Analiza la imagen e identifica cada residuo sólido distinto que se vea con claridad, sea reciclable o no.
+
+Antes de responder, revisa cada objeto con cuidado:
+- Observa forma, transparencia, brillo, tapa, etiqueta, textos y símbolos de reciclaje para decidir el material.
+- Compara al menos dos materiales posibles (por ejemplo, vidrio o PET; aluminio o hojalata; cartón o Tetra Pak) y elige el que mejor explique lo que se ve.
+- Cuenta cada objeto una sola vez y comprueba que la categoría, el nombre y las instrucciones coincidan entre sí.
 
 Reglas de honestidad:
 - Describe solo lo que realmente se ve. No inventes objetos, marcas ni materiales.
@@ -51,7 +56,7 @@ export default async function handler(req: any, res: any) {
   if (!ai) return sendNoKey(res);
 
   try {
-    const response = await generateContentWithFailover(ai, {
+    const { text, usedFallback } = await generateWithPlan(ai, "precise", {
       contents: { parts: [{ inlineData: { mimeType: match[1], data: match[2] } }, { text: PROMPT }] },
       config: {
         responseMimeType: "application/json",
@@ -90,7 +95,7 @@ export default async function handler(req: any, res: any) {
       },
     });
 
-    const parsed = JSON.parse((response.text || "").trim());
+    const parsed = JSON.parse(text.trim());
     const raw = parsed.detected && Array.isArray(parsed.classifications) ? parsed.classifications : [];
     const classifications = raw.map((item: any) => {
       const recyclingCategory = normalizeCategory(item.recyclingCategory);
@@ -108,7 +113,7 @@ export default async function handler(req: any, res: any) {
       };
     });
 
-    return res.status(200).json({ detected: classifications.length > 0, classifications });
+    return res.status(200).json({ detected: classifications.length > 0, classifications, usedFallback });
   } catch (error) {
     console.error("Falló el análisis de la imagen:", error);
     return sendAiError(res, error);
