@@ -66,6 +66,13 @@ export const ECUADOR: Norma[] = [
     status: { text: "Reemplaza al Acuerdo 021 de 2013", tone: "new" },
   },
   {
+    id: "can2075",
+    name: "Franja de toxicidad de los plaguicidas",
+    published: "Resolución 2075 de la Comunidad Andina, 2 de agosto de 2019. Complementa la Decisión 804",
+    use: "Fija el color de la etiqueta: rojo (categorías 1 y 2), amarillo (3) y azul (4). El escáner lee esa franja. La verde es de la clasificación anterior.",
+    url: "https://www.comunidadandina.org/DocOficialesFiles/Gacetas/Gaceta%203709.pdf",
+  },
+  {
     id: "inen2841",
     name: "NTE INEN 2841: colores de los recipientes",
     published: "Primera edición, marzo de 2014. Norma voluntaria",

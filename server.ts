@@ -4,6 +4,7 @@ import express from "express";
 import path from "path";
 import dotenv from "dotenv";
 import analyzeHandler from "./api/analyze.js";
+import contornoHandler from "./api/contorno.js";
 import chatHandler from "./api/chat.js";
 import redactarHandler from "./api/redactar.js";
 
@@ -14,6 +15,7 @@ const PORT = Number(process.env.PORT) || 3000;
 
 app.use(express.json({ limit: "5mb" }));
 app.all("/api/analyze", analyzeHandler);
+app.all("/api/contorno", contornoHandler);
 app.all("/api/chat", chatHandler);
 app.all("/api/redactar", redactarHandler);
 

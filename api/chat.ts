@@ -2,6 +2,7 @@ import { getGenAI, generateChat, sendAiError, sendNoKey } from "./_lib/gemini.js
 import { guard } from "./_lib/guard.js";
 import { CATEGORIES, CATEGORY_KEYS } from "../shared/residuos.js";
 import { profilePrompt } from "../shared/perfiles.js";
+import { FRANJA_RULES } from "../shared/toxicidad.js";
 import { AGRO_RULES, NORMAS_PROMPT, REVIEWED_ON } from "../shared/normas.js";
 
 const MAX_MESSAGE = 1000;
@@ -20,7 +21,9 @@ ${CATEGORY_KEYS.map((k) => `   - ${CATEGORIES[k].label}: ${CATEGORIES[k].binLabe
 7. Cita solo normas de esta lista, revisada el ${REVIEWED_ON}. No inventes artículos. Si preguntan por otra norma, di que no la tienes verificada y sugiere el Registro Oficial. Los factores de CO2 de la app vienen de EPA WARM v16: son promedios de Estados Unidos, útiles como referencia.
 ${NORMAS_PROMPT}
 
-${AGRO_RULES}`;
+${AGRO_RULES}
+
+${FRANJA_RULES}`;
 
 export default async function handler(req: any, res: any) {
   if (!guard(req, res, "chat", 20)) return;

@@ -1,4 +1,5 @@
 import type { MaterialType, RecyclingCategory } from "../shared/residuos";
+import type { LecturaFranja, TipoPeligroso } from "../shared/toxicidad";
 
 export interface ClassificationResult {
   material: string; // Ej: "PET Bottle", "Glass Bottle", "Aluminum Can", "Cardboard Box"
@@ -26,6 +27,16 @@ export interface ClassificationResult {
   /** Categoría que propuso la IA, si la persona la corrigió */
   aiCategory?: RecyclingCategory;
   boundingBox?: number[]; // [ymin, xmin, ymax, xmax] coordinates normalized to 0-1000
+  /** Silueta ajustada al filo: anillos [x, y, x, y, ...] en escala de 0 a 10000 */
+  outline?: number[][];
+  /** Franja de color de la etiqueta del agroquímico (grado de toxicidad) */
+  toxicBand?: LecturaFranja;
+  toxicBandBox?: number[];
+  /** La franja la indicó la persona, o la foto no coincide con lo que leyó la IA */
+  toxicBandBy?: "person" | "doubt";
+  labelName?: string;
+  labelActive?: string;
+  hazardType?: TipoPeligroso;
 }
 
 export interface AnalysisResponse {

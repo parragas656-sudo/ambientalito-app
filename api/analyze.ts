@@ -4,6 +4,7 @@ import { guard } from "./_lib/guard.js";
 import { CATEGORIES, CATEGORY_KEYS, MATERIALS, MATERIAL_KEYS, canBeRecyclable, computeImpact, normalizeCategory, resolveMaterial } from "../shared/residuos.js";
 import { profilePrompt } from "../shared/perfiles.js";
 import { AGRO_RULES } from "../shared/normas.js";
+import { FRANJA_KEYS, FRANJA_PROMPT, TIPO_PELIGROSO_KEYS, esFranja, normalizarTipo } from "../shared/toxicidad.js";
 
 const MAX_IMAGE_CHARS = 4_000_000; // Vercel corta las peticiones de más de 4,5 MB
 
@@ -23,7 +24,7 @@ Reglas de honestidad:
 - "confidence" (0 a 100) debe reflejar tu certeza real: usa valores bajos si la foto está borrosa, el objeto está tapado o el material es dudoso.
 
 Para cada residuo:
-1. boundingBox: [ymin, xmin, ymax, xmax] en escala de 0 a 1000.
+1. boundingBox: [ymin, xmin, ymax, xmax] en escala de 0 a 1000, pegado al objeto completo, con tapa y asas, sin su sombra.
 2. recyclingCategory: ${CATEGORY_KEYS.join(", ")}. Usa "hazardous" para pilas, medicinas, aceites usados, focos fluorescentes, cortopunzantes, y para agroquímicos o sus envases cuando no se vea con claridad que están lavados y perforados. Usa "agro" solo para envases de agroquímicos o fertilizantes lavados y perforados, fundas o mangas de cultivo, corbatines, protectores y plástico de invernadero. Los restos de cosecha sin plástico (cáscaras de cacao, hojas, frutas, ramas) van en "organic". Usa "other" para lo no reciclable: papel higiénico, servilletas usadas, pañales, envases con restos de comida, cerámica. Los envases multicapa (Tetra Pak) van en "plastic".
    materialType: el que corresponda: ${MATERIAL_KEYS.filter((k) => k !== "none").map((k) => `${k} (${MATERIALS[k].label})`).join(", ")}; usa "none" si ninguno aplica.
    isAgrochemical: true solo si es un envase de plaguicida, herbicida, fungicida o fertilizante.
@@ -34,6 +35,7 @@ Para cada residuo:
 ${CATEGORY_KEYS.map((k) => `   - ${k}: ${CATEGORIES[k].binLabel}`).join("\n")}
 7. summaryText y benefits: 1 o 2 frases claras en español, sin cifras que no puedas respaldar.
 8. ambientalitoAdvice: un consejo breve, amable y motivador con algunos emojis.
+9. ${FRANJA_PROMPT}
 No calcules CO2: la app lo hace.
 
 ${AGRO_RULES}`;
@@ -51,7 +53,9 @@ function isReliable(first: string, second: string) {
   const categories = (list: any[]) => [...new Set(list.map((c) => c.recyclingCategory))].sort().join();
   const a = items(first);
   const b = items(second);
-  return categories(a) === categories(b) && b.every((c: any) => c.confidence >= MIN_CONFIDENCE);
+  // La franja de color decide el grado de toxicidad: también debe coincidir
+  const bands = (list: any[]) => list.filter((c) => c.isAgrochemical).map((c) => c.toxicBand).sort().join();
+  return categories(a) === categories(b) && bands(a) === bands(b) && b.every((c: any) => c.confidence >= MIN_CONFIDENCE);
 }
 
 export default async function handler(req: any, res: any) {
@@ -103,11 +107,16 @@ export default async function handler(req: any, res: any) {
                   weightGrams: { type: Type.INTEGER },
                   ambientalitoAdvice: { type: Type.STRING },
                   boundingBox: { type: Type.ARRAY, items: { type: Type.INTEGER } },
+                  toxicBand: { type: Type.STRING, enum: FRANJA_KEYS },
+                  toxicBandBox: { type: Type.ARRAY, items: { type: Type.INTEGER } },
+                  labelName: { type: Type.STRING },
+                  labelActive: { type: Type.STRING },
+                  hazardType: { type: Type.STRING, enum: TIPO_PELIGROSO_KEYS },
                 },
                 required: [
                   "material", "spanishMaterialName", "confidence", "recyclable", "degradationTime",
                   "instructions", "benefits", "recyclingCategory", "materialType", "isAgrochemical", "summaryText", "weightGrams",
-                  "ambientalitoAdvice", "boundingBox",
+                  "ambientalitoAdvice", "boundingBox", "toxicBand", "toxicBandBox", "labelName", "labelActive", "hazardType",
                 ],
               },
             },
@@ -125,13 +134,22 @@ export default async function handler(req: any, res: any) {
       const recyclable = Boolean(item.recyclable) && canBeRecyclable(recyclingCategory);
       const weightGrams = Math.round(clamp(item.weightGrams, 0, 50_000, 0));
       const box = item.boundingBox;
+      const agro = Boolean(item.isAgrochemical) && (recyclingCategory === "agro" || recyclingCategory === "hazardous");
+      const toBox = (b: any) => (Array.isArray(b) && b.length === 4 ? b.map((n: unknown) => clamp(n, 0, 1000, 0)) : undefined);
+      const read = (t: unknown) => (agro && typeof t === "string" ? t.trim().slice(0, 60) : "");
       return {
         ...item,
         recyclingCategory,
         recyclable,
         weightGrams,
         confidence: Math.round(clamp(item.confidence, 0, 100, 0)),
-        boundingBox: Array.isArray(box) && box.length === 4 ? box.map((n: unknown) => clamp(n, 0, 1000, 0)) : undefined,
+        boundingBox: toBox(box),
+        isAgrochemical: agro,
+        toxicBand: agro ? (esFranja(item.toxicBand) ? item.toxicBand : "no_visible") : undefined,
+        toxicBandBox: agro && esFranja(item.toxicBand) ? toBox(item.toxicBandBox) : undefined,
+        labelName: read(item.labelName),
+        labelActive: read(item.labelActive),
+        hazardType: recyclingCategory === "hazardous" && !agro ? normalizarTipo(item.hazardType) : undefined,
         ...computeImpact(recyclingCategory, weightGrams, recyclable, resolveMaterial(recyclingCategory, item.materialType, `${item.spanishMaterialName} ${item.material}`)),
       };
     });

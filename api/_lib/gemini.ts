@@ -97,6 +97,12 @@ No asumas que es correcto. Vuelve a mirar la foto desde cero y verifica cada obj
   return precise ? { text: precise, needsReview: false } : { text: second ?? first, needsReview: true };
 }
 
+/** Siluetas: primero el modelo grande, que traza mejor; si está ocupado, el rápido */
+export async function outlineImage(ai: GoogleGenAI, imagePart: any, prompt: string, config: any) {
+  const ask = (model: string, timeoutMs: number) => generate(ai, model, ThinkingLevel.LOW, timeoutMs, { contents: { parts: [imagePart, { text: prompt }] }, config });
+  return ask(PRECISE_MODEL, 25_000).catch(() => ask(FAST_MODEL, 25_000));
+}
+
 /** Traduce cualquier fallo a una respuesta honesta: nunca se inventan resultados. */
 export function sendAiError(res: any, error: any) {
   if (isQuotaError(error)) {

@@ -31,7 +31,7 @@ import RecyclingStats from "./components/RecyclingStats";
 import CircularProjects from "./components/CircularProjects";
 import AmbientalitoGame from "./components/AmbientalitoGame";
 import EcuadorMap from "./components/EcuadorMap";
-import { AnalysisResponse, ScanHistoryItem } from "./types";
+import { ClassificationResult, AnalysisResponse, ScanHistoryItem } from "./types";
 import { CATEGORIES, CATEGORY_KEYS, MATERIALS, MaterialType, RecyclingCategory, canBeRecyclable, co2Factor, computeImpact, isSpecialHandling, resolveMaterial } from "../shared/residuos";
 import type { ProfileId } from "../shared/perfiles";
 import { MENUS, PROFILES, TabId, loadProfile, saveProfile } from "./lib/profile";
@@ -44,6 +44,8 @@ import Denuncia from "./components/denuncia/Denuncia";
 import AgroGuide from "./components/AgroGuide";
 import Normas from "./components/Normas";
 import { loadHistory, HISTORY_KEY } from "./lib/history";
+import FotoDetectada from "./components/escaner/FotoDetectada";
+import Toxicidad from "./components/escaner/Toxicidad";
 import TemaButton from "./components/TemaButton";
 import InstallButton from "./components/InstallButton";
 import { motion, AnimatePresence } from "motion/react";
@@ -234,6 +236,7 @@ export default function App() {
   const historyRef = useRef<ScanHistoryItem[]>([]);
   // Registro del historial que se está viendo, para guardar las correcciones
   const activeRecordId = useRef<string | null>(null);
+  const isFreshPhoto = useRef(false);
   const [isCorrecting, setIsCorrecting] = useState(false);
 
   // Completed instructions checkboxes
@@ -566,7 +569,7 @@ export default function App() {
   };
 
   // Compress and downscale an image to a small base64 thumbnail to prevent QuotaExceededError in localStorage
-  const createThumbnail = (base64Str: string, maxWidth = 120, maxHeight = 120): Promise<string> => {
+  const createThumbnail = (base64Str: string, maxWidth = 280, maxHeight = 280): Promise<string> => {
     return new Promise((resolve) => {
       if (!base64Str || !base64Str.startsWith("data:")) {
         resolve(base64Str);
@@ -618,6 +621,7 @@ export default function App() {
     setAnalysisResult(null);
     setErrorMessage(null);
     setCompletedSteps({});
+    isFreshPhoto.current = true;
 
     if (!navigator.onLine) {
       setErrorMessage("No tienes conexión a internet. El escáner necesita conexión; la calculadora y el juego funcionan sin ella.");
@@ -702,6 +706,14 @@ export default function App() {
     updateAndSaveHistory(historyRef.current.map((h) => (h.id === activeRecordId.current ? { ...h, classifications } : h)));
   };
 
+  // Datos que llegan después del análisis: la silueta ajustada o el color de la franja
+  const patchItem = (index: number, patch: Partial<ClassificationResult>) => {
+    const id = activeRecordId.current;
+    const apply = (list: ClassificationResult[]) => list.map((c, i) => (i === index ? { ...c, ...patch } : c));
+    setAnalysisResult((prev) => (prev ? { ...prev, classifications: apply(prev.classifications) } : prev));
+    updateAndSaveHistory(historyRef.current.map((h) => (h.id === id ? { ...h, classifications: apply(h.classifications) } : h)));
+  };
+
   // Reset current workspace screen
   const handleReset = () => {
     setImage(null);
@@ -714,6 +726,7 @@ export default function App() {
   const handleSelectItemFromLog = (item: ScanHistoryItem) => {
     setActiveTab("scanner");
     activeRecordId.current = item.id;
+    isFreshPhoto.current = false;
     setIsCorrecting(false);
     setImage(item.imageUrl);
     setAnalysisResult({
@@ -1190,8 +1203,8 @@ export default function App() {
 
               {/* Selected Image Preview with analysis overlay loading screen */}
               {image && (
-                <div className="relative aspect-4/3 rounded-2xl overflow-hidden border border-white/10 shadow-xl bg-slate-950">
-                  {image === "manual" ? (
+                image === "manual" ? (
+                  <div className="relative aspect-4/3 rounded-2xl overflow-hidden border border-white/10 shadow-xl bg-slate-950">
                     <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950/45 p-6 relative">
                       <div className="absolute inset-0 opacity-5 pointer-events-none" style={{ backgroundImage: "radial-gradient(#10b981 1px, transparent 1px)", backgroundSize: "16px 16px" }} />
                       <div className={`w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mb-4 shadow-[0_0_20px_rgba(16,185,129,0.1)] ${theme.bg} ${theme.border}`}>
@@ -1215,106 +1228,17 @@ export default function App() {
                         </div>
                       </div>
                     </div>
-                  ) : (
-                    <img 
-                      src={image} 
-                      alt="Imagen de desecho" 
-                      className="w-full h-full object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                  )}
-
-                  {/* Bounding Boxes Layer */}
-                  {!isAnalyzing && showBoundingBoxes && analysisResult?.detected && analysisResult.classifications && (
-                    <div className="absolute inset-0 z-10 pointer-events-auto">
-                      {analysisResult.classifications.map((item, idx) => {
-                        if (!item.boundingBox || item.boundingBox.length !== 4) return null;
-                        const [ymin, xmin, ymax, xmax] = item.boundingBox;
-                        
-                        // Normalized 0-1000 scale to percentages
-                        const top = Math.max(0, Math.min(100, ymin / 10));
-                        const left = Math.max(0, Math.min(100, xmin / 10));
-                        const height = Math.max(1, Math.min(100, (ymax - ymin) / 10));
-                        const width = Math.max(1, Math.min(100, (xmax - xmin) / 10));
-                        const isActive = idx === activeItemIndex;
-                        
-                        const itemTheme = CATEGORY_THEMES[item.recyclingCategory] || CATEGORY_THEMES.other;
-                        
-                        // Select styling according to category
-                        let borderClass = "";
-                        let bgClass = "";
-                        
-                        switch (item.recyclingCategory) {
-                          case "plastic":
-                            borderClass = isActive ? "border-blue-400 ring-4 ring-blue-500/20 z-30 scale-[1.01]" : "border-blue-500/50 hover:border-blue-400";
-                            bgClass = isActive ? "bg-blue-500/10" : "bg-blue-500/5 hover:bg-blue-500/10";
-                            break;
-                          case "glass":
-                            borderClass = isActive ? "border-teal-400 ring-4 ring-teal-500/20 z-30 scale-[1.01]" : "border-teal-500/50 hover:border-teal-400";
-                            bgClass = isActive ? "bg-teal-500/10" : "bg-teal-500/5 hover:bg-teal-500/10";
-                            break;
-                          case "metal":
-                            borderClass = isActive ? "border-slate-300 ring-4 ring-slate-500/20 z-30 scale-[1.01]" : "border-slate-500/50 hover:border-slate-400";
-                            bgClass = isActive ? "bg-slate-500/10" : "bg-slate-500/5 hover:bg-slate-500/10";
-                            break;
-                          case "paper":
-                            borderClass = isActive ? "border-amber-400 ring-4 ring-amber-500/20 z-30 scale-[1.01]" : "border-amber-550/50 hover:border-amber-400";
-                            bgClass = isActive ? "bg-amber-500/10" : "bg-amber-500/5 hover:bg-amber-500/10";
-                            break;
-                          case "organic":
-                            borderClass = isActive ? "border-emerald-400 ring-4 ring-emerald-500/20 z-30 scale-[1.01]" : "border-emerald-500/50 hover:border-emerald-400";
-                            bgClass = isActive ? "bg-emerald-500/10" : "bg-emerald-500/5 hover:bg-emerald-500/10";
-                            break;
-                          case "agro":
-                            borderClass = isActive ? "border-orange-400 ring-4 ring-orange-500/20 z-30 scale-[1.01]" : "border-orange-500/50 hover:border-orange-400";
-                            bgClass = isActive ? "bg-orange-500/10" : "bg-orange-500/5 hover:bg-orange-500/10";
-                            break;
-                          case "hazardous":
-                            borderClass = isActive ? "border-red-400 ring-4 ring-red-500/20 z-30 scale-[1.01]" : "border-red-500/50 hover:border-red-400";
-                            bgClass = isActive ? "bg-red-500/10" : "bg-red-500/5 hover:bg-red-500/10";
-                            break;
-                          default:
-                            borderClass = isActive ? "border-zinc-450 ring-4 ring-zinc-500/20 z-30 scale-[1.01]" : "border-zinc-500/50 hover:border-zinc-400";
-                            bgClass = isActive ? "bg-zinc-500/10" : "bg-zinc-500/5 hover:bg-zinc-500/10";
-                        }
-                        
-                        return (
-                          <div
-                            key={idx}
-                            style={{
-                              top: `${top}%`,
-                              left: `${left}%`,
-                              height: `${height}%`,
-                              width: `${width}%`,
-                            }}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setActiveItemIndex(idx);
-                              setIsCorrecting(false);
-                            }}
-                            className={`absolute border-2 ${borderClass} ${bgClass} transition-all duration-300 rounded-lg cursor-pointer group/box flex flex-col justify-start`}
-                            title={`${item.spanishMaterialName} (${item.confidence}%)`}
-                          >
-                            {/* Overlay Label on top of the box boundary */}
-                            <div 
-                              className={`absolute -top-7 left-0 flex items-center gap-1.5 px-2 py-1 rounded text-xs font-bold shadow-lg select-none pointer-events-none whitespace-nowrap z-35 transition-transform ${
-                                isActive ? "scale-105 border border-emerald-500/30" : "scale-95 group-hover/box:scale-100 opacity-95 group-hover/box:opacity-100"
-                              }`}
-                              style={{
-                                backgroundColor: isActive ? "#047857" : "#1e293b",
-                                color: "#ffffff",
-                              }}
-                            >
-                              <span>{itemTheme.icon}</span>
-                              <span>{item.spanishMaterialName}</span>
-                              <span className="opacity-80 text-xs tabular-nums">({item.confidence}%)</span>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
+                  </div>
+                ) : (
+                  <FotoDetectada
+                    src={image}
+                    items={!isAnalyzing && analysisResult?.detected ? analysisResult.classifications : null}
+                    active={activeItemIndex}
+                    show={showBoundingBoxes}
+                    fresh={isFreshPhoto.current}
+                    onSelect={(i) => { setActiveItemIndex(i); setIsCorrecting(false); }}
+                    onPatch={patchItem}
+                  >
                   {/* Progressive loading overlay screen */}
                   {isAnalyzing && (
                     <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-md flex flex-col items-center justify-center text-white p-6 z-40">
@@ -1330,7 +1254,8 @@ export default function App() {
                       </p>
                     </div>
                   )}
-                </div>
+                  </FotoDetectada>
+                )
               )}
 
               {/* Handle request errors */}
@@ -1401,6 +1326,7 @@ export default function App() {
                                     : "bg-white/5 border-white/5 text-slate-300 hover:bg-white/10 hover:border-white/10"
                                 }`}
                               >
+                                {analysisResult.classifications.length > 1 && <span className="tabular-nums">{idx + 1}</span>}
                                 <span className="text-sm">{itemTheme.icon}</span>
                                 <span className="max-w-[190px] truncate">{item.spanishMaterialName}</span>
                                 <span className={`text-xs tabular-nums px-1.5 py-0.2 rounded ${
@@ -1485,6 +1411,8 @@ export default function App() {
                                   <button type="button" onClick={() => setActiveTab("normas")} className="text-left text-sm text-emerald-300 underline underline-offset-2 cursor-pointer">Según {bin.standard}</button>
                                 </div>
                               </div>
+
+                              <Toxicidad key={`${activeRecordId.current}-${activeItemIndex}`} item={activeClassification} onBand={(toxicBand) => patchItem(activeItemIndex, { toxicBand, toxicBandBy: "person" })} />
 
                               {activeClassification.isAgrochemical && (
                                 <button type="button" onClick={() => setActiveTab("agro")} className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl bg-orange-500 px-4 py-3 text-left text-sm font-bold text-slate-950 hover:bg-orange-400 cursor-pointer">
