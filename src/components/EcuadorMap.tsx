@@ -1,40 +1,32 @@
-import React, { useState, useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  Plus, 
-  Trash2, 
-  MapPin, 
-  Flame, 
-  Map as MapIcon, 
-  Sparkles, 
-  TrendingUp, 
-  Globe, 
-  Info,
-  Layers,
-  Leaf
-} from "lucide-react";
+import { Flame, Leaf, MapPin, Plus, Trash2 } from "lucide-react";
 import { ScanHistoryItem } from "../types";
-import { SapoLogo } from "./SapoLogo";
 import { RecyclingCategory, computeImpact } from "../../shared/residuos";
+import { MAINLAND, MAP_SIZE, NEIGHBORS, PROVINCES, REGION_BORDERS, locate, type Province, type Region } from "../lib/ecuador";
 
 interface EcuadorMapProps {
   history: ScanHistoryItem[];
   onClearHistory: () => void;
 }
 
-// Major Ecuadorian Provinces for simulation
-const EC_PROVINCES = [
-  { name: "Pichincha (Quito)", lat: -0.18, lng: -78.47, region: "Sierra" },
-  { name: "Guayas (Guayaquil)", lat: -2.18, lng: -79.88, region: "Costa" },
-  { name: "Azuay (Cuenca)", lat: -2.90, lng: -79.00, region: "Sierra" },
-  { name: "Manabí (Manta/Portoviejo)", lat: -0.95, lng: -80.73, region: "Costa" },
-  { name: "Loja", lat: -4.00, lng: -79.20, region: "Sierra" },
-  { name: "Tungurahua (Ambato)", lat: -1.25, lng: -78.62, region: "Sierra" },
-  { name: "Galápagos", lat: -0.75, lng: -90.30, region: "Insular" },
-  { name: "Orellana (El Coca)", lat: -0.46, lng: -76.98, region: "Oriente" },
-  { name: "Pastaza (Puyo)", lat: -1.48, lng: -77.99, region: "Oriente" },
-  { name: "Esmeraldas", lat: 0.96, lng: -79.65, region: "Costa" }
+const REGIONS: { id: Region; color: string }[] = [
+  { id: "Costa", color: "#2a9d8f" },
+  { id: "Sierra", color: "#b0834a" },
+  { id: "Oriente", color: "#4a8a4f" },
+  { id: "Galápagos", color: "#4a90c2" },
 ];
+const COLOR = Object.fromEntries(REGIONS.map((r) => [r.id, r.color])) as Record<Region, string>;
+const REGION_LABELS: { id: Region; x: number; y: number }[] = [{ id: "Costa", x: 158, y: 215 }, { id: "Sierra", x: 250, y: 345 }, { id: "Oriente", x: 415, y: 270 }];
+/** Ajustes de los nombres que no entran bien en el centro de su provincia; "|" separa líneas */
+const LABELS: Record<string, { text?: string; x?: number; y?: number; size?: number }> = {
+  "Bolívar": { y: 283, size: 10 }, "Carchi": { x: 318, y: 78 }, "Cañar": { x: 246, y: 367, size: 11 }, "Chimborazo": { x: 267, y: 311, size: 10 },
+  "Cotopaxi": { y: 226 }, "El Oro": { x: 170 }, "Esmeraldas": { x: 214 }, "Galápagos": { x: 74, y: 24 }, "Guayas": { x: 148, y: 305 },
+  "Imbabura": { x: 284, y: 112, size: 11 }, "Los Ríos": { x: 188, y: 262, size: 11 }, "Manabí": { x: 155, y: 205 }, "Morona Santiago": { text: "Morona|Santiago", x: 335, y: 360 },
+  "Napo": { x: 335, y: 200 }, "Pichincha": { x: 280, y: 152 }, "Santa Elena": { text: "Santa|Elena", x: 104, y: 320, size: 11 },
+  "Santo Domingo": { text: "Santo|Domingo", x: 228, y: 163, size: 10 }, "Tungurahua": { x: 284, y: 259, size: 10 }, "Zamora Chinchipe": { text: "Zamora|Chinchipe", x: 260, y: 498, size: 11 },
+};
+const kg = (grams: number) => (grams >= 1000 ? `${(grams / 1000).toLocaleString("es-EC", { maximumFractionDigits: 2 })} kg` : `${Math.round(grams)} g`);
 
 const WASTE_TEMPLATES: { name: string; cat: RecyclingCategory; weight: number }[] = [
   { name: "Botella plástica PET", cat: "plastic", weight: 35 },
@@ -51,645 +43,183 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
   const source = isSimulating ? simulated : history;
   const [mapMode, setMapMode] = useState<"heatmap" | "pins">("heatmap");
   const [selectedPin, setSelectedPin] = useState<ScanHistoryItem | null>(null);
-  const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
-  const [regionFilter, setRegionFilter] = useState<string>("all");
+  const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
+  const [regionFilter, setRegionFilter] = useState<Region | "all">("all");
 
-  // Project lat/lng coordinate on an SVG canvas (500 width, 400 height)
-  // Galapagos will fall in an inset window because of -90.3 longitude
-  const projectCoordinate = (lat: number, lng: number) => {
-    // Galapagos condition
-    if (lng < -83.0) {
-      // Scale inside an inset box at top-left ([15, 15] to [115, 115])
-      // Galapagos bounding: Lat (-1.5 to 0.7), Lng (-91.6 to -89.1)
-      const x = Math.max(15, Math.min(115, 15 + ((lng - (-91.6)) / 2.5) * 85));
-      const y = Math.max(15, Math.min(115, 15 + ((0.7 - lat) / 2.2) * 85));
-      return { x, y, isGalapagos: true };
-    }
-
-    // Mainland projection
-    // Bounding bounds: Lng (-81.2 to -75.0), Lat (1.5 to -5.0)
-    let x = ((lng - (-81.2)) / 6.2) * 500;
-    let y = ((1.5 - lat) / 6.5) * 400;
-    
-    // Clamp coordinates tightly within the visible SVG grid so they don't render off-canvas
-    x = Math.max(25, Math.min(475, x));
-    y = Math.max(25, Math.min(375, y));
-    
-    return { x, y, isGalapagos: false };
-  };
-
-  // Create simulated scan helper
-  const handleSimulateInProvince = (prov: typeof EC_PROVINCES[number]) => {
+  const handleSimulateInProvince = (prov: Province) => {
     const template = WASTE_TEMPLATES[Math.floor(Math.random() * WASTE_TEMPLATES.length)];
-    const id = `sim-${Date.now()}`;
-    const timestamp = new Date().toISOString();
-    
-    // Slight random offset to avoid exact stacking
-    const randOffsetLat = (Math.random() - 0.5) * 0.14;
-    const randOffsetLng = (Math.random() - 0.5) * 0.14;
-
-    const simulatedItem: ScanHistoryItem = {
-      id,
-      timestamp,
-      imageUrl: "manual", // Indicates manual/simulated
+    // Pequeño desvío para que los puntos no queden uno encima de otro
+    const spread = prov.region === "Galápagos" ? 0.06 : 0.22;
+    let lat = prov.lat, lng = prov.lng;
+    for (let i = 0; i < 12; i++) {
+      const la = prov.lat + (Math.random() - 0.5) * 2 * spread, ln = prov.lng + (Math.random() - 0.5) * 2 * spread;
+      if (locate(la, ln)?.province.name === prov.name) { lat = la; lng = ln; break; }
+    }
+    const item: ScanHistoryItem = {
+      id: `sim-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      timestamp: new Date().toISOString(),
+      imageUrl: "manual",
       detected: true,
-      classifications: [
-        {
-          material: template.name.toUpperCase().replace(/ /g, "_"),
-          spanishMaterialName: template.name,
-          confidence: 0,
-          recyclable: true,
-          degradationTime: "Ejemplo",
-          instructions: ["Acondicionar y reciclar de forma usual."],
-          benefits: "Aporte sumado mecánicamente de forma ecológica.",
-          recyclingCategory: template.cat,
-          summaryText: `Ejemplo simulado en ${prov.name}. No es un registro real.`,
-          weightGrams: template.weight,
-          ...computeImpact(template.cat, template.weight)
-        }
-      ],
-      location: {
-        lat: prov.lat + randOffsetLat,
-        lng: prov.lng + randOffsetLng
-      }
+      classifications: [{
+        material: template.name.toUpperCase().replace(/ /g, "_"),
+        spanishMaterialName: template.name,
+        confidence: 0,
+        recyclable: true,
+        degradationTime: "Ejemplo",
+        instructions: ["Acondicionar y reciclar de forma usual."],
+        benefits: "Ejemplo para practicar.",
+        recyclingCategory: template.cat,
+        summaryText: `Ejemplo simulado en ${prov.name}. No es un registro real.`,
+        weightGrams: template.weight,
+        ...computeImpact(template.cat, template.weight),
+      }],
+      location: { lat, lng },
     };
-
     setSelectedPin(null);
-    setSimulated((prev) => [simulatedItem, ...prev]);
+    setSelectedProvince(prov.name);
+    setRegionFilter("all");
+    setSimulated((prev) => [item, ...prev]);
   };
 
-  // Extract all scanned locations from history (filtering only detected ones with location)
-  const validScanLocations = useMemo(() => {
-    return source
-      .filter(item => item.detected && item.location && item.classifications && item.classifications[0])
-      .map(item => {
-        const coords = projectCoordinate(item.location!.lat, item.location!.lng);
-        return {
-          ...item,
-          coords,
-          category: item.classifications[0].recyclingCategory,
-          weight: item.classifications.reduce((sum, c) => sum + (c.weightGrams ?? 0), 0),
-          co2: item.classifications.reduce((sum, c) => sum + (c.co2OffsetGrams ?? 0), 0),
-          material: item.classifications[0].spanishMaterialName
-        };
-      });
+  // Registros con ubicación, puestos en su provincia. Los de fuera del país se cuentan aparte
+  const { validScanLocations, outside } = useMemo(() => {
+    const withPlace = source.filter((i) => i.detected && i.location && i.classifications?.[0]);
+    const inEcuador = withPlace.flatMap((item) => {
+      const place = locate(item.location!.lat, item.location!.lng);
+      return place ? [{
+        ...item, ...place,
+        weight: item.classifications.reduce((sum, c) => sum + (c.weightGrams ?? 0), 0),
+        co2: item.classifications.reduce((sum, c) => sum + (c.co2OffsetGrams ?? 0), 0),
+      }] : [];
+    });
+    return { validScanLocations: inEcuador, outside: withPlace.length - inEcuador.length };
   }, [source]);
 
-  // Compute stat metrics by region
-  const statsByRegion = useMemo(() => {
-    const counts = { Costa: 0, Sierra: 0, Oriente: 0, Insular: 0 };
-    let totalWeight = 0;
-    let totalCo2 = 0;
+  const totals = useMemo(() => ({
+    totalWeight: validScanLocations.reduce((s, l) => s + l.weight, 0),
+    totalCo2: validScanLocations.reduce((s, l) => s + l.co2, 0),
+  }), [validScanLocations]);
 
-    validScanLocations.forEach(loc => {
-      totalWeight += loc.weight;
-      totalCo2 += loc.co2;
-
-      // Classify which region based on coordinates
-      if (loc.coords.isGalapagos) {
-        counts.Insular++;
-      } else {
-        const lng = loc.location!.lng;
-        if (lng < -79.3) {
-          counts.Costa++;
-        } else if (lng >= -79.3 && lng < -78.1) {
-          counts.Sierra++;
-        } else {
-          counts.Oriente++;
-        }
-      }
-    });
-
-    return { counts, totalWeight, totalCo2 };
-  }, [validScanLocations]);
-
-  // Filters points based on selected region
-  const filteredLocations = useMemo(() => {
-    if (regionFilter === "all") return validScanLocations;
-    return validScanLocations.filter(loc => {
-      if (regionFilter === "insular") return loc.coords.isGalapagos;
-      
-      const lng = loc.location!.lng;
-      if (regionFilter === "costa") return !loc.coords.isGalapagos && lng < -79.3;
-      if (regionFilter === "sierra") return !loc.coords.isGalapagos && lng >= -79.3 && lng < -78.1;
-      if (regionFilter === "oriente") return !loc.coords.isGalapagos && lng >= -78.1;
-      return true;
-    });
-  }, [validScanLocations, regionFilter]);
+  const visible = regionFilter === "all" ? validScanLocations : validScanLocations.filter((l) => l.province.region === regionFilter);
+  const province = PROVINCES.find((p) => p.name === selectedProvince);
+  const inProvince = validScanLocations.filter((l) => l.province.name === selectedProvince);
+  const pinPlace = selectedPin && validScanLocations.find((l) => l.id === selectedPin.id);
+  const dim = (r: Region) => regionFilter !== "all" && regionFilter !== r;
+  const choose = (item: ScanHistoryItem, name: string) => { setSelectedPin(item); setSelectedProvince(name); };
 
   return (
-    <div className="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-3xl p-5 md:p-6 shadow-2xl relative animate-fade-in text-white overflow-hidden">
-      
-      {/* Decorative background effects */}
-      <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-80 h-80 bg-teal-500/5 rounded-full blur-3xl pointer-events-none" />
-
-      {/* Header section with instructions */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 border-b border-white/5 pb-5 select-none">
+    <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-5 text-white shadow-2xl md:p-6">
+      <div className="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
           <h2 className="text-3xl font-extrabold text-white">Mapa de tus residuos</h2>
-          <p className="text-base text-slate-300 max-w-xl mt-1 leading-relaxed">
+          <p className="mt-1 max-w-xl text-base leading-relaxed text-slate-300">
             Aquí ves los residuos que registraste en este dispositivo con la ubicación activada. No incluye datos de otras personas.
           </p>
         </div>
-
-        {/* Map view type toggles */}
-        <div className="flex bg-slate-900 border border-white/10 p-1 rounded-xl self-start md:self-center">
-          <button
-            onClick={() => setMapMode("heatmap")}
-            className={`px-3 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-1.5 cursor-pointer ${
-              mapMode === "heatmap" 
-                ? "bg-emerald-600 text-white shadow-md" 
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <Flame className="w-3.5 h-3.5 text-orange-400" />
-            <span>Mapa de calor</span>
-          </button>
-          <button
-            onClick={() => setMapMode("pins")}
-            className={`px-3 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-1.5 cursor-pointer ${
-              mapMode === "pins" 
-                ? "bg-emerald-600 text-white shadow-md" 
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            <MapPin className="w-3.5 h-3.5 text-teal-400" />
-            <span>Marcadores</span>
-          </button>
+        <div className="flex self-start rounded-xl border border-white/10 bg-slate-900 p-1 md:self-center">
+          {([["heatmap", "Mapa de calor", Flame], ["pins", "Marcadores", MapPin]] as const).map(([id, label, Icon]) => (
+            <button key={id} type="button" aria-pressed={mapMode === id} onClick={() => setMapMode(id)}
+              className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-bold min-[380px]:px-3 transition cursor-pointer ${mapMode === id ? "bg-emerald-600 text-white shadow-md" : "text-slate-300 hover:text-white"}`}>
+              <Icon className="h-4 w-4" aria-hidden="true" /> {label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Grid containing map representation + dashboard metrics */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        
-        {/* Left Column: Interactive Map Widget (7 columns) */}
-        <div className="lg:col-span-7 bg-slate-950/60 p-4 border border-white/5 rounded-3xl flex flex-col items-center justify-between min-h-[460px] relative shadow-inner overflow-hidden">
-          
-          {/* Active Legend Layer */}
-          <div className="order-last sm:order-none w-full sm:w-auto grid grid-cols-2 gap-x-3 gap-y-1.5 sm:block sm:space-y-1.5 sm:absolute sm:top-4 sm:left-4 z-20 bg-slate-950/90 border border-white/10 rounded-xl p-3 text-xs backdrop-blur-md select-none">
-            <span className="col-span-2 font-bold text-slate-300 block mb-1">Regiones</span>
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded bg-emerald-500/20 border border-emerald-500/60" />
-              <span className="text-slate-100">Costa</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded bg-amber-500/20 border border-amber-500/60" />
-              <span className="text-slate-100">Sierra</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded bg-teal-500/20 border border-teal-500/60" />
-              <span className="text-slate-100">Oriente</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded bg-sky-500/20 border border-sky-500/60" />
-              <span className="text-slate-100">Galápagos</span>
-            </div>
-          </div>
-
-          {/* Interactive Region Filter Pills */}
-          <div className="sm:absolute sm:top-4 sm:right-4 z-20 flex gap-1 bg-slate-900/90 border border-white/10 p-0.5 rounded-lg text-xs backdrop-blur-md select-none">
-            {["all", "costa", "sierra", "oriente", "insular"].map((f) => (
-              <button
-                key={f}
-                onClick={() => setRegionFilter(f)}
-                className={`px-2 py-1 rounded capitalize font-semibold cursor-pointer transition ${
-                  regionFilter === f
-                    ? "bg-emerald-600 text-white font-bold"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                {f === "all" ? "Todo" : f === "insular" ? "Islas" : f}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className="rounded-3xl border border-white/10 bg-slate-950/60 p-3 sm:p-4 lg:col-span-7">
+          {/* Regiones: filtran y a la vez son la leyenda de colores */}
+          <div className="mb-3 flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por región">
+            {[{ id: "all" as const, color: "" }, ...REGIONS].map((r) => (
+              <button key={r.id} type="button" aria-pressed={regionFilter === r.id} onClick={() => { setRegionFilter(r.id); setSelectedPin(null); setSelectedProvince(null); }}
+                className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-sm font-semibold transition cursor-pointer ${regionFilter === r.id ? "border-white/40 bg-white/15 text-white" : "border-white/10 text-slate-300 hover:text-white"}`}>
+                {r.color && <span className="h-3 w-3 rounded-sm" style={{ backgroundColor: r.color }} aria-hidden="true" />}
+                {r.id === "all" ? "Todo" : r.id}
               </button>
             ))}
           </div>
 
-          {/* SVG Map Render */}
-          <div 
-            className="w-full h-full max-h-[380px] flex items-center justify-center relative mt-6"
-            onClick={() => setSelectedPin(null)}
-          >
-            <div 
-              className="relative w-full max-w-[450px] aspect-4/3 overflow-visible"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <svg 
-                viewBox="0 0 500 400" 
-                className="w-full h-full overflow-visible pointer-events-auto"
-              >
-                <defs>
-                  {/* Real-world scientific heatmap gradient: White-hot core, moving to intense red/orange, fading into yellow and green */}
-                  <radialGradient id="heat-grad" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
-                    <stop offset="15%" stopColor="#ff1e56" stopOpacity="0.95" />
-                    <stop offset="40%" stopColor="#ff5f00" stopOpacity="0.8" />
-                    <stop offset="65%" stopColor="#ffb000" stopOpacity="0.5" />
-                    <stop offset="85%" stopColor="#22c55e" stopOpacity="0.2" />
-                    <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
-                  </radialGradient>
+          <svg viewBox={`0 0 ${MAP_SIZE} ${MAP_SIZE}`} className="block w-full select-none rounded-2xl" role="img" aria-label={`Mapa del Ecuador con sus 24 provincias y ${validScanLocations.length} registros`}>
+            <defs>
+              <radialGradient id="heat-grad">
+                <stop offset="0%" stopColor="#ef1d1d" stopOpacity=".95" /><stop offset="30%" stopColor="#f97316" stopOpacity=".8" />
+                <stop offset="62%" stopColor="#fde047" stopOpacity=".5" /><stop offset="100%" stopColor="#fde047" stopOpacity="0" />
+              </radialGradient>
+              <linearGradient id="sea-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#0c2f4a" /><stop offset="1" stopColor="#0a1f35" /></linearGradient>
+            </defs>
+            <rect width={MAP_SIZE} height={MAP_SIZE} fill="url(#sea-grad)" onClick={() => { setSelectedPin(null); setSelectedProvince(null); }} />
+            {NEIGHBORS.map((d) => <path key={d.slice(0, 20)} d={d} fill="#1a2434" stroke="#3b4a60" strokeWidth="1" className="pointer-events-none" />)}
+            {/* Aguas cercanas a la costa */}
+            <path d={MAINLAND} fill="none" stroke="#38bdf8" strokeOpacity=".12" strokeWidth="16" strokeLinejoin="round" className="pointer-events-none" />
+            <path d={MAINLAND} fill="none" stroke="#38bdf8" strokeOpacity=".14" strokeWidth="8" strokeLinejoin="round" className="pointer-events-none" />
+            <rect x="6" y="6" width="136" height="138" rx="10" fill="#0a2740" stroke="#7dd3fc" strokeOpacity=".45" className="pointer-events-none" />
 
-                  {/* Costa region physical color: agricultural plains, golden sands with north forest cover */}
-                  <linearGradient id="costa-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#16a34a" /> {/* Esmeraldas North forest */}
-                    <stop offset="25%" stopColor="#34d399" /> {/* Manabi wet hills */}
-                    <stop offset="60%" stopColor="#fef08a" /> {/* Dry plains/beige */}
-                    <stop offset="85%" stopColor="#fde047" /> {/* Santa Elena sand */}
-                    <stop offset="100%" stopColor="#d97706" /> {/* El Oro dry loam */}
-                  </linearGradient>
+            {PROVINCES.map((p) => (
+              <path key={p.name} d={p.d} fill={COLOR[p.region]} fillOpacity={dim(p.region) ? 0.22 : 1} stroke="#f1f5f9" strokeOpacity={p.region === "Galápagos" ? 0.9 : 0.5} strokeWidth=".8" strokeLinejoin="round"
+                onClick={() => { setSelectedPin(null); setSelectedProvince(p.name === selectedProvince ? null : p.name); }}
+                className="cursor-pointer transition-[fill-opacity,filter] duration-200 hover:brightness-125"><title>{p.name}</title></path>
+            ))}
+            <g fill="none" stroke="#f8fafc" strokeLinejoin="round" className="pointer-events-none">
+              {REGION_BORDERS.map((d) => <path key={d.slice(0, 20)} d={d} strokeWidth="1.5" strokeOpacity=".85" />)}
+              <path d={MAINLAND} strokeWidth="2" />
+              {province && <path d={province.d} stroke="#fde047" strokeWidth="3" />}
+            </g>
 
-                  {/* Sierra region physical color: majestic rugged brown ranges, sub-valleys */}
-                  <linearGradient id="sierra-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#78350f" /> {/* Northern range */}
-                    <stop offset="35%" stopColor="#a16207" /> {/* Valleys */}
-                    <stop offset="70%" stopColor="#854d0e" /> {/* Chimborazo highlands */}
-                    <stop offset="100%" stopColor="#b45309" /> {/* Loja warm soil */}
-                  </linearGradient>
+            {mapMode === "heatmap" && visible.map((l) => (
+              <circle key={`h-${l.id}`} cx={l.x} cy={l.y} r={Math.min(52, 26 + l.weight / 12)} fill="url(#heat-grad)" className="pointer-events-none" />
+            ))}
 
-                  {/* Oriente region physical color: dense, deep, rich Amazonian forest canopy */}
-                  <linearGradient id="oriente-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#14532d" /> {/* Heavy jungle north */}
-                    <stop offset="50%" stopColor="#15803d" /> {/* Central canopy */}
-                    <stop offset="100%" stopColor="#166534" /> {/* Pastaza basin deep green */}
-                  </linearGradient>
-
-                  {/* Ocean contour gradient: clean and subtle depth */}
-                  <radialGradient id="ocean-contour" cx="20%" cy="60%" r="80%">
-                    <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.06" />
-                    <stop offset="50%" stopColor="#0ea5e9" stopOpacity="0.02" />
-                    <stop offset="100%" stopColor="#0284c7" stopOpacity="0" />
-                  </radialGradient>
-
-                  <filter id="glow-effect" x="-35%" y="-35%" width="170%" height="170%">
-                    <feGaussianBlur stdDeviation="3.5" result="blur" />
-                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                  </filter>
-
-                  <filter id="volcano-ridge-glow" x="-30%" y="-30%" width="160%" height="160%">
-                    <feGaussianBlur stdDeviation="6" result="blur" />
-                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                  </filter>
-                </defs>
-
-                {/* Ocean physical waves background simulator */}
-                <rect width="500" height="400" fill="url(#ocean-contour)" rx="24" className="pointer-events-none" />
-
-                {/* Dotted Geographic Grid (Latitude & Longitude) */}
-                <g stroke="rgba(255,255,255,0.04)" strokeWidth="0.8" strokeDasharray="3 4">
-                  {/* Latitudes */}
-                  <line x1="10" y1="50" x2="490" y2="50" />
-                  <line x1="10" y1="150" x2="490" y2="150" />
-                  <line x1="10" y1="250" x2="490" y2="250" />
-                  <line x1="10" y1="350" x2="490" y2="350" />
-                  {/* Longitudes */}
-                  <line x1="100" y1="10" x2="100" y2="390" />
-                  <line x1="220" y1="10" x2="220" y2="390" />
-                  <line x1="340" y1="10" x2="340" y2="390" />
-                  <line x1="460" y1="10" x2="460" y2="390" />
-                </g>
-
-
-                <text x="26" y="345" fontSize="18" fontWeight="600" fill="#7dd3fc" opacity="0.55" className="select-none pointer-events-none">Pacífico</text>
-
-                {/* GALAPAGOS INSET BOX FRAME */}
-                <rect 
-                  x="10" 
-                  y="10" 
-                  width="120" 
-                  height="115" 
-                  rx="16" 
-                  fill="#020617" fillOpacity="0.6" 
-                  stroke="#0ea5e9" 
-                  strokeWidth="1.2" 
-                  strokeDasharray="4 3" 
-                  className="opacity-40"
-                />
-                <text x="70" y="117" textAnchor="middle" fontSize="19" fontWeight="700" fill="#e0f2fe" className="select-none pointer-events-none">Galápagos</text>
-
-                {/* Simplified Insular Islands */}
-                <circle cx="34" cy="65" r="9" fill="#0ea5e9" fillOpacity="0.25" stroke="#0ea5e9" strokeWidth="1.2" />
-                <ellipse cx="78" cy="54" rx="14" ry="10" fill="#0ea5e9" fillOpacity="0.25" stroke="#0ea5e9" strokeWidth="1.2" />
-                <circle cx="95" cy="88" r="8" fill="#0ea5e9" fillOpacity="0.25" stroke="#0ea5e9" strokeWidth="1.2" />
-
-                {/* 1. COSTA SVG PATH SECTION (Lush, highly detailed coastline) */}
-                <path 
-                  d="M 135 12 C 130 18, 128 25, 122 33 C 112 40, 105 50, 95 62 C 80 72, 72 85, 75 92 C 70 102, 65 118, 62 130 C 52 140, 44 148, 48 158 C 55 162, 64 164, 68 168 C 55 185, 48 198, 45 210 C 32 218, 20 232, 15 240 C 22 248, 38 252, 52 258 C 64 256, 78 252, 85 255 C 92 262, 90 272, 82 284 C 88 290, 94 298, 102 305 C 106 295, 114 286, 118 274 C 115 264, 112 254, 115 248 C 122 242, 126 252, 128 264 C 134 278, 126 292, 122 305 C 118 318, 124 326, 132 338 C 136 345, 142 352, 142 352 C 142 352, 143 325, 144 298 C 146 268, 143 225, 145 182 C 145 130, 153 85, 155 45 Z" 
-                  fill="url(#costa-grad)"
-                  fillOpacity={hoveredRegion === "costa" ? "0.95" : "0.78"}
-                  stroke="#10b981" 
-                  strokeWidth={hoveredRegion === "costa" ? "2.5" : "1.2"} 
-                  strokeLinejoin="round"
-                  className="transition-all duration-300 cursor-pointer"
-                  onMouseEnter={() => setHoveredRegion("costa")}
-                  onMouseLeave={() => setHoveredRegion(null)}
-                />
-
-                {/* Isla Puná explicitly rendering in Guayaquil Gulf */}
-                <path 
-                  d="M 85 272 C 86 268, 92 268, 96 270 C 102 274, 105 278, 104 284 C 102 288, 96 290, 90 286 C 84 282, 84 276, 85 272 Z"
-                  fill="#eab308"
-                  fillOpacity="0.8"
-                  stroke="#ca8a04"
-                  strokeWidth="1"
-                  className="opacity-95"
-                />
-
-                {/* 2. SIERRA SVG PATH SECTION (Rugged Andes mountains, solid brown & golden valleys) */}
-                <path 
-                  d="M 155 45 C 153 85, 145 130, 145 182 C 143 225, 146 268, 144 298 C 143 325, 142 352, 142 352 C 142 352, 146 364, 145 375 C 155 378, 168 381, 185 385 C 195 385, 198 370, 202 355 C 208 322, 204 285, 208 245 C 212 210, 208 172, 205 130 C 195 100, 188 65, 185 45 Z" 
-                  fill="url(#sierra-grad)"
-                  fillOpacity={hoveredRegion === "sierra" ? "0.95" : "0.78"}
-                  stroke="#f59e0b" 
-                  strokeWidth={hoveredRegion === "sierra" ? "2.5" : "1.2"} 
-                  strokeLinejoin="round"
-                  className="transition-all duration-300 cursor-pointer"
-                  onMouseEnter={() => setHoveredRegion("sierra")}
-                  onMouseLeave={() => setHoveredRegion(null)}
-                />
-
-                {/* Andes volcanic spine ridge line to look realistic like the relief map's hotspots (Avenida de los Volcanes) */}
-                <path 
-                  d="M 172 48 Q 166 100 178 140 T 182 230 T 176 300 T 162 365"
-                  fill="none"
-                  stroke="#f97316"
-                  strokeWidth="7"
-                  strokeLinecap="round"
-                  opacity="0.32"
-                  filter="url(#volcano-ridge-glow)"
-                  className="pointer-events-none"
-                />
-                <path 
-                  d="M 172 48 Q 166 100 178 140 T 182 230 T 176 300 T 162 365"
-                  fill="none"
-                  stroke="#ef4444"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  opacity="0.65"
-                  className="pointer-events-none"
-                />
-
-                {/* Famous High Peaks/Volcano indicators from the physical map */}
-                <g className="select-none pointer-events-none opacity-80">
-                  {/* Volcán Cotopaxi */}
-                  <circle cx="180" cy="138" r="2.5" fill="#ffffff" />
-                  <circle cx="180" cy="138" r="5" fill="#ef4444" fillOpacity="0.4" className="animate-ping" style={{ animationDuration: "3s" }} />
-
-                  {/* Volcán Chimborazo (Highest peak) */}
-                  <circle cx="178" cy="198" r="3" fill="#ffffff" />
-                  <circle cx="178" cy="198" r="6" fill="#ef4444" fillOpacity="0.4" className="animate-ping" style={{ animationDuration: "2.5s" }} />
-
-                  {/* Volcán Active Tungurahua */}
-                  <circle cx="204" cy="166" r="2.5" fill="#f59e0b" />
-                </g>
-
-                {/* 3. ORIENTE SVG PATH SECTION (Dense organic Amazon green) */}
-                <path 
-                  d="M 185 45 C 188 65, 195 100, 205 130 C 208 172, 212 210, 208 245 C 204 285, 208 322, 202 355 C 198 370, 195 385, 195 385 C 195 385, 222 378, 250 365 C 285 352, 325 338, 362 318 C 402 298, 448 278, 465 248 C 475 220, 482 178, 475 105 C 415 100, 312 85, 245 62 C 212 52, 195 48, 185 45 Z" 
-                  fill="url(#oriente-grad)"
-                  fillOpacity={hoveredRegion === "oriente" ? "0.95" : "0.78"}
-                  stroke="#14b8a6" 
-                  strokeWidth={hoveredRegion === "oriente" ? "2.5" : "1.2"} 
-                  strokeLinejoin="round"
-                  className="transition-all duration-300 cursor-pointer"
-                  onMouseEnter={() => setHoveredRegion("oriente")}
-                  onMouseLeave={() => setHoveredRegion(null)}
-                />
-
-                {/* Projections Visual labels */}
-                <g className="select-none pointer-events-none" fontSize="20" fontWeight="700" fill="#fff" stroke="#022c22" strokeWidth="4" strokeLinejoin="round" style={{ paintOrder: "stroke" }} textAnchor="middle">
-                  <text x="305" y="190">Oriente</text>
-                  <text x="172" y="290" transform="rotate(-90, 172, 290)">Sierra</text>
-                  <text x="104" y="165">Costa</text>
-                </g>
-
-                {/* HEATMAP LAYER POINTS (Render radial glow shapes centered around coordinates) */}
-                {mapMode === "heatmap" && filteredLocations.map((loc) => {
-                  const isActive = selectedPin?.id === loc.id;
-                  return (
-                    <g 
-                      key={`heat-${loc.id}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedPin(loc);
-                      }}
-                      className="cursor-pointer group"
-                    >
-                      {/* Pulsing outer aura */}
-                      <circle 
-                        cx={loc.coords.x} 
-                        cy={loc.coords.y} 
-                        r={Math.min(45, 16 + (loc.weight / 10)) * (isActive ? 1.15 : 1)} 
-                        fill="url(#heat-grad)" 
-                        className={`animate-pulse transition-all duration-300 ${
-                          isActive ? "opacity-100 scale-105" : "opacity-85 group-hover:opacity-100"
-                        }`}
-                        style={{ animationDuration: "1.8s" }}
-                      />
-                      
-                      {/* Active highlight orbital ring */}
-                      {isActive && (
-                        <circle 
-                          cx={loc.coords.x} 
-                          cy={loc.coords.y} 
-                          r={Math.min(45, 16 + (loc.weight / 10)) + 3} 
-                          fill="none"
-                          stroke="#fbbf24"
-                          strokeWidth="1.2"
-                          strokeDasharray="3 3"
-                          className="animate-[spin_8s_linear_infinite]"
-                        />
-                      )}
-
-                      {/* Central intensive density core */}
-                      <circle 
-                        cx={loc.coords.x} 
-                        cy={loc.coords.y} 
-                        r={isActive ? "6.5" : "5.5"} 
-                        fill={isActive ? "#fbbf24" : "#ff004c"} 
-                        stroke="#ffffff" 
-                        strokeWidth={isActive ? "2.2" : "1.8"} 
-                        filter="url(#glow-effect)"
-                        className="transition-all duration-300 truncate"
-                      />
-                    </g>
-                  );
+            {/* Rótulos: en pantallas chicas van las regiones; en grandes, cada provincia */}
+            <g className="pointer-events-none" textAnchor="middle" fill="#fff" stroke="#0b1b2b" strokeLinejoin="round" style={{ paintOrder: "stroke" }}>
+              <g fill="#93c5dd" stroke="none" fontWeight="600">
+                <text x="54" y="412" className="text-[23px] sm:text-[15px]">Océano</text><text x="54" y="436" className="text-[23px] sm:text-[15px]">Pacífico</text>
+              </g>
+              <g fill="#94a3b8" stroke="none" fontWeight="600" className="text-[23px] sm:text-[15px]"><text x="500" y="62">Colombia</text><text x="440" y="480">Perú</text></g>
+              <text x="74" y="27" fontWeight="700" strokeWidth="3" className="text-[21px] sm:text-[14px]">Galápagos</text>
+              <g className="sm:hidden" fontSize="25" fontWeight="700" strokeWidth="5">{REGION_LABELS.map((r) => <text key={r.id} x={r.x} y={r.y} opacity={dim(r.id) ? 0.3 : 1}>{r.id}</text>)}</g>
+              <g className="hidden sm:block" fontWeight="600" strokeWidth="2.6">
+                {PROVINCES.filter((p) => p.region !== "Galápagos").map((p) => {
+                  const l = LABELS[p.name] ?? {}, lines = (l.text ?? p.name).split("|"), size = l.size ?? 12;
+                  return <text key={p.name} fontSize={size} opacity={dim(p.region) ? 0.3 : 1}>{lines.map((t, i) => <tspan key={t} x={l.x ?? p.x} y={(l.y ?? p.y) + i * size * 1.1}>{t}</tspan>)}</text>;
                 })}
+              </g>
+            </g>
 
-                {/* PINS LAYER (Renders clickable custom icons) */}
-                {mapMode === "pins" && filteredLocations.map((loc) => {
-                  const isActive = selectedPin?.id === loc.id;
-                  return (
-                    <g 
-                      key={`pin-${loc.id}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedPin(loc);
-                      }}
-                      className="cursor-pointer group"
-                    >
-                      {/* Pulsing selection backing aura */}
-                      <circle 
-                        cx={loc.coords.x} 
-                        cy={loc.coords.y} 
-                        r={isActive ? "13" : "7"} 
-                        className={`${isActive ? "fill-emerald-500/40 animate-ping" : "fill-emerald-500/25 group-hover:scale-125 transition-transform"}`}
-                      />
-                      
-                      {/* Pine locator node */}
-                      <circle 
-                        cx={loc.coords.x} 
-                        cy={loc.coords.y} 
-                        r="4.5" 
-                        fill={isActive ? "#00ff73" : "#ffffff"} 
-                        stroke="#0f172a" 
-                        strokeWidth="2.2"
-                      />
-                    </g>
-                  );
-                })}
-              </svg>
+            {visible.map((l) => {
+              const active = selectedPin?.id === l.id;
+              return (
+                <g key={l.id} role="button" tabIndex={0} aria-label={`${l.classifications[0].spanishMaterialName}, ${l.province.name}`} className="cursor-pointer" onClick={() => choose(l, l.province.name)}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(l, l.province.name); } }}>
+                  <circle cx={l.x} cy={l.y} r="18" fill="transparent" />
+                  {mapMode === "heatmap"
+                    ? <circle cx={l.x} cy={l.y} r={active ? 8 : 5} fill={active ? "#fde047" : "#fff"} stroke="#7f1d1d" strokeWidth="2" />
+                    : <path transform={`translate(${l.x} ${l.y}) scale(${active ? 1.35 : 1})`} d="M0 0C-3-7-11-12-11-20A11 11 0 0 1 11-20C11-12 3-7 0 0ZM0-24.500A4.500 4.500 0 1 0 0-15.500A4.500 4.500 0 1 0 0-24.500Z" fillRule="evenodd" fill={active ? "#fde047" : "#fb7185"} stroke="#3f0d18" strokeWidth="1.500" strokeLinejoin="round" />}
+                </g>
+              );
+            })}
+          </svg>
 
-              {/* Floating detail popover on click */}
-              {selectedPin && (() => {
-                const pinDetails = filteredLocations.find(l => l.id === selectedPin.id) || selectedPin as any;
-                if (!pinDetails || !pinDetails.coords) return null;
-                
-                const { x, y } = pinDetails.coords;
-                // Smart boundary containment positioning
-                const isRight = x > 250;
-                const isBottom = y > 200;
-                
-                const leftX = `${(x / 500) * 100}%`;
-                const topY = `${(y / 400) * 100}%`;
-                
-                const classification = pinDetails.classifications?.[0];
-                const cat = classification?.recyclingCategory || "other";
-                
-                const badgeColors: Record<string, string> = {
-                  plastic: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
-                  glass: "bg-sky-500/20 text-sky-300 border-sky-500/30",
-                  metal: "bg-amber-500/20 text-amber-300 border-amber-500/30",
-                  paper: "bg-indigo-500/20 text-indigo-300 border-indigo-500/30",
-                  organic: "bg-lime-500/20 text-lime-300 border-lime-500/30",
-                  hazardous: "bg-rose-500/20 text-rose-300 border-rose-500/30",
-                  other: "bg-slate-500/20 text-slate-300 border-slate-500/30"
-                };
-                
-                const catNames: Record<string, string> = {
-                  plastic: "Plástico ♻️",
-                  glass: "Vidrio 🍾",
-                  metal: "Metal 🥫",
-                  paper: "Papel/Cartón 📦",
-                  organic: "Orgánico 🌱",
-                  hazardous: "Peligroso ⚠️",
-                  other: "Otro 🪵"
-                };
-
-                return (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.9, y: isBottom ? 10 : -10 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ type: "spring", damping: 15, stiffness: 150 }}
-                    style={{
-                      left: leftX,
-                      top: topY,
-                    }}
-                    className={`absolute z-30 min-w-[210px] max-w-[240px] bg-slate-900/95 border border-white/10 p-3 rounded-2xl shadow-2xl backdrop-blur-md pointer-events-auto text-left flex flex-col gap-2.5 ${
-                      isRight ? "-translate-x-full -ml-3" : "ml-3"
-                    } ${
-                      isBottom ? "-translate-y-full -mt-3" : "mt-3"
-                    }`}
-                  >
-                    {/* Header of popover with closing button */}
-                    <div className="flex items-center justify-between border-b border-white/5 pb-1.5 select-none">
-                      <span className={`text-sm font-bold px-2 py-0.5 rounded-full border ${badgeColors[cat] || badgeColors.other}`}>
-                        {catNames[cat] || "Residuo"}
-                      </span>
-                      <button 
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedPin(null);
-                        }}
-                        className="text-slate-400 hover:text-white transition text-sm tabular-nums p-1 rounded hover:bg-white/15 leading-none cursor-pointer"
-                        title="Cerrar detalles"
-                      >
-                        ✕
-                      </button>
-                    </div>
-
-                    {/* Main info section */}
-                    <div className="flex gap-2.5 items-start">
-                      {/* Thumbnail representation of the waste */}
-                      <div className="w-14 h-14 rounded-lg bg-slate-950 border border-white/10 shrink-0 overflow-hidden flex items-center justify-center relative select-none">
-                        {pinDetails.imageUrl && pinDetails.imageUrl !== "manual" ? (
-                          <img 
-                            src={pinDetails.imageUrl} 
-                            alt={classification?.spanishMaterialName || "Residuo"} 
-                            className="w-full h-full object-cover"
-                            referrerPolicy="no-referrer"
-                          />
-                        ) : (
-                          // Custom vector / illustrative fallback based on category
-                          <div className="text-xl flex items-center justify-center h-full w-full bg-gradient-to-br from-white/10 via-white/5 to-transparent">
-                            {cat === "plastic" && "🥤"}
-                            {cat === "glass" && "🍾"}
-                            {cat === "metal" && "🥫"}
-                            {cat === "paper" && "📦"}
-                            {cat === "organic" && "🍎"}
-                            {cat === "agro" && "🌾"}
-                            {cat === "hazardous" && "🔋"}
-                            {cat === "other" && "🪵"}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Text descriptions */}
-                      <div className="flex-1 min-w-0">
-                        <h5 className="text-sm font-bold text-white truncate leading-tight" title={classification?.spanishMaterialName}>
-                          {classification?.spanishMaterialName || "Residuo detectado"}
-                        </h5>
-                        <p className="text-xs text-slate-400 tabular-nums mt-0.5">
-                          En {EC_PROVINCES.find(p => {
-                            const dLat = Math.abs(p.lat - (pinDetails.location?.lat || 0));
-                            const dLng = Math.abs(p.lng - (pinDetails.location?.lng || 0));
-                            return dLat < 0.8 && dLng < 0.8;
-                          })?.name.split(" ")[0] || "Ecuador"}
-                        </p>
-                        <div className="flex flex-col gap-0.5 mt-1">
-                          <span className="text-xs text-emerald-400 font-bold tabular-nums">
-                            ♻️ {classification?.co2OffsetEstimate || `Evita ${pinDetails.co2}g CO2`}
-                          </span>
-                          <span className="text-xs text-slate-300 font-semibold">
-                            ⚖️ Peso: {pinDetails.weight >= 1000 ? `${(pinDetails.weight / 1000).toFixed(2)} kg` : `${pinDetails.weight} g`}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="text-xs text-slate-400 bg-slate-950/40 p-1.5 rounded-lg italic leading-normal border border-white/5 line-clamp-2">
-                      {classification?.summaryText || "Reporte ecológico procesado por IA."}
-                    </div>
-                  </motion.div>
-                );
-              })()}
-            </div>
-
-            {/* Displaying instruction notification helper if history has zero locations */}
-            {validScanLocations.length === 0 && (
-              <div className="absolute inset-x-8 bottom-10 bg-slate-900/90 border border-emerald-500/20 rounded-2xl p-4 text-center select-none backdrop-blur-md">
-                <SapoLogo className="w-9 h-9 mx-auto mb-2 animate-bounce" />
-                <h4 className="text-base font-bold text-white">Aún no hay registros</h4>
-                <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                  Todavía no tienes registros con ubicación. Escanea un residuo con el GPS activado, o prueba el modo de práctica.
+          {mapMode === "heatmap" && visible.length > 0 && (
+            <div className="mt-3 flex items-center gap-2 text-sm text-slate-300"><span>Menos</span><span className="h-2.5 w-32 rounded-full" style={{ background: "linear-gradient(90deg,#fde04755,#fde047,#f97316,#ef1d1d)" }} aria-hidden="true" /><span>Más residuos</span></div>
+          )}
+          <div role="status" className="mt-3 min-h-14 rounded-2xl border border-white/10 bg-slate-900/70 px-4 py-3">
+            {province ? (
+              <>
+                <p className="text-lg font-bold leading-tight text-white">{province.name} <span className="text-sm font-normal text-slate-300">{province.region !== province.name && province.region}</span></p>
+                <p className="mt-0.5 text-sm text-slate-300">
+                  {pinPlace ? `${pinPlace.classifications[0].spanishMaterialName}, ${kg(pinPlace.weight)}` : inProvince.length ? `${inProvince.length} ${inProvince.length === 1 ? "registro" : "registros"}, ${kg(inProvince.reduce((s, l) => s + l.weight, 0))}` : "Sin registros en esta provincia"}
                 </p>
-              </div>
-            )}
+              </>
+            ) : validScanLocations.length === 0 ? (
+              <p className="text-sm leading-relaxed text-slate-300"><strong className="text-white">Aún no hay registros con ubicación.</strong> Escanea un residuo con el GPS activado o usa el modo de práctica.</p>
+            ) : <p className="text-sm leading-relaxed text-slate-300">Toca una provincia o un punto para ver sus datos.</p>}
+            {outside > 0 && <p className="mt-1 text-sm text-amber-200">{outside === 1 ? "1 registro está" : `${outside} registros están`} fuera del Ecuador y no se {outside === 1 ? "muestra" : "muestran"}.</p>}
           </div>
-
+          <p className="mt-2 text-xs text-slate-400">Límites: Natural Earth. Mapa general, sin valor de deslinde. Galápagos va a otra escala.</p>
         </div>
 
         {/* Right Column: Simulated triggers & Province stats summaries (5 columns) */}
-        <div className="lg:col-span-5 flex flex-col justify-between gap-6 pointer-events-auto">
+        <div className="lg:col-span-5 flex flex-col gap-6 pointer-events-auto">
           
           {/* A. Dynamic Info Card showing selected Item attributes or national totals */}
           <div className="bg-slate-900/60 border border-white/5 p-4.5 rounded-3xl relative overflow-hidden flex-1 flex flex-col justify-between shadow-md">
@@ -706,7 +236,7 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-xs tabular-nums font-bold text-orange-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-                        Detalles del Reporte
+                        Detalle del registro
                       </span>
                       <button 
                         onClick={() => setSelectedPin(null)}
@@ -726,15 +256,15 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
 
                     <div className="grid grid-cols-2 gap-2 pt-2.5">
                       <div className="bg-white/5 border border-white/5 rounded-xl p-2 flex flex-col">
-                        <span className="text-xs text-slate-400 tabular-nums">Fecha-Hora</span>
+                        <span className="text-xs text-slate-400 tabular-nums">Fecha</span>
                         <span className="text-xs text-stone-200 mt-0.5 truncate font-semibold">
-                          {new Date(selectedPin.timestamp).toLocaleString()}
+                          {new Date(selectedPin.timestamp).toLocaleString("es-EC", { dateStyle: "short", timeStyle: "short" })}
                         </span>
                       </div>
                       <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-2 flex flex-col">
-                        <span className="text-xs text-emerald-400 tabular-nums">CO₂ Mitigada</span>
+                        <span className="text-xs text-emerald-400 tabular-nums">CO₂ evitado</span>
                         <span className="text-xs text-emerald-300 mt-0.5 font-bold tabular-nums">
-                          {Math.round(selectedPin.classifications.reduce((sum, c) => sum + (c.co2OffsetGrams ?? 0), 0))}g CO2
+                          {Math.round(selectedPin.classifications.reduce((sum, c) => sum + (c.co2OffsetGrams ?? 0), 0))} g
                         </span>
                       </div>
                     </div>
@@ -772,7 +302,7 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
                       <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-3 flex flex-col justify-between">
                         <span className="text-xs tabular-nums text-emerald-400 font-semibold">CO₂ evitado</span>
                         <span className="text-xl font-bold text-emerald-300 tabular-nums mt-1">
-                          {Math.round(statsByRegion.totalCo2)}g
+                          {Math.round(totals.totalCo2)} g
                         </span>
                       </div>
                     </div>
@@ -782,7 +312,7 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
                     <div>
                       <span className="text-xs text-slate-400 tabular-nums block">Sólidos recuperados</span>
                       <span className="text-sm font-bold text-emerald-400 tabular-nums mt-0.5">
-                        {Math.round(statsByRegion.totalWeight / 1000 * 100) / 100} kg de residuos
+                        {kg(totals.totalWeight)} de residuos
                       </span>
                     </div>
                     <Leaf className="w-5 h-5 text-emerald-500 animate-pulse" />
@@ -820,12 +350,12 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
             </p>
 
             {/* Quick trigger layout list */}
-            <div className="grid grid-cols-2 md:grid-cols-2 gap-2 max-h-[140px] overflow-y-auto p-1 border border-white/5 rounded-xl bg-slate-950/40 custom-scrollbar select-none">
-              {EC_PROVINCES.map((prov) => (
+            <div className="grid grid-cols-2 md:grid-cols-2 gap-2 max-h-[220px] overflow-y-auto p-1 border border-white/5 rounded-xl bg-slate-950/40 custom-scrollbar select-none">
+              {PROVINCES.map((prov) => (
                 <button
                   key={prov.name}
                   onClick={() => handleSimulateInProvince(prov)}
-                  className="bg-slate-900 hover:bg-emerald-950/40 border border-white/5 hover:border-emerald-500/30 text-slate-300 hover:text-emerald-350 py-1.5 px-2 rounded-xl text-xs font-semibold text-left transition-all truncate flex items-center justify-between cursor-pointer group"
+                  className="bg-slate-900 hover:bg-emerald-950/40 border border-white/5 hover:border-emerald-500/30 text-slate-300 hover:text-emerald-300 py-2.5 px-2 min-[380px]:px-3 rounded-xl text-sm font-semibold text-left transition-all truncate flex items-center justify-between cursor-pointer group"
                 >
                   <span className="truncate group-hover:translate-x-0.5 transition-transform">{prov.name}</span>
                   <Plus className="w-3 h-3 text-slate-400 group-hover:text-emerald-400 shrink-0" />
