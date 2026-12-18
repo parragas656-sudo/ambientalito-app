@@ -24,6 +24,7 @@ Reglas de honestidad:
 - "confidence" (0 a 100) debe reflejar tu certeza real: usa valores bajos si la foto está borrosa, el objeto está tapado o el material es dudoso.
 
 Para cada residuo:
+0. spanishMaterialName: nombre corto del objeto, no solo del material. Por ejemplo "Envase de herbicida", "Botella de PET" o "Lata de atún", nunca "Plástico HDPE".
 1. boundingBox: [ymin, xmin, ymax, xmax] en escala de 0 a 1000, pegado al objeto completo, con tapa y asas, sin su sombra.
 2. recyclingCategory: ${CATEGORY_KEYS.join(", ")}. Usa "hazardous" para pilas, medicinas, aceites usados, focos fluorescentes, cortopunzantes, y para agroquímicos o sus envases cuando no se vea con claridad que están lavados y perforados. Usa "agro" solo para envases de agroquímicos o fertilizantes lavados y perforados, fundas o mangas de cultivo, corbatines, protectores y plástico de invernadero. Los restos de cosecha sin plástico (cáscaras de cacao, hojas, frutas, ramas) van en "organic". Usa "other" para lo no reciclable: papel higiénico, servilletas usadas, pañales, envases con restos de comida, cerámica. Los envases multicapa (Tetra Pak) van en "plastic".
    materialType: el que corresponda: ${MATERIAL_KEYS.filter((k) => k !== "none").map((k) => `${k} (${MATERIALS[k].label})`).join(", ")}; usa "none" si ninguno aplica.
