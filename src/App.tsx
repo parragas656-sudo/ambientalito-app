@@ -236,7 +236,6 @@ export default function App() {
   const historyRef = useRef<ScanHistoryItem[]>([]);
   // Registro del historial que se está viendo, para guardar las correcciones
   const activeRecordId = useRef<string | null>(null);
-  const isFreshPhoto = useRef(false);
   const [isCorrecting, setIsCorrecting] = useState(false);
 
   // Completed instructions checkboxes
@@ -621,7 +620,6 @@ export default function App() {
     setAnalysisResult(null);
     setErrorMessage(null);
     setCompletedSteps({});
-    isFreshPhoto.current = true;
 
     if (!navigator.onLine) {
       setErrorMessage("No tienes conexión a internet. El escáner necesita conexión; la calculadora y el juego funcionan sin ella.");
@@ -726,7 +724,6 @@ export default function App() {
   const handleSelectItemFromLog = (item: ScanHistoryItem) => {
     setActiveTab("scanner");
     activeRecordId.current = item.id;
-    isFreshPhoto.current = false;
     setIsCorrecting(false);
     setImage(item.imageUrl);
     setAnalysisResult({
@@ -1235,7 +1232,6 @@ export default function App() {
                     items={!isAnalyzing && analysisResult?.detected ? analysisResult.classifications : null}
                     active={activeItemIndex}
                     show={showBoundingBoxes}
-                    fresh={isFreshPhoto.current}
                     onSelect={(i) => { setActiveItemIndex(i); setIsCorrecting(false); }}
                     onPatch={patchItem}
                   >

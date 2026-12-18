@@ -1,7 +1,7 @@
 /**
  * Ajusta la silueta de un residuo a su filo real.
  *
- * Entrada: los píxeles de la foto, el recuadro que dio la IA y, si lo hay, un contorno aproximado.
+ * Entrada: los píxeles de la foto y el recuadro que dio la IA.
  * Método: GrabCut (Rother, Kolmogorov y Blake, 2004). Se modelan los colores del objeto y del fondo,
  * y un corte mínimo en el grafo de píxeles pone el borde donde la imagen cambia de verdad.
  * Todo corre en el dispositivo, sin librerías.
@@ -124,7 +124,7 @@ function corte(w: number, h: number, cap: Float32Array[], tr: Float32Array): Uin
   const r = new Uint8Array(n); for (let i = 0; i < n; i++) r[i] = arbol[i] > 0 ? 1 : 0; return r;
 }
 
-/** `apoyo`: preferencia por píxel hacia objeto (+) o fondo (−), según la silueta que marcó la IA */
+/** `apoyo`: preferencia por píxel hacia objeto (+) o fondo (−) */
 function grabcut(px: Float32Array, w: number, h: number, zona: Uint8Array, vueltas: number, apoyo?: Float32Array) {
   const n = w * h, DX = [1, 1, 0, -1], DY = [0, 1, 1, 1];
   const dif = (i: number, j: number) => (px[i * 3] - px[j * 3]) ** 2 + (px[i * 3 + 1] - px[j * 3 + 1]) ** 2 + (px[i * 3 + 2] - px[j * 3 + 2]) ** 2;
@@ -163,16 +163,6 @@ function recorte(f: Foto, c: Caja, lado: number) {
     }
   }
   return { px, w, h, fx, fy };
-}
-function rellenar(poli: Punto[], w: number, h: number) {
-  const m = new Uint8Array(w * h);
-  for (let y = 0; y < h; y++) {
-    const xs: number[] = [], yc = y + 0.5;
-    for (let i = 0, j = poli.length - 1; i < poli.length; j = i++) { const [ax, ay] = poli[i], [bx, by] = poli[j]; if (ay > yc !== by > yc) xs.push(((bx - ax) * (yc - ay)) / (by - ay) + ax); }
-    xs.sort((a, b) => a - b);
-    for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.max(0, Math.ceil(xs[k] - 0.5)); x < w && x + 0.5 < xs[k + 1]; x++) m[y * w + x] = 1;
-  }
-  return m;
 }
 /** Distancia aproximada (3-4) de cada píxel al borde más cercano de la máscara */
 function distancia(m: Uint8Array, w: number, h: number, valor: number) {
@@ -233,56 +223,74 @@ function simplificar(p: Punto[], tol: number): Punto[] {
 
 const area = (m: Uint8Array) => { let s = 0; for (let i = 0; i < m.length; i++) s += m[i]; return s; };
 
-export interface Silueta { anillos: Punto[][]; ajustada: boolean }
+/** Cuánto cambia el color al cruzar el borde (0 a 1) y qué tan parejo es el contorno */
+function calidadBorde(px: Float32Array, m: Uint8Array, w: number, h: number) {
+  const s = suavizar(m, w, h, 1); let n = 0, fuerza = 0, largo = 0, llenos = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x; if (!m[i]) continue; llenos++;
+    if (x && y && x < w - 1 && y < h - 1 && m[i - 1] && m[i + 1] && m[i - w] && m[i + w]) continue;
+    largo++;
+    const gx = s[y * w + Math.min(w - 1, x + 1)] - s[y * w + Math.max(0, x - 1)], gy = s[Math.min(h - 1, y + 1) * w + x] - s[Math.max(0, y - 1) * w + x], g = Math.hypot(gx, gy); if (g < 1e-3) continue;
+    const ax = Math.round(x + (gx / g) * 2), ay = Math.round(y + (gy / g) * 2), bx = Math.round(x - (gx / g) * 2.4), by = Math.round(y - (gy / g) * 2.4);
+    if (ax < 0 || ay < 0 || bx < 0 || by < 0 || ax >= w || bx >= w || ay >= h || by >= h) continue; // sale de la foto
+    const p = (ay * w + ax) * 3, q = (by * w + bx) * 3, d = Math.hypot(px[p] - px[q], px[p + 1] - px[q + 1], px[p + 2] - px[q + 2]);
+    fuerza += d / (d + 28); n++;
+  }
+  return { borde: n ? fuerza / n : 0, redondez: Math.min(1, (3.4 * Math.sqrt(llenos)) / Math.max(1, largo)) };
+}
 
-/** Calcula la silueta. Devuelve anillos en píxeles de la foto, o null si no hay un borde confiable */
-export function siluetaDe(foto: Foto, caja: Caja, guia?: Punto[]): Silueta | null {
+/** Silueta en píxeles de la foto a partir del recuadro, o null si no hay un borde confiable */
+export function siluetaDe(foto: Foto, caja: Caja): Punto[][] | null {
   const bw = caja.x1 - caja.x0, bh = caja.y1 - caja.y0; if (bw < 6 || bh < 6) return null;
-  const conGuia = !!guia && guia.length >= 4;
-  const aire = 0.12 * Math.max(bw, bh) + 4;
+  const aire = 0.14 * Math.max(bw, bh) + 4;
   const z: Caja = { x0: Math.max(0, Math.floor(caja.x0 - aire)), y0: Math.max(0, Math.floor(caja.y0 - aire)), x1: Math.min(foto.width, Math.ceil(caja.x1 + aire)), y1: Math.min(foto.height, Math.ceil(caja.y1 + aire)) };
 
-  // 1. Pasada gruesa
-  const g = recorte(foto, z, 190), n = g.w * g.h, zona = new Uint8Array(n); let ref: Uint8Array | null = null, apoyo: Float32Array | undefined;
-  if (conGuia) {
-    ref = rellenar(guia!.map(([x, y]) => [(x - z.x0) / g.fx, (y - z.y0) / g.fy]), g.w, g.h);
-    if (area(ref) < 40) return null;
-    apoyo = new Float32Array(n);
-    const grueso = Math.max(2, Math.sqrt(area(ref)) * 0.1), dentro = distancia(ref, g.w, g.h, 1), fuera = distancia(ref, g.w, g.h, 0);
-    for (let i = 0; i < n; i++) {
-      zona[i] = ref[i] ? (dentro[i] > grueso ? FG : PFG) : fuera[i] > grueso ? BG : PBG;
-      const d = (ref[i] ? dentro[i] : fuera[i]) / grueso; apoyo[i] = (ref[i] ? 1 : -1) * 25 * d * d;
+  // 1. Pasada gruesa con varias hipótesis. El recuadro es ajustado: la silueta debe llegar a sus cuatro lados
+  const g = recorte(foto, z, 170), n = g.w * g.h, bx0 = (caja.x0 - z.x0) / g.fx, bx1 = (caja.x1 - z.x0) / g.fx, by0 = (caja.y0 - z.y0) / g.fy, by1 = (caja.y1 - z.y0) / g.fy;
+  const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2, rx = (bx1 - bx0) / 2, ry = (by1 - by0) / 2;
+  const hx = 1.5 + rx * 0.05, hy = 1.5 + ry * 0.05; // el recuadro de la IA puede quedarse corto
+  const pruebas: { c: Uint8Array; t: number }[] = [];
+  // Formas de partida: recuadro lleno, óvalo y objeto tumbado en una u otra diagonal
+  for (const [forma, empuje] of [[0, 0], [0, 2], [0, 5], [1, 0], [1, 3], [1, 6], [2, 1], [2, 4], [2, 8], [3, 1], [3, 4], [3, 8]]) {
+    const zona = new Uint8Array(n), apoyo = new Float32Array(n);
+    for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
+      const i = y * g.w + x, u = (x + 0.5 - cx) / rx, v = (y + 0.5 - cy) / ry, e = forma === 2 ? u - v : u + v, o = forma === 2 ? u + v : u - v;
+      const d = forma < 2 ? u * u + v * v : (e * e) / 2 / 1.5 + (o * o) / 2 / 0.42;
+      const dentro = x >= bx0 - hx && x < bx1 + hx && y >= by0 - hy && y < by1 + hy;
+      zona[i] = !dentro ? BG : forma && d > 1 ? PBG : PFG;
+      apoyo[i] = empuje * (1.35 - d); // a favor del centro, en contra de las esquinas
     }
-  } else {
-    const x0 = (caja.x0 - z.x0) / g.fx - 1, x1 = (caja.x1 - z.x0) / g.fx + 1, y0 = (caja.y0 - z.y0) / g.fy - 1, y1 = (caja.y1 - z.y0) / g.fy + 1;
-    for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) zona[y * g.w + x] = x >= x0 && x < x1 && y >= y0 && y < y1 ? PFG : BG;
+    grabcut(g.px, g.w, g.h, zona, 5, apoyo);
+    const c = new Uint8Array(n); for (let i = 0; i < n; i++) c[i] = zona[i] & 1; limpiar(c, g.w, g.h);
+    let x0 = g.w, x1 = 0, y0 = g.h, y1 = 0; for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (c[y * g.w + x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
+    const falta = Math.max(0, x0 - bx0) / (2 * rx) + Math.max(0, bx1 - x1) / (2 * rx) + Math.max(0, y0 - by0) / (2 * ry) + Math.max(0, by1 - y1) / (2 * ry), llena = area(c) / (4 * rx * ry);
+    if (llena < 0.2 || falta > 0.45) continue;
+    const q = calidadBorde(g.px, c, g.w, g.h), t = q.borde ** 1.6 * q.redondez ** 0.6 * Math.exp(-3.5 * Math.max(0, falta - 0.02)) * (1 - 0.008 * empuje);
+    pruebas.push({ c, t });
   }
-  grabcut(g.px, g.w, g.h, zona, 6, apoyo);
-  const m = new Uint8Array(n); for (let i = 0; i < n; i++) m[i] = zona[i] & 1; limpiar(m, g.w, g.h);
+  if (!pruebas.length) return null;
+  // Gana la de mejor borde que además coincide con las otras: una forma que solo sale una vez suele ser un error
+  let m = pruebas[0].c, nota = -1, confianza = 0;
+  for (const a of pruebas) {
+    let acuerdo = 0, peso = 0;
+    for (const b of pruebas) { let y = 0, o = 0; for (let i = 0; i < n; i++) { y += a.c[i] & b.c[i]; o += a.c[i] | b.c[i]; } acuerdo += b.t * (y / o); peso += b.t; }
+    const t = a.t * (acuerdo / peso); if (t > nota) { nota = t; m = a.c; confianza = acuerdo / peso; }
+  }
 
-  // Control de calidad: si el corte se aleja de lo que dijo la IA, se queda la guía
-  let ajustada = true;
-  if (ref) { let inter = 0, uni = 0; for (let i = 0; i < n; i++) { inter += m[i] & ref[i]; uni += m[i] | ref[i]; } if (inter / Math.max(1, uni) < 0.6) { m.set(ref); ajustada = false; } }
-  else {
-    let x0 = g.w, x1 = 0, y0 = g.h, y1 = 0; for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (m[y * g.w + x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
-    const llena = (area(m) * g.fx * g.fy) / (bw * bh);
-    if (llena < 0.22 || (x1 - x0) * g.fx < bw * 0.7 || (y1 - y0) * g.fy < bh * 0.7) return null;
-  }
+  if (confianza < 0.83) return null; // las hipótesis no coinciden: mejor no dibujar un borde falso
 
   // 2. Pasada fina: solo se decide una franja angosta alrededor del borde
   const f = recorte(foto, z, 460); let fina = m, fw = g.w, fh = g.h, sx = g.fx, sy = g.fy;
   if (f.w > g.w * 1.15) {
     const e = f.w / g.w, sube = suavizar(m, g.w, g.h, 1), grande = new Uint8Array(f.w * f.h);
     for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { const u = Math.min(g.w - 1.001, Math.max(0, (x + 0.5) / e - 0.5)), v = Math.min(g.h - 1.001, Math.max(0, ((y + 0.5) * g.h) / f.h - 0.5)), a = u | 0, b = v | 0, p = u - a, q = v - b, o = b * g.w + a; grande[y * f.w + x] = (sube[o] * (1 - p) + sube[o + 1] * p) * (1 - q) + (sube[o + g.w] * (1 - p) + sube[o + g.w + 1] * p) * q >= 0.5 ? 1 : 0; }
-    if (ajustada) {
-      const den = distancia(grande, f.w, f.h, 1), fue = distancia(grande, f.w, f.h, 0), zf = new Uint8Array(f.w * f.h), franja = e * 2.2;
-      for (let i = 0; i < zf.length; i++) zf[i] = grande[i] ? (den[i] > franja ? FG : PFG) : fue[i] > franja ? BG : PBG;
-      grabcut(f.px, f.w, f.h, zf, 2); for (let i = 0; i < zf.length; i++) grande[i] = zf[i] & 1; limpiar(grande, f.w, f.h);
-    }
+    const den = distancia(grande, f.w, f.h, 1), fue = distancia(grande, f.w, f.h, 0), zf = new Uint8Array(f.w * f.h), franja = e * 2.2;
+    for (let i = 0; i < zf.length; i++) zf[i] = grande[i] ? (den[i] > franja ? FG : PFG) : fue[i] > franja ? BG : PBG;
+    grabcut(f.px, f.w, f.h, zf, 2); for (let i = 0; i < zf.length; i++) grande[i] = zf[i] & 1; limpiar(grande, f.w, f.h);
     fina = grande; fw = f.w; fh = f.h; sx = f.fx; sy = f.fy;
   }
-  const anillos = contornos(suavizar(fina, fw, fh, fw > 260 || fh > 260 ? 2 : 1), fw, fh)
+  const anillos = contornos(suavizar(fina, fw, fh, Math.max(1, Math.round(Math.max(fw, fh) / 160))), fw, fh)
     .map((r) => simplificar(r, 0.35).map(([x, y]): Punto => [z.x0 + x * sx, z.y0 + y * sy]))
     .filter((r) => r.length >= 4);
-  return anillos.length ? { anillos, ajustada } : null;
+  return anillos.length ? anillos : null;
 }

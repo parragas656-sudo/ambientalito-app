@@ -13,15 +13,13 @@ interface Props {
   items: ClassificationResult[] | null;
   active: number;
   show: boolean;
-  /** Foto recién tomada: se pide la silueta a la IA. En el historial solo se traza en el celular */
-  fresh: boolean;
   onSelect: (index: number) => void;
   onPatch: (index: number, patch: Partial<ClassificationResult>) => void;
   children?: React.ReactNode;
 }
 
 /** La foto completa, sin recortes, con la silueta de cada residuo marcada por su filo */
-export default function FotoDetectada({ src, items, active, show, fresh, onSelect, onPatch, children }: Props) {
+export default function FotoDetectada({ src, items, active, show, onSelect, onPatch, children }: Props) {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [tracing, setTracing] = useState(false);
   const reduced = useReducedMotion();
@@ -39,7 +37,7 @@ export default function FotoDetectada({ src, items, active, show, fresh, onSelec
         const foto = await leerFoto(src);
         if (stop.signal.aborted) return;
         items.forEach((c, i) => franjaDudosa(foto, c) && patch.current(i, { toxicBandBy: "doubt" }));
-        await trazarSiluetas(foto, items, src, fresh, (i, outline) => patch.current(i, { outline }), stop.signal);
+        await trazarSiluetas(foto, items, (i, outline) => patch.current(i, { outline }), stop.signal);
       } catch (err) { console.warn("No se pudieron trazar las siluetas:", err); }
       if (!stop.signal.aborted) setTracing(false);
     })();
@@ -106,7 +104,7 @@ export default function FotoDetectada({ src, items, active, show, fresh, onSelec
                 </span>
               </div>
             )}
-            {tracing && fresh && (
+            {tracing && (
               <div role="status" className="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-[#020617]/85 px-3 py-1.5 text-sm font-semibold text-[#f8fafc]">
                 <span className="h-3 w-3 animate-spin rounded-full border-2 border-[#f8fafc]/30 border-t-[#34d399]" aria-hidden="true" /> Ajustando al filo
               </div>
