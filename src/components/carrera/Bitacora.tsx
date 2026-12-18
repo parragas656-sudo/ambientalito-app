@@ -71,19 +71,19 @@ export default function Bitacora({ onOpenWash }: { onOpenWash: () => void }) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-display text-3xl font-extrabold tracking-tight text-white">Bitácora de campo</h2>
+        <h2 className="text-3xl font-extrabold text-white">Bitácora de campo</h2>
         <p className="mt-1 max-w-2xl text-base text-slate-300">Anota envases y plásticos del cultivo hasta que los entregues en el acopio.</p>
       </div>
 
       <dl className="grid grid-cols-3 divide-x divide-white/10 rounded-3xl border border-white/10 bg-slate-900/70 py-4 text-center">
-        <div className="flex flex-col-reverse px-2"><dt className="text-sm leading-tight text-slate-300">envases por entregar</dt><dd className="font-display text-3xl font-extrabold text-amber-300">{count(pending)}</dd></div>
-        <div className="flex flex-col-reverse px-2"><dt className="text-sm leading-tight text-slate-300">litros para lavarlos</dt><dd className="font-display text-3xl font-extrabold text-sky-300">{num(water)}</dd></div>
-        <div className="flex flex-col-reverse px-2"><dt className="text-sm leading-tight text-slate-300">envases entregados</dt><dd className="font-display text-3xl font-extrabold text-emerald-300">{count(entries.filter((e) => e.delivered))}</dd></div>
+        <div className="flex flex-col-reverse px-2"><dt className="text-sm leading-tight text-slate-300">envases por entregar</dt><dd className="text-3xl font-extrabold text-amber-300">{count(pending)}</dd></div>
+        <div className="flex flex-col-reverse px-2"><dt className="text-sm leading-tight text-slate-300">litros para lavarlos</dt><dd className="text-3xl font-extrabold text-sky-300">{num(water)}</dd></div>
+        <div className="flex flex-col-reverse px-2"><dt className="text-sm leading-tight text-slate-300">envases entregados</dt><dd className="text-3xl font-extrabold text-emerald-300">{count(entries.filter((e) => e.delivered))}</dd></div>
       </dl>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <section className="space-y-4 rounded-3xl border border-white/10 bg-slate-900/70 p-5" aria-label="Nuevo registro">
-          <h3 className="font-display text-xl font-bold text-white">Nuevo registro</h3>
+          <h3 className="text-xl font-bold text-white">Nuevo registro</h3>
           <div className="grid grid-cols-2 gap-2">
             {([["envase", "Envases", "jugClean"], ["plastico", "Plásticos", "funda"]] as const).map(([id, label, art]) => (
               <button key={id} type="button" aria-pressed={kind === id} onClick={() => { setKind(id); setProduct((id === "envase" ? PRODUCTS : PLASTICS)[0]); }} className={`flex items-center justify-center gap-2 rounded-2xl border-2 py-2 text-base font-bold text-white cursor-pointer ${kind === id ? "border-amber-300 bg-amber-300/15" : "border-white/10 hover:border-white/30"}`}>
@@ -99,7 +99,7 @@ export default function Bitacora({ onOpenWash }: { onOpenWash: () => void }) {
             <label htmlFor="bit-cant" className="mb-2 block text-sm text-slate-300">{kind === "envase" ? "Cuántos envases" : "Kilos aproximados"}</label>
             <div className="flex gap-2">
               <button type="button" aria-label="Menos" className={round} onClick={() => setAmount(Math.max(1, amount - 1))}><Minus className="h-5 w-5" /></button>
-              <input id="bit-cant" type="number" inputMode="numeric" min={1} max={9999} value={amount} onFocus={(e) => e.target.select()} onChange={(e) => setAmount(Math.min(9999, Math.max(1, Math.round(Number(e.target.value)) || 1)))} className="h-12 min-w-0 flex-1 rounded-xl border border-white/15 bg-slate-950 text-center font-mono text-lg font-bold text-white" />
+              <input id="bit-cant" type="number" inputMode="numeric" min={1} max={9999} value={amount} onFocus={(e) => e.target.select()} onChange={(e) => setAmount(Math.min(9999, Math.max(1, Math.round(Number(e.target.value)) || 1)))} className="h-12 min-w-0 flex-1 rounded-xl border border-white/15 bg-slate-950 text-center tabular-nums text-lg font-bold text-white" />
               <button type="button" aria-label="Más" className={round} onClick={() => setAmount(Math.min(9999, amount + 1))}><Plus className="h-5 w-5" /></button>
             </div>
           </div>
@@ -113,7 +113,7 @@ export default function Bitacora({ onOpenWash }: { onOpenWash: () => void }) {
 
         <section aria-label="Registros">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="font-display text-xl font-bold text-white">Registros</h3>
+            <h3 className="text-xl font-bold text-white">Registros</h3>
             {entries.length > 0 && <button type="button" onClick={exportCsv} className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3.5 py-2.5 text-sm font-bold text-white hover:bg-white/10 cursor-pointer"><Download className="h-4 w-4" /> Descargar</button>}
           </div>
           {undo && <button type="button" onClick={() => save(undo)} className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-white/10 py-3 text-sm font-bold text-white hover:bg-white/15 cursor-pointer"><Undo2 className="h-4 w-4" /> Deshacer: recuperar el registro borrado</button>}

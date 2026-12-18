@@ -44,7 +44,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   // Plásticos (Contenedor Azul)
   {
     id: "p1",
-    name: "Botella de Agua PET",
+    name: "Botella de agua PET",
     category: "plastic",
     icon: "🥤",
     hint: "Es el plástico reciclado más famoso. ¡Busca el triángulo con el número 1!",
@@ -54,7 +54,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   },
   {
     id: "p2",
-    name: "Envase de Champú rígido",
+    name: "Envase de champú rígido",
     category: "plastic",
     icon: "🧴",
     hint: "Es muy resistente, catalogado como HDPE #2. ¡Suele transformarse en palas y toboganes!",
@@ -64,7 +64,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   },
   {
     id: "p3",
-    name: "Taparosca Plástica",
+    name: "Taparosca plástica",
     category: "plastic",
     icon: "🟡",
     hint: "Son pequeñas pero abundantes. ¡Mantenlas limpias para hacer filamentos de impresión 3D!",
@@ -74,7 +74,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   },
   {
     id: "p4",
-    name: "Vaso Plástico de Cumpleaños",
+    name: "Vaso plástico de cumpleaños",
     category: "plastic",
     icon: "🥛",
     hint: "Hecho de Polipropileno. Debe estar libre de gaseosa o restos.",
@@ -86,7 +86,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   // Vidrio (tacho blanco)
   {
     id: "g1",
-    name: "Botella de Vidrio de Gaseosa",
+    name: "Botella de vidrio de gaseosa",
     category: "glass_metal",
     icon: "🍾",
     hint: "El rey del reciclaje interminable. ¡Se puede transformar infinitamente sin perder pureza!",
@@ -96,7 +96,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   },
   {
     id: "g2",
-    name: "Frasco de Vidrio de Mermelada",
+    name: "Frasco de vidrio de mermelada",
     category: "glass_metal",
     icon: "🫙",
     hint: "Quítale la tapa metálica y dale una enjuagada ligera. Las etiquetas se disuelven solas.",
@@ -106,7 +106,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   },
   {
     id: "g3",
-    name: "Botella de Vidrio de Jugo",
+    name: "Botella de vidrio de jugo",
     category: "glass_metal",
     icon: "🧉",
     hint: "Enjuágala y quítale la tapa. Las copas y vasos no van aquí: se funden a otra temperatura.",
@@ -118,7 +118,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   // Metales (tacho blanco)
   {
     id: "m1",
-    name: "Lata de Refresco (Aluminio)",
+    name: "Lata de refresco (aluminio)",
     category: "glass_metal",
     icon: "🥫",
     hint: "Súper ligera y reciclable muchas veces. ¡A aplastarla bien!",
@@ -128,7 +128,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   },
   {
     id: "m2",
-    name: "Lata de Atún o Conservas",
+    name: "Lata de atún o conservas",
     category: "glass_metal",
     icon: "🐟",
     hint: "Hecha de hojalata y acero protector. Un imán potente la separará solita en la planta.",
@@ -138,7 +138,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   },
   {
     id: "m3",
-    name: "Lata de Aerosol vacía",
+    name: "Lata de aerosol vacía",
     category: "glass_metal",
     icon: "💨",
     hint: "Asegúrate de gastar todo su contenido antes. ¡No intentes romperla bajo ningún motivo!",
@@ -150,7 +150,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   // Papel y Cartón (Contenedor Gris)
   {
     id: "pa1",
-    name: "Caja de Cartón de Envíos",
+    name: "Caja de cartón de envíos",
     category: "paper",
     icon: "📦",
     hint: "Desármala y aplástala por completo. ¡Ocupará menos espacio en el camión de recogida!",
@@ -160,7 +160,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   },
   {
     id: "pa2",
-    name: "Periódico o Diario Viejo",
+    name: "Periódico o diario viejo",
     category: "paper",
     icon: "📰",
     hint: "Las fibras de celulosa del papel de diario pueden renacer hasta 7 veces en papel nuevo.",
@@ -180,7 +180,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   },
   {
     id: "pa4",
-    name: "Envase de Cartón Tetra Pak",
+    name: "Envase de cartón Tetra Pak",
     category: "plastic",
     icon: "🧃",
     hint: "¡Cuidado! Tiene capas de cartón, plástico y aluminio: es un envase multicapa y va con los plásticos.",
@@ -192,7 +192,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   // Orgánicos (tacho verde)
   {
     id: "o1",
-    name: "Cáscara de Plátano",
+    name: "Cáscara de plátano",
     category: "organic",
     icon: "🍌",
     hint: "Viene de una planta y puede volver al suelo como abono.",
@@ -202,7 +202,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   },
   {
     id: "o2",
-    name: "Restos de Verdura",
+    name: "Restos de verdura",
     category: "organic",
     icon: "🥬",
     hint: "Sin fundas ni etiquetas, son el ingrediente perfecto de una compostera.",
@@ -212,7 +212,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   },
   {
     id: "o3",
-    name: "Cáscara de Huevo",
+    name: "Cáscara de huevo",
     category: "organic",
     icon: "🥚",
     hint: "Es de origen biológico. ¡Tritúrala para que se integre más rápido!",
@@ -222,7 +222,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   },
   {
     id: "o4",
-    name: "Mazorca de Maíz",
+    name: "Mazorca de maíz",
     category: "organic",
     icon: "🌽",
     hint: "Es un resto de cosecha: salió del suelo y puede volver a él.",
@@ -232,7 +232,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
   },
   {
     id: "o5",
-    name: "Hojas y Ramas de Poda",
+    name: "Hojas y ramas de poda",
     category: "organic",
     icon: "🌿",
     hint: "Son material seco, ideal para equilibrar los restos húmedos de cocina.",
@@ -245,7 +245,7 @@ const RECYCLABLE_ITEMS: GameItem[] = [
 const BINS_CONFIG: { type: BinType; name: string; label: string; badge: string; bodyColor: string; lidColor: string; accentColor: string; textColor: string; borderHighlight: string }[] = [
   {
     type: "plastic",
-    name: "Tacho Azul",
+    name: "Tacho azul",
     label: "Plásticos",
     badge: "🥤 Botellas/Envases",
     bodyColor: "bg-blue-600",
@@ -256,7 +256,7 @@ const BINS_CONFIG: { type: BinType; name: string; label: string; badge: string; 
   },
   {
     type: "glass_metal",
-    name: "Tacho Blanco",
+    name: "Tacho blanco",
     label: "Vidrio y metal",
     badge: "🍾 Botellas 🥫 Latas",
     bodyColor: "bg-white",
@@ -267,7 +267,7 @@ const BINS_CONFIG: { type: BinType; name: string; label: string; badge: string; 
   },
   {
     type: "paper",
-    name: "Tacho Gris",
+    name: "Tacho gris",
     label: "Papel y cartón",
     badge: "📦 Cajas/Revistas",
     bodyColor: "bg-slate-500",
@@ -278,7 +278,7 @@ const BINS_CONFIG: { type: BinType; name: string; label: string; badge: string; 
   },
   {
     type: "organic",
-    name: "Tacho Verde",
+    name: "Tacho verde",
     label: "Orgánicos",
     badge: "🍌 Restos de comida",
     bodyColor: "bg-green-600",
@@ -647,23 +647,23 @@ export default function AmbientalitoGame() {
             <motion.span className="inline-block" animate={{ y: [0, -5, 0], rotate: [-5, 5, -5] }} transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}>🐸</motion.span>
           </div>
           <div>
-            <h3 className="text-lg font-black text-slate-900 uppercase tracking-widest font-sans flex items-center gap-1.5 leading-tight">
+            <h2 className="text-2xl font-extrabold text-slate-900 leading-tight">
               El estanque de Ambientalito
-            </h3>
-            <p className="text-xs font-bold text-slate-900 leading-tight">
-              ¡Clasifica y alimenta con residuos reciclables limpios! ♻️✨
+            </h2>
+            <p className="text-sm font-semibold text-slate-900 leading-snug mt-0.5">
+              Clasifica y alimenta con residuos limpios.
             </p>
           </div>
         </div>
 
         {/* CUTE TOP COUNTERS */}
-        <div className="flex flex-wrap justify-center items-center gap-2 z-10 w-full md:w-auto">
+        <div className="flex items-stretch gap-1.5 min-[380px]:gap-2 z-10 w-full md:w-auto">
           {/* Flame streak */}
-          <div className="bg-white border-4 border-slate-900 rounded-xl px-2.5 py-1 flex items-center gap-1 shadow-[2px_2px_0px_rgba(15,23,42,1)]">
-            <Flame className={`w-4 h-4 text-orange-500 ${streak > 0 ? "animate-bounce" : ""}`} />
+          <div className="bg-white border-4 border-slate-900 rounded-xl px-1 min-[380px]:px-1.5 sm:px-2.5 py-1 flex flex-1 items-center justify-center gap-1 shadow-[2px_2px_0px_rgba(15,23,42,1)]">
+            <Flame className={`max-[379px]:hidden w-4 h-4 text-orange-500 ${streak > 0 ? "animate-bounce" : ""}`} />
             <div>
-              <span className="block text-[7px] font-black text-slate-500 uppercase leading-none">Racha</span>
-              <span className="text-xs font-black text-slate-900 font-mono leading-none">{streak}</span>
+              <span className="block text-xs font-semibold text-slate-700 leading-none">Racha</span>
+              <span className="text-base font-extrabold text-slate-900 tabular-nums leading-tight">{streak}</span>
             </div>
           </div>
 
@@ -671,21 +671,21 @@ export default function AmbientalitoGame() {
           <motion.div 
             key={stars}
             animate={{ scale: [1, 1.2, 1], rotate: [0, 10, 0] }}
-            className="bg-yellow-50 border-4 border-slate-900 rounded-xl px-2.5 py-1 flex items-center gap-1 shadow-[2px_2px_0px_rgba(15,23,42,1)] text-slate-900"
+            className="bg-yellow-50 border-4 border-slate-900 rounded-xl px-1 min-[380px]:px-1.5 sm:px-2.5 py-1 flex flex-1 items-center justify-center gap-1 shadow-[2px_2px_0px_rgba(15,23,42,1)] text-slate-900"
           >
-            <Star className="w-4 h-4 fill-yellow-400 text-yellow-600 animate-pulse" />
+            <Star className="max-[379px]:hidden w-4 h-4 fill-yellow-400 text-yellow-600 animate-pulse" />
             <div>
-              <span className="block text-[7px] font-black text-slate-500 uppercase leading-none">Estrellas</span>
-              <span className="text-xs font-black font-mono leading-none">{stars}</span>
+              <span className="block text-xs font-semibold text-slate-700 leading-none">Estrellas</span>
+              <span className="text-base font-extrabold tabular-nums leading-tight">{stars}</span>
             </div>
           </motion.div>
 
           {/* High score crown */}
-          <div className="bg-pink-100 border-4 border-slate-900 rounded-xl px-2.5 py-1 flex items-center gap-1 shadow-[2px_2px_0px_rgba(15,23,42,1)]">
-            <Trophy className="w-4 h-4 text-pink-500" />
+          <div className="bg-pink-100 border-4 border-slate-900 rounded-xl px-1 min-[380px]:px-1.5 sm:px-2.5 py-1 flex flex-1 items-center justify-center gap-1 shadow-[2px_2px_0px_rgba(15,23,42,1)]">
+            <Trophy className="max-[379px]:hidden w-4 h-4 text-pink-500" />
             <div>
-              <span className="block text-[7px] font-black text-slate-500 uppercase leading-none">Máximo</span>
-              <span className="text-xs font-black text-pink-700 font-mono leading-none">{highScore}</span>
+              <span className="block text-xs font-semibold text-slate-700 leading-none">Máximo</span>
+              <span className="text-base font-extrabold text-pink-700 tabular-nums leading-tight">{highScore}</span>
             </div>
           </div>
 
@@ -696,7 +696,8 @@ export default function AmbientalitoGame() {
               playPouSound("click", !muted);
             }}
             type="button"
-            className="w-9 h-9 rounded-xl bg-white border-4 border-slate-900 flex items-center justify-center hover:bg-slate-100 shadow-[2px_2px_0px_rgba(15,23,42,1)] active:translate-x-0.5 active:translate-y-0.5"
+            aria-label={muted ? "Activar sonido" : "Silenciar"}
+            className="w-9 min-[380px]:w-11 shrink-0 rounded-xl bg-white border-4 border-slate-900 flex items-center justify-center hover:bg-slate-100 shadow-[2px_2px_0px_rgba(15,23,42,1)] active:translate-x-0.5 active:translate-y-0.5"
           >
             {muted ? <VolumeX className="w-4 h-4 text-red-500" /> : <Volume2 className="w-4 h-4 text-slate-700" />}
           </button>
@@ -711,10 +712,10 @@ export default function AmbientalitoGame() {
             setActiveGameTab("game");
           }}
           type="button"
-          className={`flex-1 py-1.5 text-[10.5px] font-black uppercase tracking-wider rounded-xl border-2 transition-all ${
+          className={`flex-1 py-2.5 text-xs min-[380px]:text-sm font-bold whitespace-nowrap rounded-xl border-2 transition-all ${
             activeTab === "game" 
               ? "bg-emerald-500 border-slate-900 text-white shadow-[2px_2px_0px_rgba(0,0,0,1)]" 
-              : "border-transparent text-slate-400 hover:text-slate-200"
+              : "border-transparent text-slate-300 hover:text-white"
           }`}
         >
           🎮 Alimentar
@@ -725,10 +726,10 @@ export default function AmbientalitoGame() {
             setActiveGameTab("workshop");
           }}
           type="button"
-          className={`flex-1 py-1.5 text-[10.5px] font-black uppercase tracking-wider rounded-xl border-2 transition-all ${
+          className={`flex-1 py-2.5 text-xs min-[380px]:text-sm font-bold whitespace-nowrap rounded-xl border-2 transition-all ${
             activeTab === "workshop" 
               ? "bg-amber-500 border-slate-900 text-white shadow-[2px_2px_0px_rgba(0,0,0,1)]" 
-              : "border-transparent text-slate-400 hover:text-slate-200"
+              : "border-transparent text-slate-300 hover:text-white"
           }`}
         >
           🔧 Taller Eco
@@ -739,10 +740,10 @@ export default function AmbientalitoGame() {
             setActiveGameTab("knowledge");
           }}
           type="button"
-          className={`flex-1 py-1.5 text-[10.5px] font-black uppercase tracking-wider rounded-xl border-2 transition-all ${
+          className={`flex-1 py-2.5 text-xs min-[380px]:text-sm font-bold whitespace-nowrap rounded-xl border-2 transition-all ${
             activeTab === "knowledge" 
               ? "bg-emerald-500 border-slate-900 text-white shadow-[2px_2px_0px_rgba(0,0,0,1)]" 
-              : "border-transparent text-slate-400 hover:text-slate-200"
+              : "border-transparent text-slate-300 hover:text-white"
           }`}
         >
           📖 Recetario
@@ -766,9 +767,9 @@ export default function AmbientalitoGame() {
             <div className="w-full flex justify-between items-center z-10 mb-2 gap-2">
               {/* Water purity indicator bar */}
               <div className="flex-1 bg-white/95 border-2 border-slate-900 rounded-xl px-2 py-0.5 flex flex-col gap-0.5 shadow-[2px_2px_0px_rgba(15,23,42,1)]">
-                <div className="flex justify-between items-center text-[7px] font-black text-slate-800">
-                  <span className="truncate">🌊 PUREZA DEL AGUA</span>
-                  <span className="font-mono text-emerald-700 font-extrabold">{environmentPurity}%</span>
+                <div className="flex justify-between items-center text-xs font-extrabold text-slate-800">
+                  <span className="truncate">Pureza del agua</span>
+                  <span className="tabular-nums text-emerald-700 font-extrabold">{environmentPurity}%</span>
                 </div>
                 <div className="h-2 w-full bg-slate-200 border border-slate-900 rounded-full overflow-hidden">
                   <motion.div 
@@ -789,7 +790,7 @@ export default function AmbientalitoGame() {
 
             {/* Status explanation label */}
             <div className="z-10 w-full mb-3 text-center">
-              <span className={`text-[10px] px-3 py-1 rounded-full border-2 border-slate-900 bg-white/90 shadow-[2px_2px_0px_rgba(15,23,42,1)] font-black ${pondMessage.color}`}>
+              <span className={`inline-block text-sm leading-snug px-3 py-1 rounded-2xl border-2 border-slate-900 bg-white/90 shadow-[2px_2px_0px_rgba(15,23,42,1)] font-extrabold ${pondMessage.color}`}>
                 {pondMessage.text}
               </span>
             </div>
@@ -804,7 +805,7 @@ export default function AmbientalitoGame() {
                     initial={{ y: 10, scale: 0, opacity: 0 }}
                     animate={{ y: -60, scale: [0, 1.4, 1], opacity: [0, 1, 1, 0] }}
                     transition={{ duration: 1.5 }}
-                    className="absolute top-[38%] z-40 text-3xl font-black text-yellow-300 drop-shadow-[0_3px_0_rgba(15,23,42,1)] pointer-events-none"
+                    className="absolute top-[38%] z-40 text-3xl font-extrabold text-yellow-300 drop-shadow-[0_3px_0_rgba(15,23,42,1)] pointer-events-none"
                   >
                     +1 ⭐
                   </motion.span>
@@ -829,10 +830,7 @@ export default function AmbientalitoGame() {
             <div className="w-full bg-white border-4 border-slate-900 rounded-2xl p-3 relative shadow-[3px_3px_0px_rgba(15,23,42,1)] z-10 mb-2">
               <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-5 h-5 bg-white border-t-4 border-l-4 border-slate-900 rotate-45" />
               <div className="text-center">
-                <span className="text-[8px] font-black text-slate-400 block uppercase tracking-wider mb-0.5">
-                  La ranita dice:
-                </span>
-                <p className="text-xs font-bold text-slate-900 leading-tight">
+                                <p className="text-sm font-semibold text-slate-900 leading-snug">
                   <motion.span key={currentState === "sad_error" ? "mal" : currentState === "eating" ? "come" : currentItem?.id} className="inline-block" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
                     {currentState === "sad_error"
                       ? "Ese tacho no era. ¡Lee la pista y prueba con el siguiente!"
@@ -850,7 +848,7 @@ export default function AmbientalitoGame() {
             <div className="absolute inset-0 bg-[#e67e22]/5 bg-[size:8px_8px] pointer-events-none" />
 
             {showTutorial && (
-              <div className="mb-4 p-3 bg-yellow-200 border-4 border-slate-900 rounded-2xl font-bold text-[11px] text-slate-800 space-y-1 relative shadow-[3px_3px_0px_rgba(15,23,42,1)] z-10">
+              <div className="mb-4 p-3 bg-yellow-200 border-4 border-slate-900 rounded-2xl font-semibold text-sm text-slate-800 space-y-1 relative shadow-[3px_3px_0px_rgba(15,23,42,1)] z-10">
                 <button 
                   onClick={() => {
                     playPouSound("click", muted);
@@ -858,15 +856,15 @@ export default function AmbientalitoGame() {
                     localStorage.setItem("ambientalito_tutorial_visto", "si");
                   }}
                   type="button"
-                  className="absolute top-1 right-2 text-slate-600 hover:text-slate-950 font-black text-xs cursor-pointer"
+                  className="absolute top-1 right-2 text-slate-600 hover:text-slate-950 font-extrabold text-xs cursor-pointer"
                 >
                   ✕
                 </button>
-                <p className="font-black text-slate-900 uppercase tracking-wider flex items-center gap-1 leading-none">
-                  🌻 ¡A reciclar en los Tachos de Basura!
+                <p className="pr-6 text-base font-bold text-slate-900 leading-tight">
+                  Cómo se juega
                 </p>
                 <p className="font-semibold text-slate-750">
-                  Arrastra el residuo con tu <strong className="text-emerald-700">dedo/mouse</strong> directo a la boca de la ranita o al <strong className="text-blue-700">tacho de basura correspondiente</strong>. ¡También puedes pulsar el tacho directamente!
+                  Arrastra el residuo a su tacho o toca el tacho. La ranita también lo puede recibir.
                 </p>
               </div>
             )}
@@ -874,10 +872,10 @@ export default function AmbientalitoGame() {
             {/* WOODEN SHELF CURRENT ITEM */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[9px] font-black text-slate-900 uppercase tracking-widest flex items-center gap-1 leading-none">
-                  🍩 Mesa de Residuos
+                <span className="text-base font-bold text-slate-900 leading-none">
+                  ¿Dónde va?
                 </span>
-                <span className="text-[9px] font-black text-slate-900 bg-white border-2 border-slate-900 py-0.5 px-2 rounded-md shadow-[1px_1px_0px_rgba(0,0,0,1)] leading-none">
+                <span className="text-xs font-extrabold text-slate-900 bg-white border-2 border-slate-900 py-0.5 px-2 rounded-md shadow-[1px_1px_0px_rgba(0,0,0,1)] leading-none">
                   {currentItemIndex + 1} de {shuffledItems.length}
                 </span>
               </div>
@@ -904,8 +902,8 @@ export default function AmbientalitoGame() {
                   }`}
                 >
                   {!feedback && !busy && (
-                    <div className="absolute top-2 right-2 px-1.5 py-0.5 bg-yellow-100 border-2 border-slate-900 rounded text-[7px] font-black text-slate-800 uppercase tracking-wider animate-pulse flex items-center gap-1">
-                      <span>🍕 Arrastra al tacho</span>
+                    <div className="max-[379px]:hidden absolute top-2 right-2 px-1.5 py-0.5 bg-yellow-100 border-2 border-slate-900 rounded text-xs font-extrabold text-slate-800 animate-pulse flex items-center gap-1">
+                      <span>Arrástralo</span>
                     </div>
                   )}
 
@@ -922,7 +920,7 @@ export default function AmbientalitoGame() {
 
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-1 mb-0.5">
-                        <span className={`text-[7px] font-black uppercase border-2 border-slate-900 px-1 rounded ${
+                        <span className={`text-xs font-extrabold border-2 border-slate-900 px-1 rounded ${
                           currentItem?.difficulty === "Fácil" 
                             ? "bg-emerald-300 text-slate-900"
                             : currentItem?.difficulty === "Medio"
@@ -931,12 +929,12 @@ export default function AmbientalitoGame() {
                         }`}>
                           {currentItem?.difficulty}
                         </span>
-                        <span className="text-[8px] font-bold text-slate-850 leading-none truncate">
-                          ⏳ {currentItem?.degradation}
+                        <span className="text-xs font-semibold text-slate-700 leading-none truncate">
+                          {currentItem?.degradation}
                         </span>
                       </div>
 
-                      <h4 className="text-xs font-black text-slate-950 truncate leading-tight">
+                      <h4 className="text-base font-bold text-slate-950 leading-tight">
                         {currentItem?.name}
                       </h4>
                     </div>
@@ -954,10 +952,10 @@ export default function AmbientalitoGame() {
                       }`}>
                         {feedback.isCorrect ? <span className="text-sm shrink-0">🟢</span> : <span className="text-sm shrink-0">❌</span>}
                         <div>
-                          <strong className="block text-[8px] uppercase font-black tracking-widest text-slate-950 mb-0.5">
+                          <strong className="block text-base font-bold text-slate-950 leading-tight mb-0.5">
                             {feedback.isCorrect ? "¡Logrado!" : "Sigue practicando"}
                           </strong>
-                          <p className="text-[10px] font-bold leading-tight text-slate-950">{feedback.message}</p>
+                          <p className="text-sm font-semibold leading-snug text-slate-950">{feedback.message}</p>
                         </div>
                       </div>
 
@@ -965,8 +963,8 @@ export default function AmbientalitoGame() {
                       <div className="bg-white border-2 border-slate-900 rounded-xl p-2.5 text-xs text-slate-900 leading-relaxed flex gap-2">
                         <Lightbulb className="w-4 h-4 text-amber-500 shrink-0 mt-0.5 animate-bounce" />
                         <div>
-                          <strong className="text-slate-950 font-black text-[9px] block uppercase tracking-wider mb-0.5">📚 ¿Sabías que?</strong>
-                          <p className="text-[10px] font-medium leading-normal text-slate-900">{feedback.item?.funFact}</p>
+                          <strong className="text-slate-950 font-bold text-sm block mb-0.5">¿Sabías que…?</strong>
+                          <p className="text-sm font-normal leading-snug text-slate-900">{feedback.item?.funFact}</p>
                         </div>
                       </div>
 
@@ -978,9 +976,9 @@ export default function AmbientalitoGame() {
                             nextQuestion();
                           }}
                           type="button"
-                          className="bg-yellow-400 hover:bg-yellow-300 border-4 border-slate-900 text-slate-950 font-black text-[10px] py-1.5 px-3 rounded-xl flex items-center gap-1 shadow-[2px_2px_0px_rgba(15,23,42,1)] active:translate-x-0.5 active:translate-y-0.5 font-sans cursor-pointer uppercase tracking-wider"
+                          className="bg-yellow-400 hover:bg-yellow-300 border-4 border-slate-900 text-slate-950 font-bold text-base py-2.5 px-4 rounded-xl flex items-center gap-1 shadow-[2px_2px_0px_rgba(15,23,42,1)] active:translate-x-0.5 active:translate-y-0.5 cursor-pointer"
                         >
-                          <span>Siguiente Plato</span>
+                          <span>Siguiente</span>
                           <ChevronRight className="w-3.5 h-3.5 text-slate-950 stroke-[3]" />
                         </button>
                       </div>
@@ -992,12 +990,8 @@ export default function AmbientalitoGame() {
 
             {/* TACHOS DE BASURA RECYCLING CONTAINERS ZONE */}
             <div className="mt-3 md:mt-5 space-y-2 md:space-y-3">
-              <span className="text-[8px] font-black uppercase tracking-widest text-slate-400 block leading-none">
-                🥫 Tachos de basura receptores:
-              </span>
-
-              {/* Tacho grid: 2x2. Perfect and ultra compact on cell phones! */}
-              <div className="grid grid-cols-4 md:grid-cols-2 gap-2 md:gap-3">
+                            {/* Tacho grid: 2x2. Perfect and ultra compact on cell phones! */}
+              <div className="grid grid-cols-2 min-[380px]:grid-cols-4 md:grid-cols-2 gap-2 md:gap-3">
                 {BINS_CONFIG.map((bin) => {
                   const isOver = draggedOverBin === bin.type;
                   const isDisabled = busy;
@@ -1027,17 +1021,17 @@ export default function AmbientalitoGame() {
 
                       {/* Secondary textual label beneath the bin illustration */}
                       <div className="mt-2 text-center w-full">
-                        <span className="text-[10px] font-black text-slate-800 block tracking-tight leading-tight">
+                        <span className="text-xs font-semibold tracking-tight text-slate-900 block leading-tight">
                           {bin.label}
                         </span>
-                        <span className="text-[8px] font-bold text-slate-500 block leading-tight mt-0.5">
+                        <span className="sr-only md:not-sr-only md:block md:text-xs md:text-slate-600">
                           {bin.name}
                         </span>
                       </div>
 
                       {/* Inside Magnet Indicator Drop feedback overlay text */}
                       {isOver && (
-                        <div className="absolute inset-x-1 bottom-1 bg-emerald-500 border border-slate-900 py-0.5 rounded-lg text-[8px] font-black uppercase text-white animate-pulse">
+                        <div className="absolute inset-x-1 bottom-1 bg-emerald-500 border border-slate-900 py-0.5 rounded-lg text-xs font-extrabold text-white animate-pulse">
                           🟢 Soltar
                         </div>
                       )}
@@ -1048,7 +1042,7 @@ export default function AmbientalitoGame() {
             </div>
 
             {/* Footer scorecard inside desk */}
-            <div className="pt-3 mt-3 border-t-2 border-dashed border-slate-900/40 flex justify-between items-center text-[10px] font-black text-slate-800">
+            <div className="pt-3 mt-3 border-t-2 border-dashed border-slate-900/40 flex justify-between items-center text-sm font-semibold text-slate-800">
               <span className="flex items-center gap-1 leading-none">
                 <Award className="w-3.5 h-3.5 text-slate-900" />
                 <span>Precisión: </span>
@@ -1065,7 +1059,7 @@ export default function AmbientalitoGame() {
                   shuffleNewGame();
                 }}
                 type="button"
-                className="bg-white border-2 border-slate-900 py-1 px-2 rounded-lg text-[8px] font-black uppercase hover:bg-slate-50 cursor-pointer shadow-[1.5px_1.5px_0px_rgba(15,23,42,1)] active:translate-x-0.5 active:translate-y-0.5 leading-none flex items-center gap-1 font-sans"
+                className="bg-white border-2 border-slate-900 py-2 px-3 rounded-lg text-sm font-bold hover:bg-slate-50 cursor-pointer shadow-[1.5px_1.5px_0px_rgba(15,23,42,1)] active:translate-x-0.5 active:translate-y-0.5 leading-none flex items-center gap-1"
               >
                 <RotateCcw className="w-3 h-3 stroke-[3]" />
                 <span>Reiniciar</span>
@@ -1085,11 +1079,11 @@ export default function AmbientalitoGame() {
           <div className="absolute inset-0 bg-[#e67e22]/5 bg-[size:8px_8px] pointer-events-none" />
 
           <div className="text-center max-w-xl mx-auto space-y-1 relative z-10">
-            <h4 className="text-base font-black text-slate-900 uppercase tracking-wide">
-              📖 Guía de residuos de la ranita
-            </h4>
-            <p className="text-[11px] font-bold text-slate-700 leading-relaxed">
-              Descubre qué golosinas secas le encantan a Ambientalito y cómo fabrican materiales totalmente nuevos. Recuerda que no aceptamos restos orgánicos con líquidos, pues dañan el sistema.
+            <h3 className="text-xl font-bold text-slate-900">
+              Guía de residuos
+            </h3>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              A qué tacho va cada residuo y cuánto tarda en degradarse. Entrégalos limpios y secos.
             </p>
           </div>
 
@@ -1101,30 +1095,25 @@ export default function AmbientalitoGame() {
                 <div key={bin.type} className="bg-white border-4 border-slate-900 rounded-2xl p-4 space-y-3 shadow-[3px_3px_0px_rgba(15,23,42,1)]">
                   <div className="flex items-center justify-between border-b-2 border-dashed border-slate-900 pb-1.5">
                     <div>
-                      <span className="text-[7.5px] font-black text-slate-400 uppercase tracking-widest">{bin.name}</span>
-                      <h5 className="text-xs font-black text-slate-900 uppercase tracking-wider">{bin.label}</h5>
+                      <h4 className="text-lg font-bold leading-tight text-slate-900">{bin.label}</h4>
+                      <span className="text-sm text-slate-600">{bin.name}</span>
                     </div>
                     <span className="text-2xl bg-yellow-50 border-2 border-slate-900 p-1 rounded-xl block shadow-[1px_1px_0px_rgba(0,0,0,1)]">
                       {BIN_ICONS[bin.type]}
                     </span>
                   </div>
 
-                  <p className="text-[10px] font-semibold text-slate-700 leading-tight">
-                    Recetas sólidas limpias perfectas para fundición ecológica o co-procesado sin moho.
-                  </p>
-
                   <div className="space-y-1.5 mt-2">
-                    <span className="text-[7.5px] font-black uppercase text-slate-400 tracking-wider block">Menú Favorito:</span>
                     <div className="space-y-1.5">
                       {matchedItems.map(item => (
-                        <div key={item.id} className="p-2 bg-yellow-50/50 border-2 border-slate-900 rounded-xl text-[10px] font-bold text-slate-800 flex items-start gap-2">
+                        <div key={item.id} className="p-2 bg-yellow-50/50 border-2 border-slate-900 rounded-xl text-sm text-slate-800 flex items-start gap-2.5">
                           <span className="text-lg bg-white w-6.5 h-6.5 rounded-lg border border-slate-950 flex items-center justify-center shrink-0 shadow-[1px_1px_0px_rgba(0,0,0,1)]">
                             {item.icon}
                           </span>
                           <div>
-                            <span className="font-extrabold text-slate-950 block">{item.name}</span>
-                            <span className="text-[8.5px] font-semibold text-slate-500 block leading-tight">
-                              Ciclo: {item.degradation}. {item.hint}
+                            <span className="font-bold leading-tight text-slate-950 block">{item.name}</span>
+                            <span className="text-sm text-slate-700 block leading-snug mt-0.5">
+                              {item.degradation}. {item.hint}
                             </span>
                           </div>
                         </div>
@@ -1139,11 +1128,11 @@ export default function AmbientalitoGame() {
       )}
 
       {/* FOOTER GENERAL RULES BADGE */}
-      <div className="p-3.5 bg-lime-50 border-4 border-slate-900 rounded-2xl flex items-start gap-2.5 text-slate-800 text-[10.5px] leading-relaxed shadow-[3px_3px_0px_rgba(15,23,42,1)]">
+      <div className="p-3.5 bg-lime-50 border-4 border-slate-900 rounded-2xl flex items-start gap-2.5 text-slate-800 text-sm leading-relaxed shadow-[3px_3px_0px_rgba(15,23,42,1)]">
         <span className="text-xl mt-0.5 shrink-0 select-none">💡</span>
         <div>
-          <strong className="text-slate-900 font-black uppercase tracking-wider block mb-0.5 leading-none">Cuidado Alimentario Sanitario</strong>
-          Entrega los envases limpios y secos: los restos de comida y la humedad pueden dañar el papel y los demás materiales. ¡Ayuda a la ranita a conservar su estanque! 🐸🌻
+          <strong className="text-slate-900 text-base font-bold block mb-0.5 leading-tight">Limpios y secos</strong>
+          Entrega los envases limpios y secos: los restos de comida y la humedad pueden dañar el papel y los demás materiales. 
         </div>
       </div>
 

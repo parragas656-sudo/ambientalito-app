@@ -134,7 +134,7 @@ interface WorkshopItem {
 const WORKSHOP_ITEMS: WorkshopItem[] = [
   {
     id: "pet_bottle",
-    name: "Refresco Pepito (Botella plástico PET)",
+    name: "Refresco Pepito (botella PET)",
     icon: "🥤",
     category: "plastic",
     binColor: "bg-blue-500",
@@ -180,7 +180,7 @@ const WORKSHOP_ITEMS: WorkshopItem[] = [
   },
   {
     id: "glass_beer",
-    name: "Mermelada Lupita (Frasco de Vidrio)",
+    name: "Mermelada Lupita (frasco de vidrio)",
     icon: "🍾",
     category: "glass",
     binColor: "bg-white text-slate-900!",
@@ -220,7 +220,7 @@ const WORKSHOP_ITEMS: WorkshopItem[] = [
   },
   {
     id: "tin_can",
-    name: "Manolo la Conserva (Lata metálica)",
+    name: "Manolo la Conserva (lata metálica)",
     icon: "🥫",
     category: "metal",
     binColor: "bg-white text-slate-900!",
@@ -423,16 +423,13 @@ export default function RecyclingWorkshop({
       <div className="absolute inset-0 bg-[#e67e22]/5 bg-[size:8px_8px] pointer-events-none z-0" />
 
       {/* TOP INSTRUCTION BAR */}
-      <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-4 border-b-2 border-dashed border-slate-900">
+      <div className="relative z-10 flex justify-between items-center gap-4 pb-4 border-b-2 border-dashed border-slate-900">
         <div>
-          <span className="text-[9px] font-black text-rose-800 bg-rose-100 border-2 border-slate-900 px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-[1.5px_1.5px_0px_rgba(15,23,42,1)] inline-block mb-1">
-            🔧 TALLER DE ECO-PREPARACIÓN
-          </span>
-          <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest font-sans leading-tight">
-            ¿Cómo debemos reciclar correctamente?
+          <h3 className="text-xl font-bold text-slate-900 leading-tight">
+            Prepara el envase
           </h3>
-          <p className="text-[10px] font-bold text-slate-600">
-            Aprende a lavar, compactar, tapar y clasificar restos para proteger la laguna de Ambientalito. 🐸✨
+          <p className="text-sm text-slate-700 mt-0.5">
+            Lávalo, aplástalo y llévalo a su tacho.
           </p>
         </div>
 
@@ -445,7 +442,8 @@ export default function RecyclingWorkshop({
             playSynthSound("click", nextMute);
           }}
           type="button"
-          className="w-8 h-8 rounded-xl bg-white border-2 border-slate-900 flex items-center justify-center hover:bg-slate-50 shadow-[1.5px_1.5px_0px_rgba(15,23,42,1)] active:translate-x-0.5 active:translate-y-0.5 self-end md:self-auto"
+          aria-label={muted ? "Activar sonido" : "Silenciar"}
+          className="w-11 h-11 shrink-0 rounded-xl bg-white border-2 border-slate-900 flex items-center justify-center hover:bg-slate-50 shadow-[1.5px_1.5px_0px_rgba(15,23,42,1)] active:translate-x-0.5 active:translate-y-0.5"
         >
           {muted ? <VolumeX className="w-3.5 h-3.5 text-red-500" /> : <Volume2 className="w-3.5 h-3.5 text-slate-700" />}
         </button>
@@ -453,8 +451,8 @@ export default function RecyclingWorkshop({
 
       {/* CHOOSE MATERIAL SHELF */}
       <div className="relative z-10 space-y-2">
-        <span className="text-[8px] font-black text-slate-400 block uppercase tracking-wider">
-          Selecciona un residuo sucio para preparar en la mesa de laboratorio:
+        <span className="text-sm font-semibold text-slate-900 block">
+          Elige un envase
         </span>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {WORKSHOP_ITEMS.map((item, idx) => {
@@ -474,11 +472,11 @@ export default function RecyclingWorkshop({
                   {item.icon}
                 </span>
                 <div className="min-w-0">
-                  <h4 className="text-[11px] font-black text-slate-900 truncate leading-tight">
+                  <h4 className="text-base font-bold text-slate-900 leading-tight">
                     {item.name}
                   </h4>
-                  <span className="text-[8px] font-semibold text-slate-500">
-                    Clase: {item.category === "plastic" ? "Plástico" : item.category === "glass" ? "Vidrio" : "Metal"}
+                  <span className="text-sm text-slate-700">
+                    {item.category === "plastic" ? "Plástico" : item.category === "glass" ? "Vidrio" : "Metal"}
                   </span>
                 </div>
               </button>
@@ -522,7 +520,7 @@ export default function RecyclingWorkshop({
               <div className="w-16 h-2 bg-slate-200 rounded-full overflow-hidden">
                 <motion.div className="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full" initial={false} animate={{ width: `${cleanPercent}%` }} transition={{ duration: 0.2 }} />
               </div>
-              <span className="text-[10px] font-black text-slate-800 tabular-nums">{cleanPercent}%</span>
+              <span className="text-xs font-extrabold text-slate-800 tabular-nums">{cleanPercent}%</span>
             </div>
           </div>
 
@@ -543,16 +541,16 @@ export default function RecyclingWorkshop({
               <Confetti count={44} spread={200} />
               <div className="relative flex items-center justify-center gap-3 mb-3 text-5xl">
                 <motion.span initial={{ scale: 0, rotate: -120 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 170, damping: 11 }}>{selectedItem.icon}</motion.span>
-                <motion.span className="text-3xl text-white font-black" initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 }}>➜</motion.span>
+                <motion.span className="text-3xl text-white font-extrabold" initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 }}>➜</motion.span>
                 <motion.span className="text-6xl" initial={{ scale: 0 }} animate={{ scale: [0, 1.4, 1] }} transition={{ delay: 0.6, duration: 0.55 }}>{REBORN[selectedItem.id].icon}</motion.span>
               </div>
-              <h4 className="relative text-lg font-black text-white leading-tight">¡Listo para reciclar!</h4>
-              <p className="relative text-xs font-semibold text-emerald-50 max-w-[230px] leading-relaxed mt-1">
+              <h4 className="relative text-2xl font-extrabold text-white leading-tight">¡Listo para reciclar!</h4>
+              <p className="relative text-sm text-emerald-50 max-w-[250px] leading-relaxed mt-1">
                 {REBORN[selectedItem.id].text}
               </p>
               <div className="relative flex gap-2 my-3">
-                {["⭐ +25 estrellas", "🌊 +15 % pureza"].map((t, i) => (
-                  <motion.span key={t} initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.85 + i * 0.15, type: "spring", stiffness: 260, damping: 14 }} className="text-[11px] font-black text-slate-900 bg-yellow-300 border-2 border-slate-900 px-3 py-1.5 rounded-full shadow-[2px_2px_0px_rgba(15,23,42,1)]">
+                {["+25 estrellas", "+15 % pureza"].map((t, i) => (
+                  <motion.span key={t} initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.85 + i * 0.15, type: "spring", stiffness: 260, damping: 14 }} className="text-sm font-bold text-slate-900 bg-yellow-300 border-2 border-slate-900 px-3 py-1.5 rounded-full shadow-[2px_2px_0px_rgba(15,23,42,1)]">
                     {t}
                   </motion.span>
                 ))}
@@ -561,14 +559,14 @@ export default function RecyclingWorkshop({
                 <button
                   onClick={resetItem}
                   type="button"
-                  className="flex-1 py-2.5 px-2.5 bg-slate-800 text-white rounded-xl border-2 border-slate-900 text-[11px] font-bold uppercase hover:bg-slate-650 cursor-pointer shadow-[1.5px_1.5px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 leading-none"
+                  className="flex-1 py-2.5 px-2.5 bg-slate-800 text-white rounded-xl border-2 border-slate-900 text-sm font-bold hover:bg-slate-650 cursor-pointer shadow-[1.5px_1.5px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 leading-none"
                 >
-                  Nuevo Intento
+                  Repetir
                 </button>
                 <button
                   onClick={() => handleItemSelect((activeItemIndex + 1) % WORKSHOP_ITEMS.length)}
                   type="button"
-                  className="flex-1 py-2.5 px-2.5 bg-yellow-400 text-slate-900 rounded-xl border-2 border-slate-900 text-[11px] font-black uppercase hover:bg-yellow-350 cursor-pointer shadow-[1.5px_1.5px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 leading-none"
+                  className="flex-1 py-2.5 px-2.5 bg-yellow-400 text-slate-900 rounded-xl border-2 border-slate-900 text-sm font-bold hover:bg-yellow-350 cursor-pointer shadow-[1.5px_1.5px_0px_rgba(0,0,0,1)] active:translate-x-0.5 active:translate-y-0.5 leading-none"
                 >
                   Siguiente envase
                 </button>
@@ -582,17 +580,9 @@ export default function RecyclingWorkshop({
           
           {/* STEP HEADER */}
           <div className="bg-white border-4 border-slate-900 rounded-2xl p-4 shadow-[3px_3px_0px_rgba(15,23,42,1)] space-y-1">
-            <div className="flex justify-between items-center">
-              <span className="text-[8px] font-black uppercase tracking-widest text-[#e67e22]">
-                PASO {stepToUse + 1} DE {selectedItem.steps.length}
-              </span>
-              <span className="text-xs font-black text-slate-900 uppercase">
-                {currentStep.title}
-              </span>
-            </div>
-            <h4 className="text-xs font-extrabold text-slate-900 leading-snug">
-              {currentStep.instruction}
-            </h4>
+            <p className="text-sm font-semibold text-orange-700">Paso {stepToUse + 1} de {selectedItem.steps.length}</p>
+            <h4 className="text-lg font-bold text-slate-900 leading-tight">{currentStep.title.replace(/^Paso \d+:\s*/i, "")}</h4>
+            <p className="text-sm text-slate-800 leading-relaxed">{currentStep.instruction}</p>
           </div>
 
           {/* INTERACTIVE CONTROLS CENTER PANEL */}
@@ -607,19 +597,19 @@ export default function RecyclingWorkshop({
               >
                 <div className="bg-emerald-500 border-2 border-slate-900 p-2.5 rounded-2xl inline-flex items-center gap-2 shadow-[2px_2px_0px_rgba(0,0,0,1)] text-white select-none">
                   <CheckCircle2 className="w-5 h-5" />
-                  <span className="text-[10px] font-black uppercase tracking-wider">¡PASO COMPLETADO CON ÉXITO!</span>
+                  <span className="text-base font-bold">¡Paso completado!</span>
                 </div>
 
                 <div className="bg-white border-2 border-slate-900 p-3 rounded-xl text-left shadow-[2px_2px_0px_rgba(15,23,42,1)]">
-                  <p className="text-[10.5px] font-medium text-slate-800 leading-relaxed">
-                    💡 <strong>Consejo:</strong> {feedbackMsg}
+                  <p className="text-sm text-slate-800 leading-relaxed">
+                    {feedbackMsg}
                   </p>
                 </div>
 
                 <button
                   onClick={handleNextStep}
                   type="button"
-                  className="w-full py-2.5 bg-[#e67e22] text-white border-4 border-slate-900 rounded-xl text-xs font-black uppercase tracking-wider hover:bg-[#d35400] transition-colors shadow-[3px_3px_0px_rgba(15,23,42,1)] active:translate-x-0.5 active:translate-y-0.5 flex items-center justify-center gap-1 cursor-pointer"
+                  className="w-full py-2.5 bg-[#e67e22] text-white border-4 border-slate-900 rounded-xl text-base font-bold hover:bg-[#d35400] transition-colors shadow-[3px_3px_0px_rgba(15,23,42,1)] active:translate-x-0.5 active:translate-y-0.5 flex items-center justify-center gap-1 cursor-pointer"
                 >
                   <span>Siguiente paso</span>
                   <ArrowRight className="w-4 h-4 stroke-[3]" />
@@ -627,7 +617,7 @@ export default function RecyclingWorkshop({
               </motion.div>
             ) : (
               <div className="w-full flex flex-col items-center gap-3 relative z-10 text-center">
-                <p className="text-xs font-bold text-slate-700 leading-snug">{ACTION_UI[currentStep.actionType].hint}</p>
+                <p className="text-sm font-semibold text-slate-800 leading-snug">{ACTION_UI[currentStep.actionType].hint}</p>
 
                 {currentStep.actionType === "crush" && (
                   <div className="flex gap-1.5" aria-label={`${crushClicks} de 5 golpes`}>
@@ -652,14 +642,14 @@ export default function RecyclingWorkshop({
                   >
                     <motion.span className="absolute inset-x-0 bottom-0 bg-sky-700/50" initial={false} animate={{ height: `${cleanPercent}%` }} transition={{ duration: 0.2 }} />
                     <Droplet className="relative w-9 h-9 text-white fill-white" />
-                    <span className="relative text-xs font-black text-slate-950 mt-1">{isRinsing ? "Lavando…" : "Mantén aquí"}</span>
+                    <span className="relative text-sm font-bold text-slate-950 mt-1">{isRinsing ? "Lavando…" : "Mantén aquí"}</span>
                   </motion.button>
                 ) : (
                   <motion.button
                     whileTap={{ scale: 0.92 }}
                     onClick={performAction}
                     type="button"
-                    className={`py-3.5 px-7 border-4 border-slate-900 rounded-2xl text-sm font-black cursor-pointer shadow-[3px_3px_0px_rgba(15,23,42,1)] ${currentStep.actionType === "sort" ? selectedItem.binColor + (selectedItem.category === "plastic" ? " text-white" : "") : "bg-yellow-400 text-slate-900"}`}
+                    className={`py-3.5 px-7 border-4 border-slate-900 rounded-2xl text-base font-bold cursor-pointer shadow-[3px_3px_0px_rgba(15,23,42,1)] ${currentStep.actionType === "sort" ? selectedItem.binColor + (selectedItem.category === "plastic" ? " text-white" : "") : "bg-yellow-400 text-slate-900"}`}
                   >
                     {currentStep.actionType === "sort" ? `Depositar en el ${selectedItem.binName.toLowerCase()}` : ACTION_UI[currentStep.actionType].button}
                   </motion.button>
@@ -672,8 +662,8 @@ export default function RecyclingWorkshop({
           <div className="bg-white border-4 border-slate-900 rounded-2xl p-4 flex gap-3 shadow-[1.5px_1.5px_0px_rgba(15,23,42,1)]">
             <span className="text-2xl select-none mt-0.5">🌟</span>
             <div>
-              <strong className="text-slate-950 text-[10px] uppercase font-black tracking-wide block mb-0.5">La Regla de Oro</strong>
-              <p className="text-[10px] text-slate-700 leading-snug">
+              <strong className="text-slate-950 text-base font-bold block mb-0.5">La regla de oro</strong>
+              <p className="text-sm text-slate-700 leading-relaxed">
                 Un envase con restos de comida puede ensuciar el papel y los demás materiales del tacho. Enjuágalo con poca agua y reduce su volumen siempre que sea seguro.
               </p>
             </div>

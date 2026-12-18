@@ -101,7 +101,7 @@ export const CAREERS: Record<ProfileId, Career> = {
     route: [
       { title: "Evitar", text: "Compra insumos a granel o en envases retornables y prefiere el manejo biológico de plagas." },
       { title: "Separar", text: "Aparta restos vegetales, estiércol y plásticos. Un plástico en la compostera contamina todo el abono.", link: { tab: "scanner", label: "Identificar un residuo" } },
-      { title: "Preparar", text: "Pica los restos sanos y combina material seco con material húmedo.", link: { tab: "mezcla", label: "Calcular la mezcla" } },
+      { title: "Preparar", text: "Pica los restos sanos y combina material seco con material húmedo.", link: { tab: "mezcla", label: "Calcular los kilos" } },
       { title: "Aprovechar", text: "Composta, usa cobertura o alimenta a los animales.", link: { tab: "upcycling", label: "Ver guías de compost y cobertura" } },
       { title: "Disposición final", text: "Plásticos y envases van al acopio agrícola. Nada se quema ni se entierra.", link: { tab: "agro", label: "Ver a dónde va cada uno" } },
     ],

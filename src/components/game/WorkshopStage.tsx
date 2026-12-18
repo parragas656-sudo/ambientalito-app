@@ -320,7 +320,7 @@ function Scene({ itemId, action, clean, capped, crushed, crushClicks, folded, ri
             </g>
 
             <motion.path d={label} fill={spec.labelColor} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
-            <motion.text x={CX} y={labelY} fontSize={13} fontWeight={900} textAnchor="middle" fill={isJar ? "#be123c" : "#fff"} style={{ fontFamily: "var(--font-display)", opacity: labelOpacity }}>{spec.labelText}</motion.text>
+            <motion.text x={CX} y={labelY} fontSize={13} fontWeight={800} textAnchor="middle" fill={isJar ? "#be123c" : "#fff"} style={{ fontFamily: "var(--font-sans)", opacity: labelOpacity }}>{spec.labelText}</motion.text>
             <motion.path d={body} fill="none" stroke={spec.stroke} strokeWidth={4} strokeLinejoin="round" />
             <motion.path d={gleam} fill="none" stroke="#fff" strokeWidth={5} strokeLinecap="round" opacity={clean >= 60 ? 0.9 : 0.35} />
             <motion.ellipse cx={CX} cy={mouthY} rx={mouthRx} ry={isCan ? 8 : isJar ? 6.5 : 3.5} fill={isCan ? "#334155" : "#f0f9ff"} stroke={spec.stroke} strokeWidth={3} />
@@ -404,7 +404,7 @@ function Scene({ itemId, action, clean, capped, crushed, crushClicks, folded, ri
               const y = (BASE + impactY) / 2;
               return <motion.line key={i} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.16 }} x1={CX + Math.cos(a) * 58} y1={y + Math.sin(a) * 52} x2={CX + Math.cos(a) * 80} y2={y + Math.sin(a) * 72} stroke="#f59e0b" strokeWidth={5} strokeLinecap="round" />;
             })}
-            <motion.text x={CX + (crushClicks % 2 ? 62 : -62)} textAnchor="middle" initial={{ y: 170, scale: 0.4 }} animate={{ y: 140, scale: 1 }} transition={{ type: "spring", stiffness: 380, damping: 12 }} fontSize={22} fontWeight={900} fill="#f97316" stroke="#fff" strokeWidth={5} paintOrder="stroke">¡CRAC!</motion.text>
+            <motion.text x={CX + (crushClicks % 2 ? 62 : -62)} textAnchor="middle" initial={{ y: 170, scale: 0.4 }} animate={{ y: 140, scale: 1 }} transition={{ type: "spring", stiffness: 380, damping: 12 }} fontSize={22} fontWeight={800} fill="#f97316" stroke="#fff" strokeWidth={5} paintOrder="stroke">¡CRAC!</motion.text>
           </motion.g>
         )}
 

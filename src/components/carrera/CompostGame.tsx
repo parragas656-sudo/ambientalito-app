@@ -182,7 +182,7 @@ export default function CompostGame() {
         {phase === "intro" && (
           <Panel key="i">
             <Art kind="pile" className="mx-auto h-28 w-28" />
-            <h3 className="font-display text-2xl font-extrabold">Compostera viva</h3>
+            <h3 className="text-2xl font-extrabold">Compostera viva</h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-200">Mantén los tres medidores en la zona verde y saca los plásticos. Mientras mejor la cuides, menos días tarda.</p>
             <BigButton color="#bef264" className="mt-4 w-full" onClick={start}>Armar la pila</BigButton>
           </Panel>
@@ -190,7 +190,7 @@ export default function CompostGame() {
         {phase === "end" && (
           <Panel key="e" celebrate>
             <Stars value={stars} />
-            <h3 className="mt-3 font-display text-2xl font-extrabold">¡Compost listo en {days} días!</h3>
+            <h3 className="mt-3 text-2xl font-extrabold">¡Compost listo en {days} días!</h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-200">Volteaste {turns} {turns === 1 ? "vez" : "veces"} y sacaste {removed} {removed === 1 ? "plástico" : "plásticos"}. Esos van al tacho azul o al acopio agrícola.</p>
             <p className="mt-2 text-sm text-slate-400">En la vida real el tiempo cambia con el clima y los materiales.</p>
             <BigButton color="#bef264" className="mt-4 w-full" onClick={start}>Hacer otra pila</BigButton>

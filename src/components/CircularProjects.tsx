@@ -38,7 +38,7 @@ interface Project {
 const PROJECTS_DATA: Project[] = [
   {
     id: "p1",
-    title: "Alcancía de Cerdito Reutilizada",
+    title: "Alcancía de cerdito reutilizada",
     description: "Transforma una simple botella plástica de refresco en una alcancía divertida para fomentar el ahorro y evitar el plástico de un solo uso.",
     materialCategory: "plastic",
     difficulty: "Fácil",
@@ -67,7 +67,7 @@ const PROJECTS_DATA: Project[] = [
   },
   {
     id: "p2",
-    title: "Macetero de Autorriego Ecológico",
+    title: "Macetero de autorriego ecológico",
     description: "Crea un contenedor hidropónico que riega tus plantas automáticamente utilizando gravedad y capilaridad, ideal para hierbas aromáticas.",
     materialCategory: "plastic",
     difficulty: "Fácil",
@@ -97,7 +97,7 @@ const PROJECTS_DATA: Project[] = [
   },
   {
     id: "p3",
-    title: "Portavelas Cozy de Mosaico",
+    title: "Portavelas cozy de mosaico",
     description: "Transforma envases de vidrio vacíos de mermelada o conservas en portavelas atmosféricos que emiten una luz cálida y colorida.",
     materialCategory: "glass",
     difficulty: "Fácil",
@@ -126,7 +126,7 @@ const PROJECTS_DATA: Project[] = [
   },
   {
     id: "p4",
-    title: "Vasos Artesanales con Botellas",
+    title: "Vasos artesanales con botellas",
     description: "Corta botellas de refrescos o bebidas de vidrio grueso para crear vasos minimalistas de alta durabilidad para tu cocina.",
     materialCategory: "glass",
     difficulty: "Avanzado",
@@ -154,7 +154,7 @@ const PROJECTS_DATA: Project[] = [
   },
   {
     id: "p5",
-    title: "Organizador Imantado de Latas",
+    title: "Organizador imantado de latas",
     description: "Recupera latas de conserva metálicas para fabricar contenedores de pared magnéticos para lápices, tijeras y herramientas de escritorio.",
     materialCategory: "metal",
     difficulty: "Medio",
@@ -182,7 +182,7 @@ const PROJECTS_DATA: Project[] = [
   },
   {
     id: "p6",
-    title: "Comedero Silvestre para Aves",
+    title: "Comedero silvestre para aves",
     description: "Crea un hermoso comedero colgante utilizando una lata de metal decorada, brindando alimento a las aves libres de tu vecindario.",
     materialCategory: "metal",
     difficulty: "Fácil",
@@ -211,7 +211,7 @@ const PROJECTS_DATA: Project[] = [
   },
   {
     id: "p7",
-    title: "Semilleros Biodegradables de Cartón",
+    title: "Semilleros biodegradables de cartón",
     description: "Prepara recipientes iniciales de germinación para hortalizas usando cartón de huevo que se degrada directamente al sembrarlo en tierra.",
     materialCategory: "paper",
     difficulty: "Fácil",
@@ -240,7 +240,7 @@ const PROJECTS_DATA: Project[] = [
   },
   {
     id: "p8",
-    title: "Caja Organizadora de Cables",
+    title: "Caja organizadora de cables",
     description: "Usa rollos de papel higiénico gastados y una caja de zapatos para ordenar la maraña de cables y cargadores de tu oficina.",
     materialCategory: "paper",
     difficulty: "Fácil",
@@ -267,7 +267,7 @@ const PROJECTS_DATA: Project[] = [
   },
   {
     id: "p10",
-    title: "Cobertura con Restos de Cosecha",
+    title: "Cobertura con restos de cosecha",
     description: "Protege el suelo de tu huerto o finca con hojas, tallos y cáscaras picadas en lugar de quemarlas.",
     materialCategory: "organic",
     difficulty: "Fácil",
@@ -295,7 +295,7 @@ const PROJECTS_DATA: Project[] = [
   },
   {
     id: "p9",
-    title: "Composta Doméstica Básica",
+    title: "Composta doméstica básica",
     description: "Diseña un minicompostador casero para convertir los restos orgánicos de tu cocina en humus rico de alta calidad nutritiva para tus plantas.",
     materialCategory: "organic",
     difficulty: "Medio",
@@ -329,7 +329,7 @@ const PROJECTS_DATA: Project[] = [
 const CAREER_PROJECTS: Project[] = [
   {
     id: "ag1", career: "agronomia", icon: "🌱",
-    title: "Semillero con Botellas PET",
+    title: "Semillero con botellas PET",
     description: "Convierte botellas de agua en bandejas para germinar tus plántulas.",
     materialCategory: "plastic", difficulty: "Fácil", timeEstimated: "25 min",
     circularImpact: "Da un segundo uso a botellas limpias antes de reciclarlas.",
@@ -341,7 +341,7 @@ const CAREER_PROJECTS: Project[] = [
   },
   {
     id: "ag2", career: "agronomia", icon: "🪰",
-    title: "Trampa Amarilla para Monitorear Plagas",
+    title: "Trampa amarilla para monitorear plagas",
     description: "Haz trampas con botellas para saber qué insectos hay antes de decidir si fumigas.",
     materialCategory: "plastic", difficulty: "Fácil", timeEstimated: "20 min",
     circularImpact: "Reutiliza plástico y ayuda a aplicar agroquímicos solo cuando hace falta: menos envases.",
@@ -353,7 +353,7 @@ const CAREER_PROJECTS: Project[] = [
   },
   {
     id: "ag3", career: "agronomia", icon: "📦",
-    title: "Punto Limpio en la Bodega",
+    title: "Punto limpio en la bodega",
     description: "Organiza un lugar seguro para separar envases, plásticos del cultivo y reciclables.",
     materialCategory: "paper", difficulty: "Medio", timeEstimated: "1 hora",
     circularImpact: "Evita que los envases terminen quemados o junto a los reciclables comunes.",
@@ -365,7 +365,7 @@ const CAREER_PROJECTS: Project[] = [
   },
   {
     id: "ae1", career: "agroecologia", icon: "🪱",
-    title: "Lombricompostera en Baldes",
+    title: "Lombricompostera en baldes",
     description: "Produce humus con restos de cocina y baldes que ya no usas.",
     materialCategory: "organic", difficulty: "Medio", timeEstimated: "45 min",
     circularImpact: "Transforma restos crudos en abono y alarga la vida de los baldes.",
@@ -377,7 +377,7 @@ const CAREER_PROJECTS: Project[] = [
   },
   {
     id: "ae2", career: "agroecologia", icon: "🧃",
-    title: "Vivero con Envases Tetra Pak",
+    title: "Vivero con envases Tetra Pak",
     description: "Reemplaza las fundas plásticas nuevas por envases multicapa limpios.",
     materialCategory: "plastic", difficulty: "Fácil", timeEstimated: "20 min",
     circularImpact: "Evita comprar fundas de vivero, que luego quedan en el campo.",
@@ -389,7 +389,7 @@ const CAREER_PROJECTS: Project[] = [
   },
   {
     id: "ae3", career: "agroecologia", icon: "🍫",
-    title: "Compost de Cáscaras de Cacao",
+    title: "Compost de cáscaras de cacao",
     description: "Recoge las mazorcas abiertas y conviértelas en abono para el cacaotal.",
     materialCategory: "organic", difficulty: "Medio", timeEstimated: "2 horas",
     circularImpact: "Saca del lote un foco de enfermedades y devuelve nutrientes al suelo.",
@@ -455,24 +455,17 @@ export default function CircularProjects({ career }: { career?: "agronomia" | "a
       <div className="absolute top-0 right-0 w-32 h-32 rounded-full blur-[80px] opacity-15 pointer-events-none transition-all duration-500 bg-emerald-500" />
       
       {/* Header section with interactive instructions */}
-      <div className="flex items-start gap-4">
-        <div className="p-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-200">
-          <Lightbulb className="w-5 h-5 text-emerald-400 animate-pulse" />
-        </div>
-        <div>
-          <h3 className="text-base font-bold font-display text-white">Proyectos de Suprarreciclaje Creativo</h3>
-          <p className="text-xs text-slate-400 font-sans mt-0.5 leading-relaxed">
-            Explora ideas interactivas de <strong>Economía Circular</strong> para dar una segunda vida de utilidad a tus envases domésticos comunes. ¡Diseña, crea e incrementa tu conciencia!
-          </p>
-        </div>
+      <div>
+        <h2 className="text-3xl font-extrabold text-white">Ideas para reutilizar</h2>
+        <p className="mt-1 text-base leading-relaxed text-slate-300">Proyectos sencillos para dar una segunda vida a tus envases.</p>
       </div>
 
       {/* Category navigation pill selector */}
       <div className="space-y-2">
-        <label className="text-[10px] font-mono tracking-wider uppercase font-semibold text-slate-400 select-none block">
-          Filtrar por Material de Envase
+        <label className="text-sm font-semibold text-slate-200 select-none block">
+          Material
         </label>
-        <div className="flex flex-wrap gap-1.5 p-1 bg-slate-950/40 rounded-2xl border border-white/5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-1 bg-slate-950/40 rounded-2xl border border-white/5">
           {categoriesConfig.map((cat) => {
             const isActive = activeCategory === cat.key;
             return (
@@ -489,14 +482,14 @@ export default function CircularProjects({ career }: { career?: "agronomia" | "a
                     setSelectedProjectId(matches[0].id);
                   }
                 }}
-                className={`flex-1 min-w-[90px] py-2 px-3 rounded-xl text-xs font-semibold tracking-wide transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`py-2 px-2 rounded-xl whitespace-nowrap text-sm font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   isActive 
                     ? cat.bgActive + " shadow-md"
                     : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
                 }`}
               >
                 <span>{cat.icon}</span>
-                <span className="text-[11px] font-bold">{cat.label}</span>
+                <span>{cat.label}</span>
               </button>
             );
           })}
@@ -507,9 +500,9 @@ export default function CircularProjects({ career }: { career?: "agronomia" | "a
       <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
         
         {/* Left lists cards list (col-span-5) */}
-        <div className="md:col-span-5 space-y-2.5 max-h-[460px] overflow-y-auto custom-scrollbar pr-1">
-          <label className="text-[10px] font-mono tracking-wider uppercase font-semibold text-slate-400 select-none block sticky top-0 bg-[#0c1322] py-1">
-            Proyectos Disponibles ({filteredProjects.length})
+        <div className="md:col-span-5 space-y-2.5 max-h-[460px] overflow-y-auto custom-scrollbar pr-1 pb-1">
+          <label className="text-sm font-semibold text-slate-200 select-none block">
+            {filteredProjects.length} proyectos
           </label>
           {filteredProjects.map((proj) => {
             const isSelected = selectedProjectId === proj.id;
@@ -534,8 +527,9 @@ export default function CircularProjects({ career }: { career?: "agronomia" | "a
 <img
                     src={proj.imageUrl}
                     alt={proj.title}
-                    className="w-full h-full object-cover transition-all duration-300 group-hover:scale-105"
+                    className="w-full h-full object-cover text-transparent transition-all duration-300 group-hover:scale-105"
                     referrerPolicy="no-referrer"
+                    onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
                   />
 ) : (
 <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-700 to-emerald-950 text-4xl" aria-hidden="true">{proj.icon ?? "🌽"}</div>
@@ -545,31 +539,23 @@ export default function CircularProjects({ career }: { career?: "agronomia" | "a
                 <div className="min-w-0 flex-1">
                   {/* Visual state indicators */}
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-200 group-hover:text-emerald-400 transition truncate">
+                    <span className="text-base font-bold leading-snug text-white group-hover:text-emerald-300 transition">
                       {proj.title}
                     </span>
                     
-                    {/* Category material indicator bubble */}
-                    <span className="text-[8.5px] px-1.5 py-0.5 rounded-md font-mono bg-white/5 font-semibold text-slate-400 shrink-0">
-                      {proj.materialCategory === "plastic" && "🥤 Plast"}
-                      {proj.materialCategory === "glass" && "🍾 Vidrio"}
-                      {proj.materialCategory === "metal" && "🥫 Metal"}
-                      {proj.materialCategory === "paper" && "📦 Papel"}
-                      {proj.materialCategory === "organic" && "🍎 Orgán"}
-                    </span>
                   </div>
 
-                  <p className="text-[10.5px] text-slate-400 leading-snug font-sans mt-1 line-clamp-2">
+                  <p className="text-sm text-slate-300 leading-snug mt-1 line-clamp-2">
                     {proj.description}
                   </p>
 
                   {/* Badges footer */}
-                  <div className="flex items-center gap-3 mt-2 text-[10px] text-slate-450">
-                    <span className="flex items-center gap-1 font-semibold text-slate-350">
-                      <Clock className="w-3 h-3 text-slate-500" />
+                  <div className="flex items-center gap-3 mt-2 text-xs text-slate-400">
+                    <span className="flex items-center gap-1 font-semibold text-slate-300">
+                      <Clock className="w-3 h-3 text-slate-400" />
                       {proj.timeEstimated}
                     </span>
-                    <span className={`px-1.5 py-0.2 rounded text-[8px] font-bold ${
+                    <span className={`px-1.5 py-0.2 rounded text-xs font-bold ${
                       proj.difficulty === "Fácil" 
                         ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20"
                         : proj.difficulty === "Medio"
@@ -594,8 +580,9 @@ export default function CircularProjects({ career }: { career?: "agronomia" | "a
 <img
               src={selectedProject.imageUrl}
               alt={selectedProject.title}
-              className="w-full h-full object-cover grayscale-[15%] hover:grayscale-0 transition-all duration-550"
+              className="w-full h-full object-cover text-transparent grayscale-[15%] hover:grayscale-0 transition-all duration-550"
               referrerPolicy="no-referrer"
+                    onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
             />
 ) : (
 <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-700 to-emerald-950 text-4xl" aria-hidden="true">{selectedProject.icon ?? "🌽"}</div>
@@ -605,14 +592,14 @@ export default function CircularProjects({ career }: { career?: "agronomia" | "a
             
             {/* Floating category & difficulty badge */}
             <div className="absolute bottom-4 left-4 flex gap-2">
-              <span className="text-[9px] px-2.5 py-1 rounded-full font-mono bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30 backdrop-blur-md uppercase tracking-wider">
+              <span className="text-xs px-2.5 py-1 rounded-full tabular-nums bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30 backdrop-blur-md">
                 {selectedProject.materialCategory === "plastic" && "🥤 Plásticos"}
                 {selectedProject.materialCategory === "glass" && "🍾 Vidrio"}
                 {selectedProject.materialCategory === "metal" && "🥫 Metales"}
                 {selectedProject.materialCategory === "paper" && "📦 Papel/Cartón"}
                 {selectedProject.materialCategory === "organic" && "🍎 Orgánicos"}
               </span>
-              <span className={`text-[9px] px-2.5 py-1 rounded-full font-mono font-bold border backdrop-blur-md uppercase tracking-wider ${
+              <span className={`text-xs px-2.5 py-1 rounded-full tabular-nums font-bold border backdrop-blur-md ${
                 selectedProject.difficulty === "Fácil"
                   ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
                   : selectedProject.difficulty === "Medio"
@@ -628,10 +615,10 @@ export default function CircularProjects({ career }: { career?: "agronomia" | "a
           <div className="p-5 border-b border-white/5 bg-slate-900/40">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="space-y-1">
-                <h3 className="text-base font-black text-white tracking-wide font-display">
+                <h3 className="text-xl font-bold text-white">
                   {selectedProject.title}
                 </h3>
-                <p className="text-[11.5px] text-slate-300 leading-relaxed font-sans">
+                <p className="text-sm text-slate-300 leading-relaxed">
                   {selectedProject.description}
                 </p>
               </div>
@@ -639,13 +626,9 @@ export default function CircularProjects({ career }: { career?: "agronomia" | "a
 
             {/* Micro details pill rows */}
             <div className="flex flex-wrap gap-2.5 mt-4 items-center">
-              <div className="flex items-center gap-1.5 px-3 py-1 bg-white/5 border border-white/5 rounded-xl text-[10px] text-slate-300 font-sans">
+              <div className="flex items-center gap-1.5 px-3 py-1 bg-white/5 border border-white/5 rounded-xl text-sm text-slate-300">
                 <Clock className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Tiempo Estimado: <strong className="text-white font-mono">{selectedProject.timeEstimated}</strong></span>
-              </div>
-              <div className="flex items-center gap-1.5 px-3 py-1 bg-white/5 border border-white/5 rounded-xl text-[10px] text-slate-300 font-sans">
-                <Award className="w-3.5 h-3.5 text-blue-400" />
-                <span>Impacto Circular: <strong className="text-emerald-300 font-mono">Muy Alto</strong></span>
+                <span>Tiempo: <strong className="text-white tabular-nums">{selectedProject.timeEstimated}</strong></span>
               </div>
             </div>
           </div>
@@ -656,21 +639,21 @@ export default function CircularProjects({ career }: { career?: "agronomia" | "a
             {/* Circular Economy Context Panel */}
             <div id="project_circular_context" className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl relative overflow-hidden">
               <div className="absolute top-0 right-0 w-16 h-16 bg-emerald-500/10 rounded-full blur-xl pointer-events-none" />
-              <h4 className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" /> ¿Cómo ayuda esto a la Economía Circular?
+              <h4 className="text-base font-bold text-white">
+                Cómo ayuda
               </h4>
-              <p className="text-[11px] leading-relaxed text-slate-200 font-sans mt-1.5">
+              <p className="text-sm leading-relaxed text-slate-200 mt-1">
                 {selectedProject.circularImpact}
               </p>
             </div>
 
             {/* Checklist 1: Materials and Ingredients */}
             <div className="space-y-2.5">
-              <h4 className="text-[10.5px] font-mono tracking-wider uppercase font-semibold text-slate-350 flex items-center gap-1.5">
-                🛠️ Materiales Necesarios (Marca los que tengas)
+              <h4 className="text-lg font-bold text-white">
+                Materiales
               </h4>
-              <p className="text-[10px] text-slate-450 font-sans mt-0.5">
-                Consigue estos materiales antes de empezar el suprarreciclaje para optimizar la faena:
+              <p className="text-sm text-slate-300">
+                Marca los que ya tienes.
               </p>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -681,13 +664,13 @@ export default function CircularProjects({ career }: { career?: "agronomia" | "a
                       key={idx}
                       type="button"
                       onClick={() => handleToggleMaterial(mat)}
-                      className={`text-left p-2.5 rounded-xl border text-[11px] leading-tight font-sans transition-all flex items-start gap-2.5 cursor-pointer ${
+                      className={`text-left p-2.5 rounded-xl border text-sm leading-snug transition-all flex items-start gap-2.5 cursor-pointer ${
                         isChecked 
-                          ? "bg- emerald-500/10 border-emerald-500/30 text-emerald-250 font-medium"
+                          ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-250 font-semibold"
                           : "bg-white/5 border-white/5 text-slate-300 hover:bg-white/10"
                       }`}
                     >
-                      <span className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-all text-[8px] ${
+                      <span className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-all text-xs ${
                         isChecked 
                           ? "bg-emerald-500 border-emerald-400 text-white" 
                           : "border-slate-500 bg-slate-950/40"
@@ -704,11 +687,11 @@ export default function CircularProjects({ career }: { career?: "agronomia" | "a
             {/* Checklist 2: Steps to follow */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="text-[10.5px] font-mono tracking-wider uppercase font-semibold text-slate-350 flex items-center gap-1.5">
-                  📖 Instrucciones de Fabricación Paso a Paso
+                <h4 className="text-lg font-bold text-white">
+                  Paso a paso
                 </h4>
-                <div className="text-[10.5px] font-mono font-bold text-emerald-400">
-                  {completedStepsCount} de {totalStepsCount} completados
+                <div className="text-xs tabular-nums font-bold text-emerald-400">
+                  {completedStepsCount} de {totalStepsCount}
                 </div>
               </div>
 
@@ -727,17 +710,17 @@ export default function CircularProjects({ career }: { career?: "agronomia" | "a
                     <div
                       key={idx}
                       onClick={() => handleToggleStep(idx)}
-                      className={`p-3.5 rounded-xl border transition-all duration-200 cursor-pointer flex items-start gap-4 select-none leading-relaxed text-[11.5px] ${
+                      className={`p-3.5 rounded-xl border transition-all duration-200 cursor-pointer flex items-start gap-4 select-none leading-relaxed text-xs ${
                         isStepDone 
-                          ? "bg-slate-900/60 border-emerald-500/30 text-slate-400 line-through decoration-slate-600/60 font-sans"
-                          : "bg-white/5 border-white/5 text-slate-200 hover:bg-white/8 font-sans"
+                          ? "bg-slate-900/60 border-emerald-500/30 text-slate-400 line-through decoration-slate-600/60"
+                          : "bg-white/5 border-white/5 text-slate-200 hover:bg-white/8"
                       }`}
                     >
                       {/* Step Number Sphere indicator */}
-                      <span className={`w-5.5 h-5.5 rounded-full text-[10px] font-extrabold flex items-center justify-center shrink-0 transition-all ${
+                      <span className={`w-5.5 h-5.5 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0 transition-all ${
                         isStepDone 
                           ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" 
-                          : "bg-slate-800 text-slate-400 border border-slate-700 font-mono"
+                          : "bg-slate-800 text-slate-400 border border-slate-700 tabular-nums"
                       }`}>
                         {isStepDone ? "✓" : idx + 1}
                       </span>
@@ -759,7 +742,7 @@ export default function CircularProjects({ career }: { career?: "agronomia" | "a
                   onClick={() => setExpandedTips(!expandedTips)}
                   className="w-full p-4 flex items-center justify-between text-left cursor-pointer hover:bg-white/5"
                 >
-                  <span className="text-[10.5px] font-mono font-black uppercase text-amber-300 flex items-center gap-1.5">
+                  <span className="text-xs tabular-nums font-extrabold text-amber-300 flex items-center gap-1.5">
                     💡 Consejos del Especialista Ambientalito
                   </span>
                   <ChevronDown className={`w-4 h-4 text-slate-400 transition-all ${expandedTips ? "rotate-180" : ""}`} />
@@ -770,7 +753,7 @@ export default function CircularProjects({ career }: { career?: "agronomia" | "a
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      className="px-4 pb-4 overflow-hidden border-t border-white/5 text-[11px] leading-relaxed text-slate-300 font-sans space-y-2 pt-2.5"
+                      className="px-4 pb-4 overflow-hidden border-t border-white/5 text-xs leading-relaxed text-slate-300 space-y-2 pt-2.5"
                     >
                       {selectedProject.tips.map((tip, idx) => (
                         <p key={idx} className="flex items-start gap-1.5">
@@ -785,8 +768,8 @@ export default function CircularProjects({ career }: { career?: "agronomia" | "a
             )}
 
             {/* Fun Fact Card section */}
-            <div className="p-4 rounded-2xl bg-blue-500/5 border border-blue-500/20 text-[11px] font-sans text-blue-200 leading-relaxed">
-              <span className="font-bold text-blue-300 leading-none flex items-center gap-1.5 mb-1 text-[10px] font-mono uppercase tracking-wider">
+            <div className="p-4 rounded-2xl bg-blue-500/5 border border-blue-500/20 text-xs text-blue-200 leading-relaxed">
+              <span className="font-bold text-blue-300 leading-none flex items-center gap-1.5 mb-1 text-xs tabular-nums">
                 🌟 ¿Sabías Qué?
               </span>
               {selectedProject.funFact}
@@ -798,12 +781,12 @@ export default function CircularProjects({ career }: { career?: "agronomia" | "a
           <div className="p-4 bg-slate-900 border-t border-white/5 flex items-center justify-between gap-4">
             <div className="min-w-0">
               {isProjectCompleted ? (
-                <div className="flex items-center gap-2 text-[11.5px] font-bold text-emerald-300">
+                <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                   <span>¡Proyecto completado! Excelente aporte circular. 💚</span>
                 </div>
               ) : (
-                <div className="text-[10px] text-slate-400 leading-normal font-sans">
+                <div className="text-xs text-slate-400 leading-normal">
                   Completa los pasos anteriores marcando las casillas conforme los ejecutas.
                 </div>
               )}
@@ -816,7 +799,7 @@ export default function CircularProjects({ career }: { career?: "agronomia" | "a
                   setMotivationState(true);
                   setTimeout(() => setMotivationState(false), 3000);
                 }}
-                className="text-[10px] font-bold bg-emerald-550 hover:bg-emerald-600 border border-emerald-450 hover:border-emerald-500 text-white rounded-lg px-3 py-1.5 flex items-center gap-1.5 transition-all select-none cursor-pointer"
+                className="text-xs font-bold bg-emerald-550 hover:bg-emerald-600 border border-emerald-450 hover:border-emerald-500 text-white rounded-lg px-3 py-1.5 flex items-center gap-1.5 transition-all select-none cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5 text-white active:scale-125" />
                 {motivationState ? "¡Viva la Pachamama! 🌱" : "Celebrar Logro"}

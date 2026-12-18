@@ -146,7 +146,7 @@ export default function AcopioGame() {
       </svg>
 
       <div className="min-h-[190px] p-4">
-        {piece && <p className="font-display text-lg font-bold text-white">{piece.name}</p>}
+        {piece && <p className="text-lg font-bold text-white">{piece.name}</p>}
         {picked && piece ? (
           <div role="status">
             <p className={`mt-1 text-sm leading-relaxed ${ok ? "text-emerald-200" : "text-red-200"}`}>{piece.why}</p>
@@ -164,7 +164,7 @@ export default function AcopioGame() {
         {phase === "intro" && (
           <Panel key="i">
             <svg viewBox="-70 -100 140 190" className="mx-auto h-36"><BigPiece p={{ kind: "jug", name: "", holes: true, label: "#fb923c", answer: "recibir", why: "" }} /></svg>
-            <h3 className="mt-2 font-display text-2xl font-extrabold">Inspector de acopio</h3>
+            <h3 className="mt-2 text-2xl font-extrabold">Inspector de acopio</h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-200">Trabajas en el centro de acopio. Mira bien cada entrega: ¿está lavada, perforada y sin tapa?</p>
             <BigButton className="mt-4 w-full" onClick={start}>Abrir el centro</BigButton>
           </Panel>
@@ -172,7 +172,7 @@ export default function AcopioGame() {
         {phase === "end" && (
           <Panel key="e" celebrate={stars >= 2}>
             <Stars value={stars} />
-            <h3 className="mt-3 font-display text-2xl font-extrabold">{score} de {SHIFT} entregas bien revisadas</h3>
+            <h3 className="mt-3 text-2xl font-extrabold">{score} de {SHIFT} entregas bien revisadas</h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-200">Recuerda los tres requisitos: lavado, perforado y con la tapa aparte.</p>
             <BigButton className="mt-4 w-full" onClick={start}>Otro turno</BigButton>
           </Panel>

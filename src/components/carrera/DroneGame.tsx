@@ -171,7 +171,7 @@ export default function DroneGame() {
           <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-800"><div className="h-full rounded-full transition-[width] duration-1000 ease-linear" style={{ width: `${(time / LEVELS[level].seconds) * 100}%`, backgroundColor: time <= 12 ? "#f87171" : "#38bdf8" }} /></div>
           <CloudRain className={`h-5 w-5 ${time <= 12 ? "text-red-300" : "text-sky-300"}`} />
         </div>
-        <span className="font-mono text-sm font-bold text-white">{total - left - lost}/{total || LEVELS[level].items}</span>
+        <span className="tabular-nums text-sm font-bold text-white">{total - left - lost}/{total || LEVELS[level].items}</span>
       </div>
       <p role="status" className={`flex min-h-[52px] items-center px-4 text-sm font-semibold leading-snug ${note.tone === "good" ? "text-emerald-300" : note.tone === "bad" ? "text-red-300" : "text-slate-200"}`}>{note.text}</p>
 
@@ -239,7 +239,7 @@ export default function DroneGame() {
         {phase === "intro" && (
           <Panel key="intro">
             <svg viewBox="-40 -34 80 68" className="mx-auto h-28 w-full"><g className="g-float"><Drone spin={!reduced} /></g></svg>
-            <h3 className="mt-1 font-display text-2xl font-extrabold">Dron recolector</h3>
+            <h3 className="mt-1 text-2xl font-extrabold">Dron recolector</h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-200">Viene la lluvia. Recoge los residuos del cultivo antes de que lleguen al río y entrega cada uno donde corresponde.</p>
             <p className="mt-2 text-sm font-semibold text-amber-200">Toca un residuo y luego el punto de entrega.</p>
             <BigButton className="mt-4 w-full" onClick={() => start(0)}>Despegar</BigButton>
@@ -248,7 +248,7 @@ export default function DroneGame() {
         {phase === "end" && (
           <Panel key="end" celebrate={stars >= 2}>
             <Stars value={stars} />
-            <h3 className="mt-3 font-display text-2xl font-extrabold">{lost === 0 ? "¡Lote limpio!" : `${lost} ${lost === 1 ? "residuo llegó" : "residuos llegaron"} al río`}</h3>
+            <h3 className="mt-3 text-2xl font-extrabold">{lost === 0 ? "¡Lote limpio!" : `${lost} ${lost === 1 ? "residuo llegó" : "residuos llegaron"} al río`}</h3>
             {errors.length > 0 ? (
               <ul className="mt-3 space-y-2 text-left text-sm">
                 {errors.slice(0, 4).map((e) => <li key={e.name} className="rounded-xl bg-white/5 p-3"><strong className="block text-white">{e.name}</strong><span className="text-slate-300">{e.why}</span></li>)}

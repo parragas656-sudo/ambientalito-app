@@ -35,7 +35,7 @@ function Quiz({ questions, accent }: { questions: Question[]; accent: string }) 
       <div className="flex items-center gap-4">
         <SapoLogo className="h-20 w-20 shrink-0" />
         <div>
-          <p className="font-display text-xl font-bold text-white">{score} de {questions.length} respuestas correctas</p>
+          <p className="text-xl font-bold text-white">{score} de {questions.length} respuestas correctas</p>
           <p className="mt-0.5 text-sm text-slate-300">{score === questions.length ? "¡Dominas el tema!" : "Repasa la ruta de arriba e inténtalo otra vez."}</p>
           <button type="button" onClick={restart} className="mt-2 inline-flex items-center gap-1.5 rounded-xl border border-white/20 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/10 cursor-pointer">
             <RotateCcw className="h-4 w-4" /> Repetir
@@ -48,7 +48,7 @@ function Quiz({ questions, accent }: { questions: Question[]; accent: string }) 
   return (
     <div>
       <p className="text-sm text-slate-400">Pregunta {index + 1} de {questions.length}</p>
-      <p className="mt-1 font-display text-lg font-bold leading-snug text-white">{question.q}</p>
+      <p className="mt-1 text-lg font-bold leading-snug text-white">{question.q}</p>
       <div className="mt-3 space-y-2">
         {question.options.map((option, i) => {
           const right = picked !== null && i === question.answer;
@@ -95,7 +95,7 @@ export default function Inicio({ profile, onOpen, onChangeProfile }: Props) {
             {profile === "invitado" ? "Para tu casa" : info.name}
             <button type="button" onClick={onChangeProfile} className="ml-2 py-1 underline underline-offset-4 cursor-pointer">Cambiar</button>
           </p>
-          <h2 className="mt-1 font-display text-3xl font-extrabold leading-tight tracking-tight text-white md:text-4xl">{career.title}</h2>
+          <h2 className="mt-1 text-3xl font-extrabold leading-tight text-white md:text-4xl">{career.title}</h2>
           <p className="mt-2 text-base leading-relaxed text-white/90">{career.idea}</p>
           <button type="button" onClick={() => onOpen("scanner")} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-slate-950 transition hover:bg-slate-100 active:scale-[0.98] cursor-pointer">
             <Camera className="h-5 w-5" /> Escanear un residuo
@@ -105,12 +105,12 @@ export default function Inicio({ profile, onOpen, onChangeProfile }: Props) {
 
       {games.length > 0 && (
         <section aria-labelledby="juegos-carrera">
-          <h3 id="juegos-carrera" className="font-display text-xl font-bold text-white">Juega y practica</h3>
+          <h3 id="juegos-carrera" className="text-xl font-bold text-white">Juega y practica</h3>
           <div className="mt-3 grid grid-cols-2 gap-3">
             {games.map((g) => (
               <button key={g.id} type="button" onClick={() => onOpen("game", g.id)} className="flex flex-col items-center gap-2 rounded-3xl border border-white/10 bg-slate-900/70 p-4 text-center transition hover:border-white/30 active:scale-[0.98] cursor-pointer sm:flex-row sm:text-left">
                 <Art kind={g.art} className="h-20 w-20 shrink-0" />
-                <span><span className="block font-display text-lg font-bold leading-tight text-white">{g.name}</span><span className="mt-1 block text-sm leading-snug text-slate-300">{g.text}</span></span>
+                <span><span className="block text-lg font-bold leading-tight text-white">{g.name}</span><span className="mt-1 block text-sm leading-snug text-slate-300">{g.text}</span></span>
               </button>
             ))}
           </div>
@@ -119,14 +119,14 @@ export default function Inicio({ profile, onOpen, onChangeProfile }: Props) {
 
       <div className="grid items-start gap-8 lg:grid-cols-2">
         <section aria-labelledby="ruta">
-          <h3 id="ruta" className="font-display text-xl font-bold text-white">Tu ruta, hasta la disposición final</h3>
+          <h3 id="ruta" className="text-xl font-bold text-white">Tu ruta, hasta la disposición final</h3>
           <ol className="mt-4">
             {career.route.map((step, i) => (
               <motion.li key={step.title} initial={reduced ? false : { opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.07 }} className="relative flex gap-4 pb-6 last:pb-0">
                 {i < career.route.length - 1 && <span className="absolute left-[17px] top-9 h-[calc(100%-2.25rem)] w-0.5 bg-white/15" aria-hidden="true" />}
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display text-base font-extrabold text-slate-950" style={{ backgroundColor: career.accent }}>{i + 1}</span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-base font-extrabold text-slate-950" style={{ backgroundColor: career.accent }}>{i + 1}</span>
                 <div className="pt-1">
-                  <p className="font-display text-lg font-bold leading-tight text-white">{step.title}</p>
+                  <p className="text-lg font-bold leading-tight text-white">{step.title}</p>
                   <p className="mt-1 text-sm leading-relaxed text-slate-300">{step.text}</p>
                   {step.link && (
                     <button type="button" onClick={() => onOpen(step.link!.tab)} className="mt-1 inline-flex items-center gap-1 py-1.5 text-sm font-bold underline-offset-4 hover:underline cursor-pointer" style={{ color: career.accent }}>
@@ -141,7 +141,7 @@ export default function Inicio({ profile, onOpen, onChangeProfile }: Props) {
 
         <div className="space-y-8">
           <section aria-labelledby="residuos-clave">
-            <h3 id="residuos-clave" className="font-display text-xl font-bold text-white">{profile === "invitado" ? "Los más comunes en casa" : "Residuos clave de tu carrera"}</h3>
+            <h3 id="residuos-clave" className="text-xl font-bold text-white">{profile === "invitado" ? "Los más comunes en casa" : "Residuos clave de tu carrera"}</h3>
             <ul className="mt-3 divide-y divide-white/10 rounded-3xl border border-white/10 bg-slate-900/70">
               {career.wastes.map((w) => (
                 <li key={w.name} className="flex gap-3.5 p-4">
@@ -159,7 +159,7 @@ export default function Inicio({ profile, onOpen, onChangeProfile }: Props) {
           </section>
 
           <section className="rounded-3xl border border-white/10 bg-slate-900/70 p-5" aria-label="Reto rápido">
-            <h3 className="mb-3 font-display text-xl font-bold text-white">Reto rápido</h3>
+            <h3 className="mb-3 text-xl font-bold text-white">Reto rápido</h3>
             <Quiz key={profile} questions={career.quiz} accent={career.accent} />
           </section>
         </div>

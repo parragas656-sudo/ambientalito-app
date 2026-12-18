@@ -145,6 +145,6 @@ export function computeImpact(category: RecyclingCategory, weightGrams: number, 
     co2OffsetGrams: round(co2, 1),
     equivalentKm: round(co2 / GRAMS_PER_KM, 2),
     equivalentTrees: round(co2 / TREE_GRAMS_PER_DAY, 1),
-    co2OffsetEstimate: co2 > 0 ? `Evita ~${round(co2, co2 < 10 ? 1 : 0)} g de CO2` : "Sin CO2 evitado calculable",
+    co2OffsetEstimate: co2 > 0 ? `Evita ~${round(co2, co2 < 10 ? 1 : 0)} g de CO₂` : "Sin dato de CO₂ evitado",
   };
 }

@@ -8,10 +8,10 @@ export async function crearPdf(doc: Documento, fotos: Foto[]): Promise<Blob> {
   const pdf = new jsPDF({ unit: "mm", format: "a4" });
   const X = 25, W = 160, TOP = 24, BOTTOM = 278;
   let y = TOP;
-  const font = (bold = false, size = 11.5) => { pdf.setFont("times", bold ? "bold" : "normal"); pdf.setFontSize(size); };
+  const font = (bold = false, size = 11) => { pdf.setFont("helvetica", bold ? "bold" : "normal"); pdf.setFontSize(size); };
   const space = (h: number) => { if (y + h > BOTTOM) { pdf.addPage(); y = TOP; } };
   const write = (text: string, o: { bold?: boolean; size?: number; indent?: number; align?: "left" | "center" | "right" } = {}) => {
-    const { bold = false, size = 11.5, indent = 0, align = "left" } = o;
+    const { bold = false, size = 11, indent = 0, align = "left" } = o;
     font(bold, size);
     const lh = size * 0.46;
     for (const line of pdf.splitTextToSize(text, W - indent) as string[]) {

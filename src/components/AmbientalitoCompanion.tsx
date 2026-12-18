@@ -264,11 +264,11 @@ export const AmbientalitoCompanion: React.FC<{ profile: ProfileId | null }> = ({
                   <SapoLogo className="w-8 h-8" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-black font-display text-white tracking-wide uppercase leading-tight">
-                    Ambientalito AI
+                  <h3 className="text-lg font-bold text-white leading-tight">
+                    Ambientalito
                   </h3>
-                  <span className="text-[9px] font-mono font-medium text-emerald-400 tracking-wider">
-                    Asistente ambiental con IA 🐸🍀
+                  <span className="text-xs tabular-nums font-semibold text-emerald-400">
+                    Asistente con IA
                   </span>
                 </div>
               </div>
@@ -299,7 +299,7 @@ export const AmbientalitoCompanion: React.FC<{ profile: ProfileId | null }> = ({
                   <button
                     key={idx}
                     onClick={() => handleSendMessage(chip.text)}
-                    className="text-[10px] font-medium bg-slate-900 hover:bg-emerald-950/40 border border-white/5 hover:border-emerald-500/30 text-slate-300 hover:text-emerald-350 px-2 py-1 rounded-lg transition-all duration-250 cursor-pointer"
+                    className="text-xs font-semibold bg-slate-900 hover:bg-emerald-950/40 border border-white/5 hover:border-emerald-500/30 text-slate-300 hover:text-emerald-350 px-2 py-1 rounded-lg transition-all duration-250 cursor-pointer"
                   >
                     {chip.label}
                   </button>
@@ -321,14 +321,14 @@ export const AmbientalitoCompanion: React.FC<{ profile: ProfileId | null }> = ({
                   )}
 
                   <div
-                    className={`max-w-[82%] rounded-2xl p-3 text-xs leading-relaxed ${
+                    className={`max-w-[82%] rounded-2xl p-3 text-sm leading-relaxed ${
                       m.sender === "user"
                         ? "bg-emerald-600 text-white rounded-br-none"
                         : "bg-slate-900 text-slate-100 rounded-bl-none border border-white/5"
                     }`}
                   >
                     {m.text}
-                    <div className="text-[9px] text-slate-400 text-right mt-1 opacity-70">
+                    <div className="text-xs text-slate-400 text-right mt-1 opacity-70">
                       {m.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </div>
                   </div>
@@ -342,7 +342,7 @@ export const AmbientalitoCompanion: React.FC<{ profile: ProfileId | null }> = ({
                   </div>
                   <div className="bg-slate-900 border border-white/5 rounded-2xl p-3 text-slate-400 flex items-center gap-1.5">
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-450" />
-                    <span className="text-[10px] uppercase font-mono font-bold tracking-wider">Pensando...</span>
+                    <span className="text-xs tabular-nums font-bold">Pensando...</span>
                   </div>
                 </div>
               )}
@@ -352,7 +352,7 @@ export const AmbientalitoCompanion: React.FC<{ profile: ProfileId | null }> = ({
 
             {/* Mic recognition error message banner */}
             {recognitionError && (
-              <div className="px-3 py-1.5 bg-rose-500/10 border-t border-rose-500/20 text-[10px] text-rose-300 italic text-center shrink-0">
+              <div className="px-3 py-1.5 bg-rose-500/10 border-t border-rose-500/20 text-xs text-rose-300 italic text-center shrink-0">
                 ⚠️ {recognitionError}
               </div>
             )}
@@ -369,8 +369,8 @@ export const AmbientalitoCompanion: React.FC<{ profile: ProfileId | null }> = ({
                 type="text"
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
-                placeholder={isListening ? "Escuchando tu voz..." : "Pregúntale a Ambientalito..."}
-                className={`flex-1 bg-slate-950 border rounded-full py-2 px-4 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/50 transition-all ${
+                placeholder={isListening ? "Escuchando tu voz..." : "Escribe tu pregunta"}
+                className={`flex-1 bg-slate-950 border rounded-full py-2 px-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/50 transition-all ${
                   isListening ? "border-rose-500/50 bg-rose-950/10 ring-1 ring-rose-500/30" : "border-white/10"
                 }`}
               />
@@ -426,7 +426,7 @@ export const AmbientalitoCompanion: React.FC<{ profile: ProfileId | null }> = ({
                 setShowNotification(false);
                 setUserClosedNotification(true);
               }}
-              className="absolute top-2 right-2 text-slate-500 hover:text-white rounded-full p-0.5 hover:bg-white/10 transition-colors cursor-pointer"
+              className="absolute top-2 right-2 text-slate-400 hover:text-white rounded-full p-0.5 hover:bg-white/10 transition-colors cursor-pointer"
               title="Cerrar"
             >
               <X className="w-3 h-3" />
@@ -434,11 +434,11 @@ export const AmbientalitoCompanion: React.FC<{ profile: ProfileId | null }> = ({
 
             {/* Notification Content */}
             <div onClick={() => { setIsChatOpen(true); setShowNotification(false); }} className="cursor-pointer space-y-1">
-              <span className="text-[8px] uppercase font-bold text-emerald-400 font-mono tracking-wider flex items-center gap-1">
+              <span className="text-xs font-bold text-emerald-400 tabular-nums flex items-center gap-1">
                 <Sparkles className="w-3 h-3 animate-spin duration-3000 text-emerald-450" />
                 Asistente con IA
               </span>
-              <p className="text-xs text-slate-100 font-sans leading-relaxed">
+              <p className="text-sm text-slate-100 leading-relaxed">
                 "{notificationText}"
               </p>
             </div>
@@ -469,7 +469,7 @@ export const AmbientalitoCompanion: React.FC<{ profile: ProfileId | null }> = ({
           setShowNotification(false);
         }}
       >
-        <span className="hidden sm:inline-block bg-emerald-500/20 text-emerald-300 text-[9px] uppercase font-bold font-mono py-1 px-2.5 rounded-full border border-emerald-500/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow shadow-emerald-500/5">
+        <span className="hidden sm:inline-block bg-emerald-500/20 text-emerald-300 text-xs font-bold tabular-nums py-1 px-2.5 rounded-full border border-emerald-500/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow shadow-emerald-500/5">
           {isChatOpen ? "Minimizar 🌸" : "Preguntar Ing. 🐸🍀"}
         </span>
 

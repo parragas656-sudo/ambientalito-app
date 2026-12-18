@@ -152,7 +152,7 @@ export default function Denuncia() {
   return (
     <div ref={topRef} className="mx-auto max-w-3xl scroll-mt-24 space-y-5">
       <div>
-        <h2 className="font-display text-3xl font-extrabold tracking-tight text-white">Denuncia ciudadana</h2>
+        <h2 className="text-3xl font-extrabold text-white">Denuncia ciudadana</h2>
         <p className="mt-1 text-base text-slate-300">Responde unas preguntas y obtén un escrito formal, listo para firmar y presentar.</p>
       </div>
 
@@ -305,7 +305,7 @@ export default function Denuncia() {
                 <button type="button" onClick={copy} className={secondary}>{copied ? <Check className="h-5 w-5 text-emerald-400" /> : <Copy className="h-5 w-5" />}{copied ? "Copiado" : "Copiar texto"}</button>
               </div>
 
-              <article className="max-h-[70vh] overflow-y-auto rounded-2xl bg-white px-5 py-7 font-serif text-[15px] leading-relaxed text-slate-900 sm:px-10" aria-label="Vista previa de la denuncia" tabIndex={0}>
+              <article className="max-h-[70vh] overflow-y-auto rounded-2xl bg-white px-5 py-7 text-base leading-relaxed text-slate-900 sm:px-10" aria-label="Vista previa de la denuncia" tabIndex={0}>
                 <h3 className="text-center text-lg font-bold">{doc.titulo}</h3>
                 <p className="mt-4 text-right">{doc.lugarFecha}</p>
                 <div className="mt-4">{doc.destinatario.map((l, i) => <p key={l} className={i < 2 ? "font-bold" : ""}>{l}</p>)}</div>
@@ -318,7 +318,7 @@ export default function Denuncia() {
               </article>
 
               <section className="rounded-3xl border border-white/10 bg-slate-900/70 p-5">
-                <h3 className="font-display text-xl font-bold text-white">Cómo presentarla</h3>
+                <h3 className="text-xl font-bold text-white">Cómo presentarla</h3>
                 <ol className="mt-3 list-decimal space-y-2.5 pl-5 text-base leading-relaxed text-slate-200 marker:font-bold marker:text-emerald-300">
                   <li>Léela completa y corrige lo que no sea exacto.</li>
                   <li>Imprime dos copias, fírmalas y adjunta una copia de tu cédula.</li>
@@ -344,7 +344,7 @@ export default function Denuncia() {
 
       {step === 0 && saved.length > 0 && (
         <section aria-labelledby="dn-mis">
-          <h3 id="dn-mis" className="font-display text-xl font-bold text-white">Tus denuncias</h3>
+          <h3 id="dn-mis" className="text-xl font-bold text-white">Tus denuncias</h3>
           <ul className="mt-3 space-y-2.5">
             {saved.map((s) => (
               <li key={s.id} className="rounded-2xl border border-white/10 bg-slate-900/70 p-4">

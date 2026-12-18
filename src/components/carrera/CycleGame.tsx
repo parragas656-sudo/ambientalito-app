@@ -83,8 +83,8 @@ export default function CycleGame() {
       <AnimatePresence>
         {phase === "intro" && (
           <Panel key="i">
-            <div className="flex items-center justify-center gap-3"><Art kind="husk" className="h-20 w-20" /><span className="text-3xl font-black text-lime-300" aria-hidden="true">→</span><Art kind="pile" className="h-20 w-20" /></div>
-            <h3 className="mt-2 font-display text-2xl font-extrabold">Cierra el ciclo</h3>
+            <div className="flex items-center justify-center gap-3"><Art kind="husk" className="h-20 w-20" /><span className="text-3xl font-extrabold text-lime-300" aria-hidden="true">→</span><Art kind="pile" className="h-20 w-20" /></div>
+            <h3 className="mt-2 text-2xl font-extrabold">Cierra el ciclo</h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-200">Voltea dos cartas y une cada residuo con su mejor destino: el suelo, un tacho o el acopio.</p>
             <BigButton color="#bef264" className="mt-4 w-full" onClick={start}>Repartir cartas</BigButton>
           </Panel>
@@ -92,7 +92,7 @@ export default function CycleGame() {
         {phase === "end" && (
           <Panel key="e" celebrate>
             <Stars value={stars} />
-            <h3 className="mt-3 font-display text-2xl font-extrabold">¡Cerraste el ciclo!</h3>
+            <h3 className="mt-3 text-2xl font-extrabold">¡Cerraste el ciclo!</h3>
             <p className="mt-2 text-sm text-slate-200">Encontraste las {PAIRS.length} parejas en {tries} intentos.</p>
             <BigButton color="#bef264" className="mt-4 w-full" onClick={start}>Jugar otra vez</BigButton>
           </Panel>

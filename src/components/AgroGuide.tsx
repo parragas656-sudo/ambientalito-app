@@ -46,7 +46,7 @@ function Jug({ scene, round, shaking }: { scene: Scene; round: number; shaking: 
       {/* Tanque de aspersión */}
       <motion.g animate={{ opacity: scene === "pour" || scene === "empty" ? 1 : 0.18 }}>
         <path d="M196 116h48l-4 58h-40Z" fill="#1d4ed8" /><rect x="192" y="110" width="56" height="9" rx="4" fill="#60a5fa" />
-        <text x="220" y="150" textAnchor="middle" fontSize="11" fontWeight="700" fill="#dbeafe">Tanque</text>
+        <text x="220" y="150" textAnchor="middle" fontSize="13" fontWeight="700" fill="#dbeafe">Tanque</text>
       </motion.g>
 
       <motion.g
@@ -116,7 +116,7 @@ function TripleWash() {
     <div className="rounded-3xl border border-orange-400/30 bg-slate-900/70 p-5 md:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="font-display text-xl font-bold text-white">Triple lavado, paso a paso</h3>
+          <h3 className="text-xl font-bold text-white">Triple lavado, paso a paso</h3>
           <p className="mt-1 text-sm text-slate-300">Usa guantes y la protección que indica la etiqueta del producto.</p>
         </div>
         {index > 0 && (
@@ -136,7 +136,7 @@ function TripleWash() {
 
       {done ? (
         <div className="mt-4 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-4">
-          <p className="font-display text-lg font-bold text-emerald-200">Envase listo para el acopio</p>
+          <p className="text-lg font-bold text-emerald-200">Envase listo para el acopio</p>
           <p className="mt-1 text-sm text-slate-200">Guárdalo bajo techo, lejos de alimentos y del agua, hasta entregarlo.</p>
           <button type="button" onClick={restart} className="mt-3 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-500 cursor-pointer">Lavar otro envase</button>
         </div>
@@ -145,7 +145,7 @@ function TripleWash() {
           <AnimatePresence mode="wait">
             <motion.div key={index} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.18 }} className="min-h-[92px]">
               {step.round && <p className="text-sm font-bold text-orange-300">Lavado {step.round} de 3</p>}
-              <p className="font-display text-lg font-bold text-white">{step.title}</p>
+              <p className="text-lg font-bold text-white">{step.title}</p>
               <p className="mt-0.5 text-sm leading-relaxed text-slate-300">{step.text}</p>
             </motion.div>
           </AnimatePresence>
@@ -183,14 +183,14 @@ export default function AgroGuide({ wasteFirst = false }: { wasteFirst?: boolean
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-display text-3xl font-extrabold tracking-tight text-white">{wasteFirst ? "Residuos de la finca" : "Residuos agrícolas"}</h2>
+        <h2 className="text-3xl font-extrabold text-white">{wasteFirst ? "Residuos de la finca" : "Residuos agrícolas"}</h2>
         <p className="mt-1 max-w-2xl text-base text-slate-300">Qué hacer con lo que queda después de fumigar, enfundar y cosechar.</p>
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className={wasteFirst ? "order-2" : undefined}><TripleWash /></div>
         <div className="space-y-6">
           <section aria-labelledby="agro-where">
-            <h3 id="agro-where" className="font-display text-xl font-bold text-white">¿A dónde va cada uno?</h3>
+            <h3 id="agro-where" className="text-xl font-bold text-white">¿A dónde va cada uno?</h3>
             <ul className="mt-3 divide-y divide-white/10 rounded-3xl border border-white/10 bg-slate-900/70">
               {(wasteFirst ? [...WASTES.slice(4), ...WASTES.slice(0, 4)] : WASTES).map((w) => (
                 <li key={w.name} className="flex gap-3.5 p-4">
@@ -207,7 +207,7 @@ export default function AgroGuide({ wasteFirst = false }: { wasteFirst?: boolean
             </ul>
           </section>
           <section className="rounded-3xl border border-red-400/30 bg-red-950/40 p-5" aria-labelledby="agro-no">
-            <h3 id="agro-no" className="font-display text-lg font-bold text-white">Con envases y plásticos agrícolas está prohibido</h3>
+            <h3 id="agro-no" className="text-lg font-bold text-white">Con envases y plásticos agrícolas está prohibido</h3>
             <ul className="mt-2 space-y-1.5 text-sm text-red-50">
               {FORBIDDEN.map((f) => <li key={f} className="flex gap-2"><span aria-hidden="true">✕</span>{f}</li>)}
             </ul>

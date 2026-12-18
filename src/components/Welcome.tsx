@@ -103,7 +103,7 @@ export default function Welcome({ needsProfile, skipSplash = false, onSelect, on
                 initial={reduced ? false : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5, duration: 0.4 }}
-                className="mt-3 font-display text-5xl font-extrabold tracking-tight"
+                className="mt-3 text-5xl font-extrabold"
               >
                 Ambientalito
               </motion.h1>
@@ -121,7 +121,7 @@ export default function Welcome({ needsProfile, skipSplash = false, onSelect, on
           {step === "start" && (
             <motion.div key="start" {...screen} className="w-full">
               <SapoLogo className="mx-auto h-24 w-24" />
-              <h2 className="mt-3 text-center font-display text-3xl font-extrabold tracking-tight">¿Cómo quieres iniciar?</h2>
+              <h2 className="mt-3 text-center text-3xl font-extrabold">¿Cómo quieres iniciar?</h2>
               <p className="mt-2 text-center text-sm text-emerald-100/80">La app se adapta a lo que elijas.</p>
               <div className="mt-7 space-y-3">
                 <button type="button" className={option} onClick={() => setStep("career")}>
@@ -129,7 +129,7 @@ export default function Welcome({ needsProfile, skipSplash = false, onSelect, on
                     <GraduationCap className="h-7 w-7" />
                   </span>
                   <span className="flex-1">
-                    <span className="block font-display text-lg font-bold">Estudiante</span>
+                    <span className="block text-lg font-bold">Estudiante</span>
                     <span className="block text-sm text-emerald-100/75">Elige tu carrera de la FIAG</span>
                   </span>
                   <ChevronRight className="h-5 w-5 text-emerald-300" />
@@ -139,7 +139,7 @@ export default function Welcome({ needsProfile, skipSplash = false, onSelect, on
                     <House className="h-7 w-7" />
                   </span>
                   <span className="flex-1">
-                    <span className="block font-display text-lg font-bold">Invitado</span>
+                    <span className="block text-lg font-bold">Invitado</span>
                     <span className="block text-sm text-emerald-100/75">Para usarla en casa</span>
                   </span>
                   <ChevronRight className="h-5 w-5 text-emerald-300" />
@@ -158,14 +158,14 @@ export default function Welcome({ needsProfile, skipSplash = false, onSelect, on
               >
                 <ArrowLeft className="h-4 w-4" /> Volver
               </button>
-              <h2 className="font-display text-3xl font-extrabold tracking-tight">¿Qué estudias?</h2>
+              <h2 className="text-3xl font-extrabold">¿Qué estudias?</h2>
               <p className="mt-2 text-sm text-emerald-100/80">Carreras de la Facultad de Ingenierías Agroambientales</p>
               <div className="mt-6 space-y-3">
                 {CAREERS.map((id) => (
                   <button key={id} type="button" className={option} onClick={() => choose(id)}>
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-2xl" aria-hidden="true">{PROFILES[id].icon}</span>
                     <span className="flex-1">
-                      <span className="block font-display text-lg font-bold">{PROFILES[id].name}</span>
+                      <span className="block text-lg font-bold">{PROFILES[id].name}</span>
                       <span className="block text-sm leading-snug text-emerald-100/75">{PROFILES[id].focus}</span>
                     </span>
                   </button>

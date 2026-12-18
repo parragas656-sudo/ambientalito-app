@@ -35,7 +35,7 @@ export default function Juegos({ career, initial }: { career: GameCareer; initia
   return (
     <div className="space-y-5">
       <div className="mx-auto flex max-w-4xl items-center justify-between">
-        <h2 className="font-display text-3xl font-extrabold tracking-tight text-white">Tus juegos</h2>
+        <h2 className="text-3xl font-extrabold text-white">Tus juegos</h2>
         {Game && (
           <button type="button" aria-label={muted ? "Activar sonido" : "Silenciar"} onClick={() => { setMuted(!muted); setMutedState(!muted); }} className="rounded-xl border border-white/15 p-3 text-white hover:bg-white/10 cursor-pointer">
             {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}

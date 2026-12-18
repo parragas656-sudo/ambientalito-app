@@ -36,18 +36,13 @@ export default defineConfig(() => {
           // La versión nueva reemplaza a la anterior sin esperar a que se cierren todas las ventanas
           skipWaiting: true,
           clientsClaim: true,
-          globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+          globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}'],
           // Piezas opcionales de jsPDF que la app no usa
           globIgnores: ['**/html2canvas*', '**/purify*', '**/index.es-*'],
           // Las respuestas de la IA nunca se guardan en caché
           navigateFallbackDenylist: [/^\/api\//],
           cleanupOutdatedCaches: true,
           runtimeCaching: [
-            {
-              urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\//,
-              handler: 'StaleWhileRevalidate',
-              options: {cacheName: 'fuentes', expiration: {maxEntries: 20, maxAgeSeconds: 31536000}, cacheableResponse: {statuses: [0, 200]}},
-            },
             {
               urlPattern: /^https:\/\/images\.unsplash\.com\//,
               handler: 'StaleWhileRevalidate',

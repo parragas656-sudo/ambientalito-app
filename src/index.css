@@ -1,10 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Outfit", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Una sola letra para toda la app. Viene incluida: se ve igual sin internet. */
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --default-font-family: var(--font-sans);
 
   /* Tonos intermedios que usa la interfaz y que Tailwind no trae */
   --color-emerald-150: color-mix(in oklab, var(--color-emerald-200) 50%, var(--color-emerald-100));
@@ -48,6 +47,19 @@ body {
   background-color: #022c22;
   color: #f8fafc;
   -webkit-font-smoothing: antialiased;
+}
+
+/*
+  Escala de texto de la app
+  - Título de pantalla: text-3xl extrabold
+  - Título de sección:  text-xl bold
+  - Título de tarjeta:  text-lg o text-base bold
+  - Texto:              text-base o text-sm
+  - Etiquetas cortas:   text-xs (12 px es el mínimo)
+*/
+h1, h2, h3, h4, h5 {
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 /* Custom scrollbars */

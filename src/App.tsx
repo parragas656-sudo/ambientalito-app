@@ -39,7 +39,7 @@ import Welcome from "./components/Welcome";
 import Inicio from "./components/Inicio";
 import Juegos from "./components/carrera/Juegos";
 import Bitacora from "./components/carrera/Bitacora";
-import Mezcla from "./components/carrera/Mezcla";
+import CompostCalc from "./components/carrera/CompostCalc";
 import Denuncia from "./components/denuncia/Denuncia";
 import AgroGuide from "./components/AgroGuide";
 import Normas from "./components/Normas";
@@ -73,7 +73,7 @@ const CATEGORY_THEMES: Record<
   },
   metal: {
     bg: "bg-zinc-300/10 backdrop-blur-md",
-    text: "text-zinc-100",
+    text: "text-slate-100",
     border: "border-zinc-300/40 shadow-[0_0_15px_rgba(228,228,231,0.08)]",
     accent: "bg-zinc-300",
     label: "Metales",
@@ -81,7 +81,7 @@ const CATEGORY_THEMES: Record<
   },
   paper: {
     bg: "bg-gray-500/20 backdrop-blur-md",
-    text: "text-gray-200",
+    text: "text-slate-200",
     border: "border-gray-400/40 shadow-[0_0_15px_rgba(156,163,175,0.1)]",
     accent: "bg-gray-500",
     label: "Papel y Cartón",
@@ -113,7 +113,7 @@ const CATEGORY_THEMES: Record<
   },
   other: {
     bg: "bg-zinc-500/10 backdrop-blur-md",
-    text: "text-zinc-200",
+    text: "text-slate-200",
     border: "border-zinc-500/30 shadow-[0_0_15px_rgba(120,113,108,0.1)]",
     accent: "bg-zinc-500",
     label: "No reciclable",
@@ -175,47 +175,47 @@ const DISPOSAL_STEPS: Record<
   Array<{ title: string; desc: string }>
 > = {
   plastic: [
-    { title: "Vaciar y Enjuagar", desc: "Retira restos de líquido o comida para evitar malos olores y bacterias." },
-    { title: "Escurrir y Secar", desc: "Asegúrate de que no contenga agua acumulada para facilitar el pesaje doméstico o industrial." },
-    { title: "Compactar al Máximo", desc: "Aplasta o dobla la botella/envase para que ocupe menos espacio." },
-    { title: "Envasar con su Tapa", desc: "Coloca la tapa limpia encima, o sepárala si en tu localidad se procesan por separado." },
-    { title: "Disposición Correcta", desc: "Deposítalo en el tacho azul (plástico y envases multicapa) o entrégalo a un reciclador de base." }
+    { title: "Vaciar y enjuagar", desc: "Retira restos de líquido o comida para evitar malos olores y bacterias." },
+    { title: "Escurrir y secar", desc: "Asegúrate de que no contenga agua acumulada para facilitar el pesaje doméstico o industrial." },
+    { title: "Compactar al máximo", desc: "Aplasta o dobla la botella/envase para que ocupe menos espacio." },
+    { title: "Envasar con su tapa", desc: "Coloca la tapa limpia encima, o sepárala si en tu localidad se procesan por separado." },
+    { title: "Disposición correcta", desc: "Deposítalo en el tacho azul (plástico y envases multicapa) o entrégalo a un reciclador de base." }
   ],
   glass: [
-    { title: "Separar Tapas e Hilos", desc: "Quita tapones de corcho, tapas metálicas o plásticos que envuelven el cuello del frasco." },
-    { title: "Enjuagar a Fondo", desc: "Limpia trazas de alimentos. Las grasas dificultan la fundición limpia del vidrio de alta pureza." },
-    { title: "Mantener Entero", desc: "Procura no romper las botellas o tarros para proteger la integridad física de los recolectores." },
-    { title: "Evitar Vidrio Templado", desc: "No mezcles focos, espejos, ventanas, vajilla o pirex; funden a temperaturas distintas." },
-    { title: "Disposición Correcta", desc: "Coloca el envase entero y sin tapa en el tacho blanco (vidrio y metales)." }
+    { title: "Separar tapas e hilos", desc: "Quita tapones de corcho, tapas metálicas o plásticos que envuelven el cuello del frasco." },
+    { title: "Enjuagar a fondo", desc: "Limpia trazas de alimentos. Las grasas dificultan la fundición limpia del vidrio de alta pureza." },
+    { title: "Mantener entero", desc: "Procura no romper las botellas o tarros para proteger la integridad física de los recolectores." },
+    { title: "Evitar vidrio templado", desc: "No mezcles focos, espejos, ventanas, vajilla o pirex; funden a temperaturas distintas." },
+    { title: "Disposición correcta", desc: "Coloca el envase entero y sin tapa en el tacho blanco (vidrio y metales)." }
   ],
   metal: [
-    { title: "Enjuagar y Cuidar Filos", desc: "Limpia aceites de latas de conservas. Introduce la tapa cortada dentro de la misma lata para evitar heridas." },
-    { title: "Remover Alimentos", desc: "Para latas con abre-fácil, ten cuidado en no cortarte al enjuagar y remover restos orgánicos." },
-    { title: "Compactar Latas", desc: "Para latas de aluminio (gaseosas), aplástalas lateralmente para que ocupen menor espacio físico." },
-    { title: "Prevenir Óxido", desc: "Seca ligeramente la lata tras enjuagarla para evitar procesos de corrosión degradante de metales." },
-    { title: "Disposición Correcta", desc: "Deposítalo en el tacho blanco (vidrio y metales) o entrégalo a un reciclador de base." }
+    { title: "Enjuagar y cuidar filos", desc: "Limpia aceites de latas de conservas. Introduce la tapa cortada dentro de la misma lata para evitar heridas." },
+    { title: "Remover alimentos", desc: "Para latas con abre-fácil, ten cuidado en no cortarte al enjuagar y remover restos orgánicos." },
+    { title: "Compactar latas", desc: "Para latas de aluminio (gaseosas), aplástalas lateralmente para que ocupen menor espacio físico." },
+    { title: "Prevenir óxido", desc: "Seca ligeramente la lata tras enjuagarla para evitar procesos de corrosión degradante de metales." },
+    { title: "Disposición correcta", desc: "Deposítalo en el tacho blanco (vidrio y metales) o entrégalo a un reciclador de base." }
   ],
   paper: [
-    { title: "Retirar Cintas y Grapas", desc: "Elimina cintas adhesivas plásticas, grapas metálicas o etiquetas grandes de embalajes." },
-    { title: "Plegar por Completo", desc: "Desarma y aplana las cajas para que queden totalmente planas, maximizando el espacio de recolección." },
-    { title: "Separar Papel Sucio", desc: "No recicles papel higiénico, servilletas usadas o cartón manchado de comida/aceite (ej. pizza)." },
-    { title: "Mantener Seco", desc: "Almacena en un lugar protegido de la lluvia; el papel mojado pudre sus fibras de celulosa útiles." },
-    { title: "Disposición Correcta", desc: "Deposítalo en el tacho gris (papel y cartón) o amárralo limpio para el reciclador de base." }
+    { title: "Retirar cintas y grapas", desc: "Elimina cintas adhesivas plásticas, grapas metálicas o etiquetas grandes de embalajes." },
+    { title: "Plegar por completo", desc: "Desarma y aplana las cajas para que queden totalmente planas, maximizando el espacio de recolección." },
+    { title: "Separar papel sucio", desc: "No recicles papel higiénico, servilletas usadas o cartón manchado de comida/aceite (ej. pizza)." },
+    { title: "Mantener seco", desc: "Almacena en un lugar protegido de la lluvia; el papel mojado pudre sus fibras de celulosa útiles." },
+    { title: "Disposición correcta", desc: "Deposítalo en el tacho gris (papel y cartón) o amárralo limpio para el reciclador de base." }
   ],
   organic: [
-    { title: "Aprovechar Primero", desc: "Si todavía se puede comer, consúmelo, dónalo o dáselo a los animales. Compostar viene después." },
-    { title: "Retirar Plásticos y Stickers", desc: "Quita las etiquetas plásticas pequeñas de las frutas, y grapas de bolsas de té antes de agregarlos." },
-    { title: "Separar Origen Vegetal", desc: "Clasifica restos vegetales (frutas, verduras) de los restos cocidos o proteicos (que pueden fermentar mal)." },
-    { title: "Escurrir Humedad Alta", desc: "Escurre jugos de frutas o agua excedente para evitar la rápida putrefacción anaeróbica pestilente." },
-    { title: "Trocear o Picar", desc: "Pica cáscaras duras (por ejemplo de naranja, huevo o piña) para acelerar su descomposición bacteriana." },
-    { title: "Disposición Correcta", desc: "Llévalo a tu compostera doméstica, entiérralo en macetas, o colócalo en el tacho verde (orgánicos)." }
+    { title: "Aprovechar primero", desc: "Si todavía se puede comer, consúmelo, dónalo o dáselo a los animales. Compostar viene después." },
+    { title: "Retirar plásticos y stickers", desc: "Quita las etiquetas plásticas pequeñas de las frutas, y grapas de bolsas de té antes de agregarlos." },
+    { title: "Separar origen vegetal", desc: "Clasifica restos vegetales (frutas, verduras) de los restos cocidos o proteicos (que pueden fermentar mal)." },
+    { title: "Escurrir humedad alta", desc: "Escurre jugos de frutas o agua excedente para evitar la rápida putrefacción anaeróbica pestilente." },
+    { title: "Trocear o picar", desc: "Pica cáscaras duras (por ejemplo de naranja, huevo o piña) para acelerar su descomposición bacteriana." },
+    { title: "Disposición correcta", desc: "Llévalo a tu compostera doméstica, entiérralo en macetas, o colócalo en el tacho verde (orgánicos)." }
   ],
   agro: [
-    { title: "Triple Lavado", desc: "Solo para envases: lávalos tres veces, 30 segundos cada una, y usa el agua en el tanque de aspersión." },
+    { title: "Triple lavado", desc: "Solo para envases: lávalos tres veces, 30 segundos cada una, y usa el agua en el tanque de aspersión." },
     { title: "Perforar", desc: "Haz huecos en el fondo y los costados del envase para que nadie lo reutilice." },
     { title: "Separar", desc: "Pon las tapas lavadas en una funda aparte. Junta fundas y corbatines limpios de tierra y hojas." },
-    { title: "Guardar con Cuidado", desc: "Mantenlos bajo techo, lejos de alimentos, animales y fuentes de agua." },
-    { title: "Entregar en Acopio", desc: "Llévalos a un centro de acopio primario, a un gestor autorizado o a la campaña del fabricante. Nunca los quemes ni entierres." }
+    { title: "Guardar con cuidado", desc: "Mantenlos bajo techo, lejos de alimentos, animales y fuentes de agua." },
+    { title: "Entregar en acopio", desc: "Llévalos a un centro de acopio primario, a un gestor autorizado o a la campaña del fabricante. Nunca los quemes ni entierres." }
   ]
 };
 
@@ -845,14 +845,10 @@ export default function App() {
                   <SapoLogo className="w-10 h-10 text-emerald-450 animate-bounce" />
                 </div>
                 
-                <span className="text-[10px] font-mono font-bold tracking-widest text-emerald-400 bg-emerald-550/10 px-3 py-1 rounded-full border border-emerald-500/20 uppercase">
-                  Protección de Dispositivo & Sensores
-                </span>
-                
-                <h2 className="text-xl md:text-2xl font-black tracking-tight text-white font-display mt-3">
-                  Configuración Inicial de Permisos
+                <h2 className="text-2xl font-extrabold text-white mt-3">
+                  Permisos del dispositivo
                 </h2>
-                <p className="text-xs text-slate-300 mt-1 max-w-sm mx-auto leading-relaxed">
+                <p className="text-sm text-slate-300 mt-1 max-w-sm mx-auto leading-relaxed">
                   Estos permisos son opcionales. Puedes concederlos ahora o más tarde, cuando los necesites:
                 </p>
               </div>
@@ -866,11 +862,11 @@ export default function App() {
                       <MapPin className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white flex items-center gap-1.5 font-display">
-                        Acceso Geográfico (GPS)
-                        {geolocationStatus === "granted" && <span className="text-[9px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded-md font-mono uppercase font-black">Activo</span>}
+                      <h4 className="text-base font-bold text-white flex items-center gap-1.5">
+                        Ubicación
+                        {geolocationStatus === "granted" && <span className="text-xs bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded-md tabular-nums font-extrabold">Activo</span>}
                       </h4>
-                      <p className="text-[10px] text-slate-400 max-w-xs mt-0.5 leading-relaxed">
+                      <p className="text-xs text-slate-400 max-w-xs mt-0.5 leading-relaxed">
                         Sirve para ubicar tus registros ecológicos y clasificaciones en el Ecomapa de Calor de Ecuador.
                       </p>
                     </div>
@@ -880,25 +876,25 @@ export default function App() {
                     {geolocationStatus === "not_asked" && (
                       <button
                         onClick={handleTriggerGeolocation}
-                        className="bg-emerald-600 hover:bg-emerald-550 text-white text-[11px] font-bold px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center gap-1 hover:shadow-lg shadow-emerald-500/10 w-full justify-center"
+                        className="bg-emerald-600 hover:bg-emerald-550 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center gap-1 hover:shadow-lg shadow-emerald-500/10 w-full justify-center"
                       >
-                        Autorizar Ubicación
+                        Permitir ubicación
                       </button>
                     )}
                     {geolocationStatus === "requesting" && (
-                      <span className="text-[11px] text-slate-400 font-mono flex items-center justify-center gap-1 animate-pulse py-2">
+                      <span className="text-xs text-slate-400 tabular-nums flex items-center justify-center gap-1 animate-pulse py-2">
                         ⌛ Reclamando GPS...
                       </span>
                     )}
                     {geolocationStatus === "granted" && (
-                      <span className="text-[11px] text-emerald-400 font-bold bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5 rounded-xl flex items-center justify-center gap-1 select-none">
+                      <span className="text-xs text-emerald-400 font-bold bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5 rounded-xl flex items-center justify-center gap-1 select-none">
                         ✓ Concedido
                       </span>
                     )}
                     {geolocationStatus === "denied" && (
                       <button
                         onClick={handleTriggerGeolocation}
-                        className="bg-amber-550/15 hover:bg-amber-550/25 border border-amber-550/30 text-amber-300 text-[11px] font-bold px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1 w-full"
+                        className="bg-amber-550/15 hover:bg-amber-550/25 border border-amber-550/30 text-amber-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1 w-full"
                         title="Reintentar"
                       >
                         Reintentar / Omitir
@@ -914,11 +910,11 @@ export default function App() {
                       <Camera className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white flex items-center gap-1.5 font-display">
-                        Cámara del Dispositivo
-                        {cameraStatus === "granted" && <span className="text-[9px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded-md font-mono uppercase font-black">Activa</span>}
+                      <h4 className="text-base font-bold text-white flex items-center gap-1.5">
+                        Cámara
+                        {cameraStatus === "granted" && <span className="text-xs bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded-md tabular-nums font-extrabold">Activa</span>}
                       </h4>
-                      <p className="text-[10px] text-slate-400 max-w-xs mt-0.5 leading-relaxed">
+                      <p className="text-xs text-slate-400 max-w-xs mt-0.5 leading-relaxed">
                         Permite usar la cámara de tu celular o PC de manera inmediata al subir o escanear tus botellas y envases.
                       </p>
                     </div>
@@ -928,25 +924,25 @@ export default function App() {
                     {cameraStatus === "not_asked" && (
                       <button
                         onClick={handleTriggerCamera}
-                        className="bg-emerald-600 hover:bg-emerald-550 text-white text-[11px] font-bold px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center gap-1 hover:shadow-lg shadow-emerald-500/10 w-full justify-center"
+                        className="bg-emerald-600 hover:bg-emerald-550 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center gap-1 hover:shadow-lg shadow-emerald-500/10 w-full justify-center"
                       >
-                        Autorizar Cámara
+                        Permitir cámara
                       </button>
                     )}
                     {cameraStatus === "requesting" && (
-                      <span className="text-[11px] text-slate-400 font-mono flex items-center justify-center gap-1 animate-pulse py-2">
+                      <span className="text-xs text-slate-400 tabular-nums flex items-center justify-center gap-1 animate-pulse py-2">
                         ⌛ Probando cámara...
                       </span>
                     )}
                     {cameraStatus === "granted" && (
-                      <span className="text-[11px] text-emerald-400 font-bold bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5 rounded-xl flex items-center justify-center gap-1 select-none">
+                      <span className="text-xs text-emerald-400 font-bold bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5 rounded-xl flex items-center justify-center gap-1 select-none">
                         ✓ Concedido
                       </span>
                     )}
                     {cameraStatus === "denied" && (
                       <button
                         onClick={handleTriggerCamera}
-                        className="bg-amber-550/15 hover:bg-amber-550/25 border border-amber-550/30 text-amber-300 text-[11px] font-bold px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1 w-full"
+                        className="bg-amber-550/15 hover:bg-amber-550/25 border border-amber-550/30 text-amber-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1 w-full"
                         title="Puedes seguir subiendo tus archivos"
                       >
                         Reintentar / Omitir
@@ -962,11 +958,11 @@ export default function App() {
                       <Mic className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white flex items-center gap-1.5 font-display">
-                        Micrófono del Dispositivo
-                        {microphoneStatus === "granted" && <span className="text-[9px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded-md font-mono uppercase font-black">Activo</span>}
+                      <h4 className="text-base font-bold text-white flex items-center gap-1.5">
+                        Micrófono
+                        {microphoneStatus === "granted" && <span className="text-xs bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded-md tabular-nums font-extrabold">Activo</span>}
                       </h4>
-                      <p className="text-[10px] text-slate-400 max-w-xs mt-0.5 leading-relaxed">
+                      <p className="text-xs text-slate-400 max-w-xs mt-0.5 leading-relaxed">
                         Esencial para dictar tus preguntas por voz a Ambientalito en el chat de consultas automatizadas.
                       </p>
                     </div>
@@ -976,25 +972,25 @@ export default function App() {
                     {microphoneStatus === "not_asked" && (
                       <button
                         onClick={handleTriggerMicrophone}
-                        className="bg-emerald-600 hover:bg-emerald-550 text-white text-[11px] font-bold px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center gap-1 hover:shadow-lg shadow-emerald-500/10 w-full justify-center"
+                        className="bg-emerald-600 hover:bg-emerald-550 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center gap-1 hover:shadow-lg shadow-emerald-500/10 w-full justify-center"
                       >
-                        Autorizar Micrófono
+                        Permitir micrófono
                       </button>
                     )}
                     {microphoneStatus === "requesting" && (
-                      <span className="text-[11px] text-slate-400 font-mono flex items-center justify-center gap-1 animate-pulse py-2">
+                      <span className="text-xs text-slate-400 tabular-nums flex items-center justify-center gap-1 animate-pulse py-2">
                         ⌛ Probando micrófono...
                       </span>
                     )}
                     {microphoneStatus === "granted" && (
-                      <span className="text-[11px] text-emerald-400 font-bold bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5 rounded-xl flex items-center justify-center gap-1 select-none">
+                      <span className="text-xs text-emerald-400 font-bold bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5 rounded-xl flex items-center justify-center gap-1 select-none">
                         ✓ Concedido
                       </span>
                     )}
                     {microphoneStatus === "denied" && (
                       <button
                         onClick={handleTriggerMicrophone}
-                        className="bg-amber-550/15 hover:bg-amber-550/25 border border-amber-550/30 text-amber-300 text-[11px] font-bold px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1 w-full"
+                        className="bg-amber-550/15 hover:bg-amber-550/25 border border-amber-550/30 text-amber-300 text-xs font-bold px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1 w-full"
                         title="Puedes seguir escribiendo tus preguntas"
                       >
                         Reintentar / Omitir
@@ -1005,7 +1001,7 @@ export default function App() {
 
                 {/* Info Text Warning Area */}
                 {permissionErrorText && (
-                  <div className="p-3.5 bg-amber-500/10 border border-amber-500/25 rounded-xl text-[10px] text-amber-300 leading-relaxed font-sans animate-fade-in flex items-start gap-2">
+                  <div className="p-3.5 bg-amber-500/10 border border-amber-500/25 rounded-xl text-xs text-amber-300 leading-relaxed animate-fade-in flex items-start gap-2">
                     <span>⚠️</span>
                     <p>{permissionErrorText}</p>
                   </div>
@@ -1014,7 +1010,7 @@ export default function App() {
                 {/* Sapo's speech bubble explaining fallbacks */}
                 <div className="bg-emerald-950/20 border border-emerald-900/30 p-3 rounded-2xl flex items-start gap-2.5">
                   <span className="text-xl">🐸</span>
-                  <div className="text-[10px] text-emerald-300 italic leading-relaxed">
+                  <div className="text-xs text-emerald-300 italic leading-relaxed">
                     "Ningún permiso es obligatorio. Si no compartes tu ubicación, tus registros se guardan igual, pero no aparecen en el mapa. Tu historial se queda en este dispositivo."
                   </div>
                 </div>
@@ -1024,11 +1020,11 @@ export default function App() {
               <div className="mt-8 pt-5 border-t border-white/5 relative z-10 flex flex-col gap-2 text-center">
                 <button
                   onClick={handleCompleteOnboarding}
-                  className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-550 hover:to-teal-550 text-white font-black py-3 rounded-2xl text-xs tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 hover:scale-[1.01] hover:shadow-xl hover:shadow-emerald-950/20 font-display uppercase font-bold"
+                  className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-550 hover:to-teal-550 text-white font-extrabold py-3 rounded-2xl text-sm transition-all cursor-pointer flex items-center justify-center gap-2 hover:scale-[1.01] hover:shadow-xl hover:shadow-emerald-950/20 font-bold"
                 >
-                  <span>Iniciar Experiencia Ambientalito 🍀</span>
+                  <span>Continuar Ambientalito 🍀</span>
                 </button>
-                <p className="text-[9px] text-slate-500 text-center select-none mt-1">
+                <p className="text-xs text-slate-400 text-center select-none mt-1">
                   Al continuar, aceptas la configuración y validación de sensores del navegador.
                 </p>
               </div>
@@ -1050,8 +1046,8 @@ export default function App() {
               <SapoLogo className="w-8 h-8 select-none" />
             </div>
             <div>
-              <h1 className="text-xl font-black tracking-tight text-white font-display flex items-center gap-1.5">
-                Ambientalito <span className="text-emerald-400 text-sm animate-pulse">🍀</span> <span className="opacity-70 text-xs font-sans font-normal hidden sm:inline-block">| Diagnóstico & Gestión de Residuos</span>
+              <h1 className="text-xl font-extrabold text-white flex items-center gap-1.5">
+                Ambientalito <span className="text-emerald-400 text-sm animate-pulse">🍀</span> <span className="opacity-70 text-sm font-normal hidden sm:inline-block">| Diagnóstico & Gestión de Residuos</span>
               </h1>
             </div>
           </div>
@@ -1061,7 +1057,7 @@ export default function App() {
                 type="button"
                 onClick={() => setWelcome("choose")}
                 aria-label={`Perfil: ${PROFILES[profile].name}. Cambiar`}
-                className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-xs font-semibold text-white hover:bg-white/10 cursor-pointer"
+                className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-white hover:bg-white/10 cursor-pointer"
               >
                 <span aria-hidden="true">{PROFILES[profile].icon}</span>
                 <span className="hidden sm:inline">{PROFILES[profile].name}</span>
@@ -1085,7 +1081,7 @@ export default function App() {
                 type="button"
                 onClick={() => { setStartGame(undefined); setActiveTab(tab.id); }}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2.5 text-xs font-semibold transition cursor-pointer ${
+                className={`flex flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2.5 text-xs min-[380px]:text-sm font-semibold transition cursor-pointer ${
                   isActive ? "bg-emerald-600 text-white" : "text-slate-300 hover:bg-white/5 hover:text-white"
                 }`}
               >
@@ -1104,7 +1100,7 @@ export default function App() {
         ) : activeTab === "bitacora" ? (
           <Bitacora onOpenWash={() => openTab("agro")} />
         ) : activeTab === "mezcla" ? (
-          <Mezcla />
+          <CompostCalc />
         ) : activeTab === "denuncia" ? (
           <Denuncia />
         ) : activeTab === "agro" ? (
@@ -1128,35 +1124,34 @@ export default function App() {
               <>
                 {/* Active Workspace Container */}
                 <div className="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-3xl p-6 shadow-2xl overflow-hidden relative">
-              <div className="flex items-center justify-between mb-5">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-5">
                 <div className="flex items-center gap-2">
-                  <div className="w-1.5 h-4 bg-emerald-500 rounded-full" />
-                  <h2 className="text-sm font-bold font-display text-white">
-                    {image ? "Imagen Seleccionada" : "Escáner Óptico de Residuos"}
+                  <h2 className={`font-extrabold text-white ${image ? "text-2xl" : "text-3xl"}`}>
+                    {image ? "Tu foto" : "Escáner de residuos"}
                   </h2>
                 </div>
                 {image && !isAnalyzing && (
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-1.5 whitespace-nowrap">
                     {/* Bounding Box Toggle Switch */}
                     {analysisResult?.detected && analysisResult.classifications && analysisResult.classifications.length > 0 && (
                       <button
                         onClick={() => setShowBoundingBoxes(!showBoundingBoxes)}
-                        className={`text-xs font-semibold py-1 px-2.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer border ${
+                        className={`text-sm font-semibold py-1 px-2.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer border ${
                           showBoundingBoxes 
                             ? "bg-slate-500/20 border-slate-500/35 text-teal-300 hover:bg-slate-500/30" 
                             : "bg-white/5 border-white/10 text-slate-400 hover:bg-white/15"
                         }`}
                         title="Alternar etiquetas visuales sobre la imagen"
                       >
-                        <span className="text-[11px]">🎯</span>
-                        <span>{showBoundingBoxes ? "Ocultar Etiquetas" : "Mostrar Etiquetas"}</span>
+                        <span className="text-xs">🎯</span>
+                        <span>{showBoundingBoxes ? "Ocultar marcas" : "Ver marcas"}</span>
                       </button>
                     )}
                     <button 
                       onClick={handleReset}
-                      className="text-xs font-semibold text-emerald-450 hover:text-emerald-300 hover:underline flex items-center gap-1 cursor-pointer transition py-1 px-2.5 rounded-lg hover:bg-white/5"
+                      className="text-sm font-semibold text-emerald-450 hover:text-emerald-300 hover:underline flex items-center gap-1 cursor-pointer transition py-1 px-2.5 rounded-lg hover:bg-white/5"
                     >
-                      <RotateCcw className="w-3.5 h-3.5" /> Nuevo Escaneo
+                      <RotateCcw className="w-3.5 h-3.5" /> Otra foto
                     </button>
                   </div>
                 )}
@@ -1182,11 +1177,11 @@ export default function App() {
                     <Upload className="w-6 h-6 text-emerald-350" />
                   </div>
 
-                  <h3 className="text-xs font-bold text-white mb-1 font-display">
-                    Arrastra una foto aquí o haz clic para subir
+                  <h3 className="text-lg font-bold text-white mb-1">
+                    Toma o sube una foto
                   </h3>
-                  <p className="text-[10px] text-slate-400 max-w-[240px] mb-6 leading-relaxed">
-                    Sube una foto clara de una botella, bolsa, cartón, metal u otro desperdicio para clasificarlo.
+                  <p className="text-sm text-slate-300 max-w-xs mb-2 leading-relaxed">
+                    Que se vea claro el residuo: una botella, una bolsa, cartón, metal u otro.
                   </p>
                 </div>
               )}
@@ -1200,21 +1195,21 @@ export default function App() {
                       <div className={`w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mb-4 shadow-[0_0_20px_rgba(16,185,129,0.1)] ${theme.bg} ${theme.border}`}>
                         <span className="leading-none">{theme.icon}</span>
                       </div>
-                      <h4 className="text-sm font-bold font-display text-white mb-1">
-                        Cálculo Manual Registrado
+                      <h4 className="text-base font-bold text-white mb-1">
+                        Cálculo manual
                       </h4>
-                      <p className="text-[11px] text-slate-400 font-sans max-w-xs text-center leading-relaxed">
+                      <p className="text-xs text-slate-400 max-w-xs text-center leading-relaxed">
                         Este registro fue calculado utilizando la calculadora interactiva manual para {activeClassification?.spanishMaterialName || "tus residuos"}.
                       </p>
                       
                       <div className="mt-5 flex gap-4">
                         <div className="bg-white/5 border border-white/10 rounded-xl px-4 py-2 flex flex-col items-center min-w-[80px]">
-                          <span className="text-[9px] text-slate-400 uppercase font-mono tracking-wider font-semibold">Peso total</span>
-                          <span className="text-xs font-bold text-white font-mono mt-0.5">{activeClassification?.weightGrams || 0}g</span>
+                          <span className="text-xs text-slate-400 tabular-nums font-semibold">Peso total</span>
+                          <span className="text-sm font-bold text-white tabular-nums mt-0.5">{activeClassification?.weightGrams || 0}g</span>
                         </div>
                         <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-4 py-2 flex flex-col items-center min-w-[80px]">
-                          <span className="text-[9px] text-emerald-400 uppercase font-mono tracking-wider font-semibold">Ahorro CO₂</span>
-                          <span className="text-xs font-bold text-emerald-300 font-mono mt-0.5">{Math.round(activeClassification?.co2OffsetGrams || 0)}g</span>
+                          <span className="text-xs text-emerald-400 tabular-nums font-semibold">Ahorro CO₂</span>
+                          <span className="text-sm font-bold text-emerald-300 tabular-nums mt-0.5">{Math.round(activeClassification?.co2OffsetGrams || 0)}g</span>
                         </div>
                       </div>
                     </div>
@@ -1300,7 +1295,7 @@ export default function App() {
                           >
                             {/* Overlay Label on top of the box boundary */}
                             <div 
-                              className={`absolute -top-7 left-0 flex items-center gap-1.5 px-2 py-1 rounded text-[10px] font-bold shadow-lg select-none pointer-events-none whitespace-nowrap z-35 transition-transform ${
+                              className={`absolute -top-7 left-0 flex items-center gap-1.5 px-2 py-1 rounded text-xs font-bold shadow-lg select-none pointer-events-none whitespace-nowrap z-35 transition-transform ${
                                 isActive ? "scale-105 border border-emerald-500/30" : "scale-95 group-hover/box:scale-100 opacity-95 group-hover/box:opacity-100"
                               }`}
                               style={{
@@ -1310,7 +1305,7 @@ export default function App() {
                             >
                               <span>{itemTheme.icon}</span>
                               <span>{item.spanishMaterialName}</span>
-                              <span className="opacity-80 text-[8px] font-mono">({item.confidence}%)</span>
+                              <span className="opacity-80 text-xs tabular-nums">({item.confidence}%)</span>
                             </div>
                           </div>
                         );
@@ -1325,10 +1320,10 @@ export default function App() {
                         <div className="w-16 h-16 rounded-full border-4 border-emerald-550/20 border-t-emerald-400 animate-spin" />
                         <Leaf className="w-6 h-6 text-emerald-400 absolute inset-0 m-auto animate-pulse" />
                       </div>
-                      <h3 className="text-xs font-bold font-mono text-emerald-350 uppercase tracking-widest animate-pulse">
+                      <h3 className="text-lg font-bold tabular-nums text-emerald-350 animate-pulse">
                         Analizando residuo
                       </h3>
-                      <p className="text-xs text-slate-300 font-sans mt-2.5 max-w-xs text-center leading-relaxed">
+                      <p className="text-sm text-slate-300 mt-2.5 max-w-xs text-center leading-relaxed">
                         {analysisSteps}
                       </p>
                     </div>
@@ -1338,7 +1333,7 @@ export default function App() {
 
               {/* Handle request errors */}
               {errorMessage && (
-                <div role="alert" className="mt-4 p-4 bg-red-950/40 border border-red-500/20 rounded-xl text-red-200 text-xs flex gap-2">
+                <div role="alert" className="mt-4 p-4 bg-red-950/40 border border-red-500/20 rounded-xl text-red-200 text-sm flex gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
                   <div className="space-y-2">
                     <p>{errorMessage}</p>
@@ -1373,13 +1368,13 @@ export default function App() {
                       <div className="w-16 h-16 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-500/20">
                         <SapoLogo className="w-11 h-11 animate-bounce" />
                       </div>
-                      <h3 className="text-base font-black font-display text-emerald-350 mb-2">
+                      <h3 className="text-lg font-extrabold text-emerald-350 mb-2">
                         No reconocí ningún residuo en la foto
                       </h3>
-                      <p className="text-xs text-slate-200 leading-relaxed font-medium mb-3">
+                      <p className="text-sm text-slate-200 leading-relaxed font-semibold mb-3">
                         Puede que no haya residuos, o que la imagen no se vea con suficiente claridad.
                       </p>
-                      <p className="text-[11px] text-slate-400 leading-relaxed italic bg-emerald-950/20 py-2 px-3 rounded-xl border border-emerald-900/40">
+                      <p className="text-xs text-slate-400 leading-relaxed italic bg-emerald-950/20 py-2 px-3 rounded-xl border border-emerald-900/40">
                         💡 Acércate más, usa buena luz y centra el objeto. Luego toca "Nuevo Escaneo".
                       </p>
                     </div>
@@ -1387,9 +1382,9 @@ export default function App() {
                     <>
                       {/* Multi-item detection selector tab header */}
                       <div className="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-3xl p-5 shadow-lg">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block mb-3 font-mono">
-                          Residuos detectados simultáneamente ({analysisResult.classifications.length})
-                        </span>
+                        <h3 className="text-lg font-bold text-white mb-3">
+                          {analysisResult.classifications.length === 1 ? "1 residuo encontrado" : `${analysisResult.classifications.length} residuos encontrados`}
+                        </h3>
                         <div className="flex flex-wrap gap-2">
                           {analysisResult.classifications.map((item, idx) => {
                             const itemTheme = CATEGORY_THEMES[item.recyclingCategory] || CATEGORY_THEMES.other;
@@ -1398,15 +1393,15 @@ export default function App() {
                               <button
                                 key={idx}
                                 onClick={() => { setActiveItemIndex(idx); setIsCorrecting(false); }}
-                                className={`px-3.5 py-2 rounded-xl text-xs font-bold font-display transition-all duration-200 border flex items-center gap-2 cursor-pointer ${
+                                className={`px-3.5 py-2 rounded-xl text-sm font-bold transition-all duration-200 border flex items-center gap-2 cursor-pointer ${
                                   isActive
                                     ? "bg-emerald-500/20 border-emerald-500/50 text-white shadow-md scale-105"
                                     : "bg-white/5 border-white/5 text-slate-300 hover:bg-white/10 hover:border-white/10"
                                 }`}
                               >
-                                <span className="text-[13px]">{itemTheme.icon}</span>
-                                <span className="max-w-[120px] truncate">{item.spanishMaterialName}</span>
-                                <span className={`text-[9px] font-mono px-1.5 py-0.2 rounded ${
+                                <span className="text-sm">{itemTheme.icon}</span>
+                                <span className="max-w-[190px] truncate">{item.spanishMaterialName}</span>
+                                <span className={`text-xs tabular-nums px-1.5 py-0.2 rounded ${
                                   isActive ? "bg-emerald-500/30 text-emerald-300" : "bg-white/10 text-slate-400"
                                 }`}>
                                   {item.confidence}%
@@ -1448,12 +1443,12 @@ export default function App() {
                             {/* Material Overview Panel */}
                             <div className={`rounded-3xl border p-6 shadow-xl ${theme.bg} ${theme.border} transition-colors duration-300`}>
                               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                                <span className="px-3.5 py-1 rounded-full text-xs font-bold border border-white/10 flex items-center gap-1.5 bg-white/10 text-white backdrop-blur-md shadow-sm font-display">
+                                <span className="px-3.5 py-1 rounded-full text-sm font-bold border border-white/10 flex items-center gap-1.5 bg-white/10 text-white backdrop-blur-md shadow-sm">
                                   <span>{theme.icon}</span>
                                   {theme.label}
                                 </span>
 
-                                <span className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 ${
+                                <span className={`px-3 py-1 rounded-full text-sm font-bold flex items-center gap-1 ${
                                   activeClassification.recyclable 
                                     ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 animate-pulse" 
                                     : "bg-red-500/20 text-red-350 border border-red-500/30"
@@ -1463,20 +1458,20 @@ export default function App() {
                                 </span>
                               </div>
 
-                              <h2 className="text-xl font-bold font-display text-white mb-1">
+                              <h2 className="text-2xl font-extrabold text-white mb-1">
                                 {activeClassification.spanishMaterialName}
                               </h2>
-                              <p className="text-xs text-emerald-300 font-mono italic mb-4">
-                                Clasificación: {activeClassification.material} • Confianza: {activeClassification.confidence}%
+                              <p className="text-sm text-slate-300 mb-4">
+                                Confianza de la IA: {activeClassification.confidence} %
                               </p>
 
                               {analysisResult.needsReview && (
-                                <p className="text-[11px] text-amber-200 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2 mb-3">
+                                <p className="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2 mb-3">
                                   Las revisiones de la IA no coincidieron del todo. Verifica este resultado antes de confirmarlo.
                                 </p>
                               )}
                               {activeClassification.confidence < 60 && (
-                                <p className="text-[11px] text-amber-200 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2 mb-3">
+                                <p className="text-xs text-amber-200 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2 mb-3">
                                   La IA no está segura de este resultado. Verifícalo o toma otra foto más clara.
                                 </p>
                               )}
@@ -1484,8 +1479,8 @@ export default function App() {
                               <div className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl p-3">
                                 <span className="w-7 h-8 rounded-b-lg rounded-t-sm border-2 border-white/50 shrink-0" style={{ backgroundColor: bin.binHex }} aria-hidden="true" />
                                 <div>
-                                  <p className="text-xs font-bold text-white">{bin.binLabel}</p>
-                                  <button type="button" onClick={() => setActiveTab("normas")} className="text-left text-xs text-emerald-300 underline underline-offset-2 cursor-pointer">Según {bin.standard}</button>
+                                  <p className="text-sm font-bold text-white">{bin.binLabel}</p>
+                                  <button type="button" onClick={() => setActiveTab("normas")} className="text-left text-sm text-emerald-300 underline underline-offset-2 cursor-pointer">Según {bin.standard}</button>
                                 </div>
                               </div>
 
@@ -1497,7 +1492,7 @@ export default function App() {
                               )}
 
                               {!activeClassification.material.startsWith("MANUAL_") && (
-                                <div className="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs">
+                                <div className="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm">
                                   {activeClassification.review && !isCorrecting ? (
                                     <div className="flex items-center justify-between gap-3">
                                       <span className="font-semibold text-emerald-200">
@@ -1528,7 +1523,7 @@ export default function App() {
 
                               <div className="border-t border-white/10 my-4" />
 
-                              <p className="text-xs leading-relaxed text-slate-200 font-sans">
+                              <p className="text-sm leading-relaxed text-slate-200">
                                 {activeClassification.summaryText}
                               </p>
                             </div>
@@ -1540,11 +1535,11 @@ export default function App() {
                                 <SapoLogo className="w-9 h-9" />
                               </div>
                               <div className="space-y-1">
-                                <h4 className="text-xs font-bold font-display text-emerald-300 flex items-center gap-1.5 leading-none">
+                                <h4 className="text-base font-bold text-emerald-300 flex items-center gap-1.5 leading-none">
                                   <span>Ambientalito dice... 💚</span>
-                                  <span className="text-[9px] bg-emerald-400/20 text-emerald-200 px-1.5 py-0.5 rounded font-mono font-medium">IA</span>
+                                  <span className="text-xs bg-emerald-400/20 text-emerald-200 px-1.5 py-0.5 rounded tabular-nums font-semibold">IA</span>
                                 </h4>
-                                <p className="text-xs leading-relaxed text-slate-200 font-sans italic font-normal pt-1">
+                                <p className="text-sm leading-relaxed text-slate-200 italic font-normal pt-1">
                                   "{adviceText}"
                                 </p>
                               </div>
@@ -1552,8 +1547,8 @@ export default function App() {
 
                             {/* Bento Grid: 4 Ecological Impact Metrics */}
                             <div className="space-y-3">
-                              <h3 className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-1 font-mono">
-                                Reporte de Impacto Ambiental (Cálculos de Ambientalito)
+                              <h3 className="text-xl font-bold text-white mb-3">
+                                Impacto ambiental
                               </h3>
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 
@@ -1563,9 +1558,9 @@ export default function App() {
                                     <Clock className="w-5 h-5 text-teal-350" />
                                   </div>
                                   <div>
-                                    <h4 className="text-[10px] uppercase font-bold text-teal-300 tracking-wider font-mono">Tiempo de Degradación</h4>
-                                    <p className="text-sm font-bold font-display text-white mt-0.5">{activeClassification.degradationTime}</p>
-                                    <p className="text-[10px] text-slate-400 mt-0.5 leading-relaxed">
+                                    <h4 className="text-base font-bold text-white">Tiempo de degradación</h4>
+                                    <p className="text-sm font-semibold text-teal-200 mt-0.5">{activeClassification.degradationTime}</p>
+                                    <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
                                       Dato orientativo: cambia según el ambiente.
                                     </p>
                                   </div>
@@ -1577,10 +1572,10 @@ export default function App() {
                                     <Scale className="w-5 h-5 text-purple-350" />
                                   </div>
                                   <div>
-                                    <h4 className="text-[10px] uppercase font-bold text-purple-300 tracking-wider font-mono">Peso del Residuo</h4>
-                                    <p className="text-sm font-bold font-display text-white mt-0.5">~{weightGrams} gramos</p>
-                                    <p className="text-[10px] text-slate-400 mt-0.5 leading-relaxed">
-                                      Peso neto aproximado de este artículo para calcular las equivalencias de CO₂ evitado.
+                                    <h4 className="text-base font-bold text-white">Peso aproximado</h4>
+                                    <p className="text-sm font-semibold text-purple-200 mt-0.5">~{weightGrams} gramos</p>
+                                    <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                                      Se usa para calcular el CO₂ evitado.
                                     </p>
                                   </div>
                                 </div>
@@ -1591,9 +1586,9 @@ export default function App() {
                                     <Leaf className="w-5 h-5 text-emerald-305" />
                                   </div>
                                   <div>
-                                    <h4 className="text-[10px] uppercase font-bold text-emerald-300 tracking-wider font-mono">Gases de Efecto Invernadero</h4>
-                                    <p className="text-sm font-bold font-display text-white mt-0.5">{co2OffsetEstimate}</p>
-                                    <p className="text-[9px] text-slate-400 mt-1 leading-normal">
+                                    <h4 className="text-base font-bold text-white">CO₂ evitado</h4>
+                                    <p className="text-sm font-semibold text-emerald-200 mt-0.5">{co2OffsetEstimate}</p>
+                                    <p className="text-xs text-slate-400 mt-1 leading-normal">
                                       {activeClassification.recyclable && material.epaName
                                         ? `${material.label}: ${co2Factor(impact.materialType).toFixed(2)} kg de CO₂e por kg (EPA WARM v16).`
                                         : "La EPA no tiene un factor aplicable a este caso."}
@@ -1608,20 +1603,20 @@ export default function App() {
                                     <TreePine className="w-5 h-5 text-sky-350" />
                                   </div>
                                   <div>
-                                    <h4 className="text-[10px] uppercase font-bold text-sky-300 tracking-wider font-mono">Huella Verde Equivalente</h4>
+                                    <h4 className="text-base font-bold text-white">Equivale a</h4>
                                     <div className="mt-1 space-y-1">
-                                      <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
+                                      <div className="flex items-center gap-1.5 text-sm font-semibold text-white">
                                         <Car className="w-3.5 h-3.5 text-slate-400" />
                                         <span>{equivalentKm} km</span>
-                                        <span className="text-[9.5px] text-slate-400 font-normal">en auto evitados</span>
+                                        <span className="text-xs text-slate-400 font-normal">que no recorre un auto</span>
                                       </div>
-                                      <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
+                                      <div className="flex items-center gap-1.5 text-sm font-semibold text-white">
                                         <TreePine className="w-3.5 h-3.5 text-emerald-450" />
-                                        <span>{equivalentTrees} días-árbol</span>
-                                        <span className="text-[9.5px] text-slate-400 font-normal">de absorción diaria</span>
+                                        <span className="whitespace-nowrap">{equivalentTrees} días</span>
+                                        <span className="text-xs text-slate-400 font-normal">de un árbol absorbiendo CO₂</span>
                                       </div>
                                     </div>
-                                    <p className="text-[8.5px] text-slate-400 mt-1 leading-normal">
+                                    <p className="text-xs text-slate-400 mt-1 leading-normal">
                                       Con las equivalencias de la EPA.
                                     </p>
                                   </div>
@@ -1632,13 +1627,12 @@ export default function App() {
 
                             {/* Step-by-Step interactive instructions */}
                             <div className="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-3xl p-6 shadow-lg">
-                              <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-4 flex items-center justify-between">
+                              <h3 className="text-xl font-bold text-white mb-4 flex items-center justify-between">
                                 <span className="flex items-center gap-1.5">
-                                  <span>Plan de Acción de 3 Pasos</span>
+                                  <span>Qué hacer ahora</span>
                                 </span>
-                                <span className="text-[10px] font-mono text-slate-400 flex items-center gap-1 normal-case leading-none">
-                                  <Info className="w-3.5 h-3.5 text-slate-400" />
-                                  Marca para completar
+                                <span className="text-sm font-normal text-slate-400">
+                                  Marca cada paso
                                 </span>
                               </h3>
                               <div className="space-y-3">
@@ -1651,7 +1645,7 @@ export default function App() {
                                       onClick={() => toggleStepCompleted(idx)}
                                       className={`p-3.5 rounded-xl border flex gap-3 cursor-pointer select-none transition-all duration-200 ${
                                         isCompleted 
-                                          ? "bg-white/5 border-white/5 text-slate-500 line-through" 
+                                          ? "bg-white/5 border-white/5 text-slate-400 line-through" 
                                           : "bg-emerald-500/5 border-white/10 text-slate-200 hover:border-emerald-500/30"
                                       }`}
                                     >
@@ -1662,7 +1656,7 @@ export default function App() {
                                       }`}>
                                         <CheckCircle2 className="w-3.5 h-3.5 text-current stroke-[3px]" />
                                       </div>
-                                      <p className="text-xs leading-relaxed font-sans font-medium">{step}</p>
+                                      <p className="text-sm leading-relaxed font-semibold">{step}</p>
                                     </div>
                                   );
                                 })}
@@ -1672,11 +1666,10 @@ export default function App() {
                             {/* Benefits Section */}
                             <div className="bg-emerald-500/10 backdrop-blur-2xl border border-emerald-500/20 rounded-3xl p-6 shadow-lg relative overflow-hidden">
                               <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
-                              <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-300 mb-2.5 flex items-center gap-1.5 font-display">
-                                <TrendingUp className="w-4 h-4 text-emerald-400" />
-                                Beneficio Ecológico Circular
+                              <h3 className="text-xl font-bold text-white mb-2">
+                                Por qué importa
                               </h3>
-                              <p className="text-xs leading-relaxed text-slate-200 font-sans">
+                              <p className="text-sm leading-relaxed text-slate-200">
                                 {activeClassification.benefits}
                               </p>
                             </div>
@@ -1703,30 +1696,25 @@ export default function App() {
                   <div className="p-4 bg-emerald-550/15 border border-emerald-500/30 text-emerald-200 rounded-2xl flex items-start gap-3 animate-pulse shadow-lg">
                     <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
                     <div>
-                      <h4 className="text-xs font-bold font-display text-white">¡Residuo registrado con éxito! 🌱</h4>
-                      <p className="text-[10px] mt-0.5 leading-relaxed text-emerald-300">
-                        El impacto ecológico de {manualQuantity}x {manualItemName} se ha sumado a tus estadísticas acumuladas en el panel derecho.
+                      <h4 className="text-base font-bold text-white">Registro guardado</h4>
+                      <p className="text-sm mt-0.5 leading-relaxed text-emerald-200">
+                        {manualQuantity} × {manualItemName} ya cuenta en tus estadísticas.
                       </p>
                     </div>
                   </div>
                 )}
 
                 {/* Header title */}
-                <div className="flex items-start gap-4">
-                  <div className={`p-3 rounded-2xl border flex items-center justify-center transition-all ${CATEGORY_THEMES[manualCategory]?.bg || "bg-emerald-500/10"} ${CATEGORY_THEMES[manualCategory]?.border || "border-emerald-500/30"} ${CATEGORY_THEMES[manualCategory]?.text || "text-emerald-200"}`}>
-                    <Calculator className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-bold font-display text-white">Calculadora de Impacto Circular</h3>
-                    <p className="text-xs text-slate-450 font-sans mt-0.5 leading-relaxed">
-                      Determina el CO₂ evitado estimando el tipo, pesaje y unidades de tus residuos a la mano.
-                    </p>
-                  </div>
+                <div>
+                  <h2 className="text-3xl font-extrabold text-white">Calculadora de impacto</h2>
+                  <p className="mt-1 text-base leading-relaxed text-slate-300">
+                    Estima el CO₂ que evitas según el tipo, el peso y la cantidad de tus residuos.
+                  </p>
                 </div>
 
                 {/* 1. Category selector */}
                 <div className="space-y-2.5">
-                  <label className="text-[10px] font-mono tracking-wider uppercase font-semibold text-slate-450">1. Tipo de Residuo</label>
+                  <label className="text-sm font-semibold text-slate-200">Tipo de residuo</label>
                   <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                     {MANUAL_CATEGORIES.map((cat) => {
                       const theme = CATEGORY_THEMES[cat];
@@ -1745,7 +1733,7 @@ export default function App() {
                           }`}
                         >
                           <span className="text-lg leading-none">{theme.icon}</span>
-                          <span className="text-[10px] font-bold tracking-tight">{theme.label.split(" ")[0]}</span>
+                          <span className="text-sm font-semibold">{theme.label.split(" ")[0]}</span>
                         </button>
                       );
                     })}
@@ -1757,8 +1745,8 @@ export default function App() {
                   {/* Left sub-column: presets list & custom description */}
                   <div className="space-y-4">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-mono tracking-wider uppercase font-semibold text-slate-450">2. Preset de Residuos Comunes</label>
-                      <div className="flex flex-wrap gap-1.5 p-2 bg-slate-950/50 rounded-xl border border-white/5 max-h-[140px] overflow-y-auto custom-scrollbar">
+                      <label className="text-sm font-semibold text-slate-200">Residuos comunes</label>
+                      <div className="flex flex-wrap gap-2">
                         {MANUAL_PRESETS[manualCategory].map((preset, idx) => {
                           const isPresetSelected = manualItemName === preset.name && manualUnitWeight === preset.weight;
                           return (
@@ -1770,13 +1758,13 @@ export default function App() {
                                 setManualUnitWeight(preset.weight);
                                 setManualMaterial(preset.material);
                               }}
-                              className={`text-[9.5px] px-2.5 py-1.5 rounded-lg border font-medium transition cursor-pointer select-none leading-tight ${
+                              className={`text-sm px-3 py-2 rounded-xl border font-semibold transition cursor-pointer select-none leading-tight ${
                                 isPresetSelected
                                   ? "bg-emerald-550 border-emerald-500 text-white shadow-md shadow-emerald-900/10"
-                                  : "bg-white/5 border-white/5 text-slate-350 hover:bg-white/10"
+                                  : "bg-white/5 border-white/5 text-slate-300 hover:bg-white/10"
                               }`}
                             >
-                              {preset.name.split(" (")[0]} ({preset.weight}g)
+                              {preset.name.split(" (")[0]} ({preset.weight} g)
                             </button>
                           );
                         })}
@@ -1784,13 +1772,13 @@ export default function App() {
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-[10px] font-mono text-slate-400">Nombre personalizado (opcional)</label>
+                      <label className="text-sm font-semibold text-slate-200">Nombre (opcional)</label>
                       <input
                         type="text"
                         value={manualItemName}
                         onChange={(e) => setManualItemName(e.target.value)}
                         placeholder="Ej. Mi residuo limpio"
-                        className="w-full text-xs font-semibold bg-slate-950/60 border border-white/10 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-all font-sans"
+                        className="w-full text-sm font-semibold bg-slate-950/60 border border-white/10 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-all"
                       />
                     </div>
                   </div>
@@ -1801,8 +1789,8 @@ export default function App() {
                     <div className="space-y-3">
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <label className="text-[10px] font-mono text-slate-400">Peso Unitario Estimado</label>
-                          <span className="text-xs font-mono font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">
+                          <label className="text-sm font-semibold text-slate-200">Peso de cada unidad</label>
+                          <span className="text-sm tabular-nums font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">
                             {manualUnitWeight} g
                           </span>
                         </div>
@@ -1817,16 +1805,16 @@ export default function App() {
                       </div>
 
                       <div className="flex items-center gap-2 bg-slate-950/30 p-2.5 border border-white/5 rounded-xl">
-                        <Scale className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                        <span className="text-[10px] text-slate-400 leading-tight">
-                          Peso total: <strong className="text-white font-mono">{calculatedManualWeight}g</strong> ({manualQuantity}x × {manualUnitWeight}g)
+                        <Scale className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span className="text-sm text-slate-300 leading-tight">
+                          Peso total: <strong className="text-white tabular-nums">{calculatedManualWeight} g</strong> ({manualQuantity} × {manualUnitWeight} g)
                         </span>
                       </div>
                     </div>
 
                     {/* Quantity selectors stepper */}
                     <div className="space-y-2">
-                      <label className="text-[10px] font-mono text-slate-400">Cantidad de Unidades</label>
+                      <label className="text-sm font-semibold text-slate-200">Cantidad</label>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
@@ -1848,7 +1836,7 @@ export default function App() {
                               setManualQuantity(Math.max(0, val));
                             }
                           }}
-                          className="flex-1 text-center font-mono font-bold text-xs bg-slate-950/60 border border-white/10 rounded-xl py-2 text-white focus:outline-none focus:border-emerald-500 transition-all font-sans"
+                          className="flex-1 text-center tabular-nums font-bold text-base bg-slate-950/60 border border-white/10 rounded-xl py-2 text-white focus:outline-none focus:border-emerald-500 transition-all"
                         />
 
                         <button
@@ -1866,43 +1854,43 @@ export default function App() {
 
                 {/* Calculated savings metrics results layout panel */}
                 <div className="p-4.5 rounded-2xl bg-slate-950/60 border border-white/5 divide-y divide-white/10 space-y-3.5">
-                  <div className="pb-3 flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-350">Reducción CO₂ Calculada:</span>
+                  <div className="pb-3 flex items-start justify-between gap-2 sm:gap-4">
+                    <span className="text-base font-bold text-white">CO₂ evitado</span>
                     <div className="text-right">
-                      <span className="text-base font-black text-emerald-400 font-mono tracking-tight flex items-center gap-1 justify-end animate-pulse-once">
+                      <span className="text-xl font-extrabold text-emerald-300 tabular-nums flex items-center gap-1.5 justify-end">
                         <Leaf className="w-4 h-4 text-emerald-400" />
-                        ~{Math.round(calculatedManualCo2)} g CO₂
+                        ~{Math.round(calculatedManualCo2)} g
                       </span>
-                      <span className="text-xs text-slate-400 block leading-tight mt-0.5">{MATERIALS[manualMaterial].epaName ? `${MATERIALS[manualMaterial].label}: ${co2Factor(manualMaterial).toFixed(2)} kg/kg, EPA` : "Sin factor de la EPA"}</span>
+                      <span className="text-xs text-slate-400 block leading-snug mt-0.5">{MATERIALS[manualMaterial].epaName ? `${MATERIALS[manualMaterial].label}: ${co2Factor(manualMaterial).toFixed(2)} kg/kg, EPA` : "Sin factor de la EPA"}</span>
                     </div>
                   </div>
 
                   {/* Estimación de ganancia económica */}
-                  <div className="py-3 flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-350 flex flex-col items-start">
-                      <span>Ganancia Estimada (Ecuador):</span>
+                  <div className="py-3 flex flex-wrap items-start justify-between gap-2 sm:gap-4">
+                    <span className="text-base font-bold text-white flex flex-col items-start">
+                      <span>Ganancia estimada</span>
                       {EXAMPLE_PRICES[manualCategory] > 0 && (
-                        <label className="mt-1 flex items-center gap-1.5 text-xs font-normal text-slate-300">
-                          USD por kilo
-                          <input type="number" min="0" step="0.01" inputMode="decimal" value={basePricePerKg} onChange={(e) => setPrices({ ...prices, [manualCategory]: Math.max(0, Number(e.target.value) || 0) })} className="w-20 rounded-lg border border-white/15 bg-slate-950 px-2 py-1.5 font-mono text-white" />
+                        <label className="mt-1.5 flex items-center gap-2 whitespace-nowrap text-sm font-normal text-slate-300">
+                          $ por kg
+                          <input type="number" min="0" step="0.01" inputMode="decimal" value={basePricePerKg} onChange={(e) => setPrices({ ...prices, [manualCategory]: Math.max(0, Number(e.target.value) || 0) })} className="w-20 rounded-lg border border-white/15 bg-slate-950 px-2 py-1.5 text-base tabular-nums text-white" />
                         </label>
                       )}
                     </span>
                     <div className="text-right">
                       {basePricePerKg > 0 ? (
                         <>
-                          <span className="text-base font-black text-cyan-400 font-mono tracking-tight flex items-center gap-1 justify-end">
+                          <span className="text-xl font-extrabold text-cyan-300 tabular-nums flex items-center gap-1.5 justify-end">
                             <Coins className="w-4 h-4 text-cyan-400 animate-pulse" />
-                            ${calculatedManualEarnings >= 0.01 ? calculatedManualEarnings.toFixed(2) : calculatedManualEarnings.toFixed(3)} USD
+                            ${calculatedManualEarnings >= 0.01 ? calculatedManualEarnings.toFixed(2) : calculatedManualEarnings.toFixed(3)}
                           </span>
-                          <span className="text-[9.5px] text-slate-400 block leading-tight mt-0.5">Precio de ejemplo: pon el de tu centro</span>
+                          <span className="text-xs text-slate-400 block leading-tight mt-0.5">Precio de ejemplo</span>
                         </>
                       ) : (
                         <>
-                          <span className="text-xs font-bold text-violet-400 font-sans tracking-tight flex items-center gap-1 justify-end">
+                          <span className="text-sm font-bold text-violet-300 flex items-center gap-1 justify-end">
                             {manualCategory === "agro" ? "Entrega en acopio" : "Compost"}
                           </span>
-                          <span className="text-[9.5px] text-slate-400 block leading-tight mt-0.5">No se vende</span>
+                          <span className="text-xs text-slate-400 block leading-tight mt-0.5">No se vende</span>
                         </>
                       )}
                     </div>
@@ -1910,31 +1898,31 @@ export default function App() {
 
                   <div className="pt-3.5 grid grid-cols-3 gap-3">
                     <div className="space-y-1">
-                      <div className="flex items-center gap-1.5 text-[10px] text-slate-450 font-medium">
-                        <Scale className="w-3.5 h-3.5 text-slate-500" />
-                        <span>Masa total</span>
+                      <div className="flex items-center gap-1.5 text-xs text-slate-400 font-semibold">
+                        <Scale className="w-3.5 h-3.5 text-slate-400" />
+                        <span>Peso</span>
                       </div>
-                      <p className="text-xs font-bold text-white font-mono">{calculatedManualWeight} g</p>
+                      <p className="text-sm font-bold text-white tabular-nums">{calculatedManualWeight} g</p>
                     </div>
                     <div className="space-y-1">
-                      <div className="flex items-center gap-1.5 text-[10px] text-slate-450 font-medium">
-                        <Car className="w-3.5 h-3.5 text-slate-500" />
-                        <span>Auto evitado</span>
+                      <div className="flex items-center gap-1.5 text-xs text-slate-400 font-semibold">
+                        <Car className="w-3.5 h-3.5 text-slate-400" />
+                        <span>En auto</span>
                       </div>
-                      <p className="text-xs font-bold text-white font-mono">~{calculatedManualKm} km</p>
+                      <p className="text-sm font-bold text-white tabular-nums">~{calculatedManualKm} km</p>
                     </div>
                     <div className="space-y-1">
-                      <div className="flex items-center gap-1.5 text-[10px] text-slate-450 font-medium">
-                        <TreePine className="w-3.5 h-3.5 text-slate-500" />
-                        <span>Días Árbol</span>
+                      <div className="flex items-center gap-1.5 text-xs text-slate-400 font-semibold">
+                        <TreePine className="w-3.5 h-3.5 text-slate-400" />
+                        <span>De un árbol</span>
                       </div>
-                      <p className="text-xs font-bold text-white font-mono">~{calculatedManualTrees} d</p>
+                      <p className="text-sm font-bold text-white tabular-nums">~{calculatedManualTrees} días</p>
                     </div>
                   </div>
 
-                  <div className="pt-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-[10.5px] text-slate-400">
-                    <span className="flex items-center gap-1 text-slate-450">
-                      <span>⏱️ Degradación en vertedero:</span>
+                  <div className="pt-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1 text-xs text-slate-400">
+                    <span className="flex items-center gap-1 text-slate-400">
+                      <span>Tiempo de degradación:</span>
                       <strong className="text-amber-300 font-semibold">{degradationLabel}</strong>
                     </span>
                     <button type="button" onClick={() => setActiveTab("normas")} className="text-xs text-emerald-300 underline underline-offset-2 cursor-pointer">Ver cómo se calcula</button>
@@ -1944,12 +1932,7 @@ export default function App() {
                 {/* Guía de Gestión y Disposición Final (Checklist) */}
                 <div className="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-2xl p-5 space-y-4">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-[11px] font-mono tracking-wider uppercase font-bold text-emerald-400 flex items-center gap-1.5">
-                      <span>📌 Guía de Gestión y Disposición Final</span>
-                    </h4>
-                    <span className="text-[9px] font-mono text-slate-400">
-                      Criterios de disposición
-                    </span>
+                    <h3 className="text-xl font-bold text-white">Cómo prepararlo y entregarlo</h3>
                   </div>
 
                   {(() => {
@@ -1961,9 +1944,9 @@ export default function App() {
 
                     return (
                       <div className="space-y-3">
-                        <div className="flex items-center justify-between text-[10px] text-slate-450 font-mono">
-                          <span>Progreso de Preparación</span>
-                          <span className="text-emerald-300 font-bold">{completedStepsCount} / {totalSteps} ({pctProgress}%)</span>
+                        <div className="flex items-center justify-between text-sm text-slate-300 tabular-nums">
+                          <span>Pasos listos</span>
+                          <span className="text-emerald-300 font-bold">{completedStepsCount} de {totalSteps}</span>
                         </div>
                         <div className="w-full bg-slate-900 border border-white/5 rounded-full overflow-hidden h-1.5 relative">
                           <div 
@@ -1985,13 +1968,13 @@ export default function App() {
                                     [stepKey]: !prev[stepKey]
                                   }));
                                 }}
-                                className={`p-3 rounded-xl border transition-all duration-200 cursor-pointer flex items-start gap-3 select-none text-[11px] ${
+                                className={`p-3 rounded-xl border transition-all duration-200 cursor-pointer flex items-start gap-3 select-none text-sm ${
                                   isStepDone 
-                                    ? "bg-white/5 border-white/5 text-slate-500 line-through decoration-slate-650"
+                                    ? "bg-white/5 border-white/5 text-slate-400 line-through decoration-slate-650"
                                     : "bg-emerald-500/5 border-emerald-500/10 text-slate-200 hover:border-emerald-500/30"
                                 }`}
                               >
-                                <span className={`w-4.5 h-4.5 rounded-md border flex items-center justify-center shrink-0 text-[10px] transition-all ${
+                                <span className={`w-4.5 h-4.5 rounded-md border flex items-center justify-center shrink-0 text-xs transition-all ${
                                   isStepDone 
                                     ? "bg-emerald-600 border-emerald-500 text-white" 
                                     : "bg-slate-950/40 border-white/20 text-transparent"
@@ -2000,8 +1983,8 @@ export default function App() {
                                 </span>
                                 
                                 <div className="flex-1 leading-normal">
-                                  <strong className={`${isStepDone ? 'text-slate-500' : 'text-emerald-300'} font-semibold mr-1`}>{step.title}:</strong>
-                                  <span className={`${isStepDone ? 'text-slate-500' : 'text-slate-300'}`}>{step.desc}</span>
+                                  <strong className={`${isStepDone ? 'text-slate-400' : 'text-emerald-300'} font-semibold mr-1`}>{step.title}:</strong>
+                                  <span className={`${isStepDone ? 'text-slate-400' : 'text-slate-300'}`}>{step.desc}</span>
                                 </div>
                               </div>
                             );
@@ -2009,7 +1992,7 @@ export default function App() {
                         </div>
 
                         {allDone && (
-                          <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-[10px] text-emerald-300 flex items-center gap-2">
+                          <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-xs text-emerald-300 flex items-center gap-2">
                             <span>🌱</span>
                             <span>¡Excelente! Residuo preparado correctamente para su disposición circular.</span>
                           </div>
@@ -2025,10 +2008,10 @@ export default function App() {
                     type="button"
                     onClick={handleSaveManualRecord}
                     disabled={calculatedManualWeight <= 0}
-                    className="disabled:opacity-50 disabled:cursor-not-allowed flex-1 bg-emerald-550 border border-emerald-500 hover:bg-emerald-500 text-white font-bold text-xs py-3.5 px-6 rounded-xl flex items-center justify-center gap-2 transition active:scale-[0.98] shadow-lg shadow-emerald-950/20 cursor-pointer"
+                    className="disabled:opacity-50 disabled:cursor-not-allowed flex-1 bg-emerald-550 border border-emerald-500 hover:bg-emerald-500 text-white font-bold text-sm py-3.5 px-6 rounded-xl flex items-center justify-center gap-2 transition active:scale-[0.98] shadow-lg shadow-emerald-950/20 cursor-pointer"
                   >
                     <PlusCircle className="w-4 h-4 shrink-0 text-emerald-100" />
-                    <span>{calculatedManualWeight > 0 ? "Registrar en el Diario de Reciclaje" : "Indica la cantidad para registrar"}</span>
+                    <span>{calculatedManualWeight > 0 ? "Guardar registro" : "Indica la cantidad"}</span>
                   </button>
                 </div>
 
@@ -2048,11 +2031,10 @@ export default function App() {
                   <Sparkles className="w-5 h-5 text-emerald-400" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold tracking-tight text-emerald-300 uppercase font-mono">Consumo Responsable</h3>
-                  <h2 className="text-sm font-bold font-display text-white">Ten en cuenta</h2>
+                  <h2 className="text-xl font-bold text-white">Ten en cuenta</h2>
                 </div>
               </div>
-              <p className="text-xs text-slate-200 leading-relaxed font-sans">
+              <p className="text-sm text-slate-200 leading-relaxed">
                 La IA puede equivocarse: usa el resultado como guía y verifica los casos dudosos. El CO₂ y los pesos son estimaciones referenciales. Tu historial se guarda solo en este dispositivo.
               </p>
             </div>

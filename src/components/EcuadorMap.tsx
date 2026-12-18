@@ -187,16 +187,8 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
       {/* Header section with instructions */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 border-b border-white/5 pb-5 select-none">
         <div>
-          <div className="flex items-center gap-2">
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-widest">
-              Eco-Visor Geográfico
-            </span>
-          </div>
-          <h2 className="text-xl font-black font-display text-white mt-1">
-            Ecomapa Sostenible de Calor <span className="text-emerald-450">EC 🇪🇨</span>
-          </h2>
-          <p className="text-xs text-slate-450 max-w-xl mt-1 leading-relaxed">
+          <h2 className="text-3xl font-extrabold text-white">Mapa de tus residuos</h2>
+          <p className="text-base text-slate-300 max-w-xl mt-1 leading-relaxed">
             Aquí ves los residuos que registraste en este dispositivo con la ubicación activada. No incluye datos de otras personas.
           </p>
         </div>
@@ -205,18 +197,18 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
         <div className="flex bg-slate-900 border border-white/10 p-1 rounded-xl self-start md:self-center">
           <button
             onClick={() => setMapMode("heatmap")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold font-sans transition flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-1.5 cursor-pointer ${
               mapMode === "heatmap" 
                 ? "bg-emerald-600 text-white shadow-md" 
                 : "text-slate-400 hover:text-slate-200"
             }`}
           >
             <Flame className="w-3.5 h-3.5 text-orange-400" />
-            <span>Mapa de Calor</span>
+            <span>Mapa de calor</span>
           </button>
           <button
             onClick={() => setMapMode("pins")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold font-sans transition flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-1.5 cursor-pointer ${
               mapMode === "pins" 
                 ? "bg-emerald-600 text-white shadow-md" 
                 : "text-slate-400 hover:text-slate-200"
@@ -235,39 +227,39 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
         <div className="lg:col-span-7 bg-slate-950/60 p-4 border border-white/5 rounded-3xl flex flex-col items-center justify-between min-h-[460px] relative shadow-inner overflow-hidden">
           
           {/* Active Legend Layer */}
-          <div className="order-last sm:order-none w-full sm:w-auto grid grid-cols-2 gap-x-3 gap-y-1.5 sm:block sm:space-y-1.5 sm:absolute sm:top-4 sm:left-4 z-20 bg-slate-950/90 border border-white/10 rounded-xl p-3 text-[10px] backdrop-blur-md select-none">
-            <span className="col-span-2 font-bold text-slate-300 block mb-1 uppercase tracking-wide">Regiones Naturales:</span>
+          <div className="order-last sm:order-none w-full sm:w-auto grid grid-cols-2 gap-x-3 gap-y-1.5 sm:block sm:space-y-1.5 sm:absolute sm:top-4 sm:left-4 z-20 bg-slate-950/90 border border-white/10 rounded-xl p-3 text-xs backdrop-blur-md select-none">
+            <span className="col-span-2 font-bold text-slate-300 block mb-1">Regiones</span>
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded bg-emerald-500/20 border border-emerald-500/60" />
-              <span className="text-slate-100">Costa (Litoral)</span>
+              <span className="text-slate-100">Costa</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded bg-amber-500/20 border border-amber-500/60" />
-              <span className="text-slate-100">Sierra (Andes)</span>
+              <span className="text-slate-100">Sierra</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded bg-teal-500/20 border border-teal-500/60" />
-              <span className="text-slate-100">Oriente (Amazonía)</span>
+              <span className="text-slate-100">Oriente</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded bg-sky-500/20 border border-sky-500/60" />
-              <span className="text-slate-100">Galápagos (Insular)</span>
+              <span className="text-slate-100">Galápagos</span>
             </div>
           </div>
 
           {/* Interactive Region Filter Pills */}
-          <div className="sm:absolute sm:top-4 sm:right-4 z-20 flex gap-1 bg-slate-900/90 border border-white/10 p-0.5 rounded-lg text-[9px] backdrop-blur-md select-none">
+          <div className="sm:absolute sm:top-4 sm:right-4 z-20 flex gap-1 bg-slate-900/90 border border-white/10 p-0.5 rounded-lg text-xs backdrop-blur-md select-none">
             {["all", "costa", "sierra", "oriente", "insular"].map((f) => (
               <button
                 key={f}
                 onClick={() => setRegionFilter(f)}
-                className={`px-2 py-1 rounded capitalize font-medium cursor-pointer transition ${
+                className={`px-2 py-1 rounded capitalize font-semibold cursor-pointer transition ${
                   regionFilter === f
                     ? "bg-emerald-600 text-white font-bold"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
-                {f === "all" ? "Todo" : f}
+                {f === "all" ? "Todo" : f === "insular" ? "Islas" : f}
               </button>
             ))}
           </div>
@@ -355,30 +347,8 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
                   <line x1="460" y1="10" x2="460" y2="390" />
                 </g>
 
-                {/* Grid values */}
-                <g fill="#64748b" fontSize="8" fontFamily="monospace" opacity="0.6" className="select-none pointer-events-none">
-                  <text x="4" y="53">0° Lat (Línea Equinoccial)</text>
-                  <text x="4" y="153">1°S</text>
-                  <text x="4" y="253">2°S</text>
-                  <text x="4" y="353">3°S</text>
-                  <text x="104" y="394" textAnchor="middle">80°W</text>
-                  <text x="224" y="394" textAnchor="middle">79°W</text>
-                  <text x="344" y="394" textAnchor="middle">78°W</text>
-                  <text x="464" y="394" textAnchor="middle">77°W</text>
-                </g>
 
-                {/* Physical marine geography label accents mimicking paper charts */}
-                <g className="select-none pointer-events-none" fill="#38bdf8" opacity="0.25" fontFamily="sans-serif">
-                  <text x="45" y="315" fontSize="10" fontWeight="bold" letterSpacing="2" transform="rotate(-15, 45, 315)">
-                    OCÉANO PACÍFICO
-                  </text>
-                  <text x="30" y="160" fontSize="7" fontWeight="medium" letterSpacing="1.5" transform="rotate(-12, 30, 160)">
-                    CARNEGIE RIDGE
-                  </text>
-                  <text x="65" y="282" fontSize="7" fontWeight="bold" letterSpacing="0.8" transform="rotate(-5, 65, 282)" fill="#7dd3fc" opacity="0.4">
-                    Golfo de Guayaquil
-                  </text>
-                </g>
+                <text x="26" y="345" fontSize="18" fontWeight="600" fill="#7dd3fc" opacity="0.55" className="select-none pointer-events-none">Pacífico</text>
 
                 {/* GALAPAGOS INSET BOX FRAME */}
                 <rect 
@@ -387,15 +357,13 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
                   width="120" 
                   height="115" 
                   rx="16" 
-                  fill="#020617/60" 
+                  fill="#020617" fillOpacity="0.6" 
                   stroke="#0ea5e9" 
                   strokeWidth="1.2" 
                   strokeDasharray="4 3" 
                   className="opacity-40"
                 />
-                <text x="20" y="24" fill="#38bdf8" fontSize="9" fontWeight="bold" fontFamily="monospace" className="select-none tracking-wider opacity-90">
-                  GALÁPAGOS
-                </text>
+                <text x="70" y="117" textAnchor="middle" fontSize="19" fontWeight="700" fill="#e0f2fe" className="select-none pointer-events-none">Galápagos</text>
 
                 {/* Simplified Insular Islands */}
                 <circle cx="34" cy="65" r="9" fill="#0ea5e9" fillOpacity="0.25" stroke="#0ea5e9" strokeWidth="1.2" />
@@ -464,16 +432,13 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
                   {/* Volcán Cotopaxi */}
                   <circle cx="180" cy="138" r="2.5" fill="#ffffff" />
                   <circle cx="180" cy="138" r="5" fill="#ef4444" fillOpacity="0.4" className="animate-ping" style={{ animationDuration: "3s" }} />
-                  <text x="186" y="141" fill="#fca5a5" fontSize="6.5" fontWeight="bold" fontFamily="monospace">Cotopaxi</text>
 
                   {/* Volcán Chimborazo (Highest peak) */}
                   <circle cx="178" cy="198" r="3" fill="#ffffff" />
                   <circle cx="178" cy="198" r="6" fill="#ef4444" fillOpacity="0.4" className="animate-ping" style={{ animationDuration: "2.5s" }} />
-                  <text x="184" y="201" fill="#fca5a5" fontSize="6.5" fontWeight="bold" fontFamily="monospace">Chimborazo</text>
 
                   {/* Volcán Active Tungurahua */}
                   <circle cx="204" cy="166" r="2.5" fill="#f59e0b" />
-                  <text x="210" y="169" fill="#fde047" fontSize="5.5" fontWeight="black" fontFamily="monospace">Tungurahua</text>
                 </g>
 
                 {/* 3. ORIENTE SVG PATH SECTION (Dense organic Amazon green) */}
@@ -490,15 +455,11 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
                 />
 
                 {/* Projections Visual labels */}
-                <text x="310" y="150" fill="#22c55e" fillOpacity="0.75" fontSize="11" fontWeight="bold" fontFamily="sans-serif" className="select-none tracking-wider pointer-events-none">
-                  ORIENTE (AMAZONÍA)
-                </text>
-                <text x="148" y="274" fill="#fbbf24" fillOpacity="0.7" fontSize="10" fontWeight="bold" fontFamily="sans-serif" className="select-none tracking-wide pointer-events-none" transform="rotate(-90, 148, 274)">
-                  SIERRA (ANDES)
-                </text>
-                <text x="96" y="160" fill="#10b981" fillOpacity="0.75" fontSize="11" fontWeight="bold" fontFamily="sans-serif" className="select-none tracking-wide pointer-events-none">
-                  COSTA
-                </text>
+                <g className="select-none pointer-events-none" fontSize="20" fontWeight="700" fill="#fff" stroke="#022c22" strokeWidth="4" strokeLinejoin="round" style={{ paintOrder: "stroke" }} textAnchor="middle">
+                  <text x="305" y="190">Oriente</text>
+                  <text x="172" y="290" transform="rotate(-90, 172, 290)">Sierra</text>
+                  <text x="104" y="165">Costa</text>
+                </g>
 
                 {/* HEATMAP LAYER POINTS (Render radial glow shapes centered around coordinates) */}
                 {mapMode === "heatmap" && filteredLocations.map((loc) => {
@@ -641,7 +602,7 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
                   >
                     {/* Header of popover with closing button */}
                     <div className="flex items-center justify-between border-b border-white/5 pb-1.5 select-none">
-                      <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${badgeColors[cat] || badgeColors.other}`}>
+                      <span className={`text-sm font-bold px-2 py-0.5 rounded-full border ${badgeColors[cat] || badgeColors.other}`}>
                         {catNames[cat] || "Residuo"}
                       </span>
                       <button 
@@ -649,7 +610,7 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
                           e.stopPropagation();
                           setSelectedPin(null);
                         }}
-                        className="text-slate-400 hover:text-white transition text-xs font-mono p-1 rounded hover:bg-white/15 leading-none cursor-pointer"
+                        className="text-slate-400 hover:text-white transition text-sm tabular-nums p-1 rounded hover:bg-white/15 leading-none cursor-pointer"
                         title="Cerrar detalles"
                       >
                         ✕
@@ -684,10 +645,10 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
 
                       {/* Text descriptions */}
                       <div className="flex-1 min-w-0">
-                        <h5 className="text-[11px] font-bold text-white truncate font-display leading-tight" title={classification?.spanishMaterialName}>
+                        <h5 className="text-sm font-bold text-white truncate leading-tight" title={classification?.spanishMaterialName}>
                           {classification?.spanishMaterialName || "Residuo detectado"}
                         </h5>
-                        <p className="text-[9px] text-slate-400 font-mono mt-0.5">
+                        <p className="text-xs text-slate-400 tabular-nums mt-0.5">
                           En {EC_PROVINCES.find(p => {
                             const dLat = Math.abs(p.lat - (pinDetails.location?.lat || 0));
                             const dLng = Math.abs(p.lng - (pinDetails.location?.lng || 0));
@@ -695,17 +656,17 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
                           })?.name.split(" ")[0] || "Ecuador"}
                         </p>
                         <div className="flex flex-col gap-0.5 mt-1">
-                          <span className="text-[9.5px] text-emerald-400 font-bold font-mono">
+                          <span className="text-xs text-emerald-400 font-bold tabular-nums">
                             ♻️ {classification?.co2OffsetEstimate || `Evita ${pinDetails.co2}g CO2`}
                           </span>
-                          <span className="text-[8.5px] text-slate-300 font-medium">
+                          <span className="text-xs text-slate-300 font-semibold">
                             ⚖️ Peso: {pinDetails.weight >= 1000 ? `${(pinDetails.weight / 1000).toFixed(2)} kg` : `${pinDetails.weight} g`}
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="text-[8.5px] text-slate-400 bg-slate-950/40 p-1.5 rounded-lg italic leading-normal border border-white/5 line-clamp-2">
+                    <div className="text-xs text-slate-400 bg-slate-950/40 p-1.5 rounded-lg italic leading-normal border border-white/5 line-clamp-2">
                       {classification?.summaryText || "Reporte ecológico procesado por IA."}
                     </div>
                   </motion.div>
@@ -717,17 +678,14 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
             {validScanLocations.length === 0 && (
               <div className="absolute inset-x-8 bottom-10 bg-slate-900/90 border border-emerald-500/20 rounded-2xl p-4 text-center select-none backdrop-blur-md">
                 <SapoLogo className="w-9 h-9 mx-auto mb-2 animate-bounce" />
-                <h4 className="text-xs font-bold text-white uppercase tracking-wider font-display">Ecomapa Vacío</h4>
-                <p className="text-[10px] text-slate-300 mt-1 leading-relaxed">
+                <h4 className="text-base font-bold text-white">Aún no hay registros</h4>
+                <p className="text-xs text-slate-300 mt-1 leading-relaxed">
                   Todavía no tienes registros con ubicación. Escanea un residuo con el GPS activado, o prueba el modo de práctica.
                 </p>
               </div>
             )}
           </div>
 
-          <span className="text-[9px] font-mono text-slate-500 text-center select-none mt-2">
-            Proyección cartográfica cónica aproximada del territorio ecuatoriano nacional.
-          </span>
         </div>
 
         {/* Right Column: Simulated triggers & Province stats summaries (5 columns) */}
@@ -747,35 +705,35 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[9px] font-mono font-bold text-orange-400 uppercase bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
+                      <span className="text-xs tabular-nums font-bold text-orange-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
                         Detalles del Reporte
                       </span>
                       <button 
                         onClick={() => setSelectedPin(null)}
-                        className="text-[10px] text-slate-400 hover:text-white cursor-pointer hover:underline"
+                        className="text-xs text-slate-400 hover:text-white cursor-pointer hover:underline"
                       >
                         Desmarcar
                       </button>
                     </div>
 
-                    <h4 className="text-base font-bold font-display text-white">
+                    <h4 className="text-base font-bold text-white">
                       {selectedPin.classifications[0].spanishMaterialName}
                     </h4>
 
-                    <p className="text-[11px] text-slate-300 leading-relaxed font-sans">
+                    <p className="text-sm text-slate-300 leading-relaxed">
                       {selectedPin.classifications[0].summaryText}
                     </p>
 
                     <div className="grid grid-cols-2 gap-2 pt-2.5">
                       <div className="bg-white/5 border border-white/5 rounded-xl p-2 flex flex-col">
-                        <span className="text-[8px] text-slate-400 font-mono uppercase tracking-wider">Fecha-Hora</span>
-                        <span className="text-[10px] text-stone-200 mt-0.5 truncate font-medium">
+                        <span className="text-xs text-slate-400 tabular-nums">Fecha-Hora</span>
+                        <span className="text-xs text-stone-200 mt-0.5 truncate font-semibold">
                           {new Date(selectedPin.timestamp).toLocaleString()}
                         </span>
                       </div>
                       <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-2 flex flex-col">
-                        <span className="text-[8px] text-emerald-400 font-mono uppercase tracking-wider">CO₂ Mitigada</span>
-                        <span className="text-[10px] text-emerald-300 mt-0.5 font-bold font-mono">
+                        <span className="text-xs text-emerald-400 tabular-nums">CO₂ Mitigada</span>
+                        <span className="text-xs text-emerald-300 mt-0.5 font-bold tabular-nums">
                           {Math.round(selectedPin.classifications.reduce((sum, c) => sum + (c.co2OffsetGrams ?? 0), 0))}g CO2
                         </span>
                       </div>
@@ -784,7 +742,7 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
 
                   <div className="bg-emerald-950/20 border border-emerald-900/30 p-2.5 rounded-2xl flex items-start gap-2.5">
                     <span className="text-lg">🐸</span>
-                    <p className="text-[10px] text-emerald-300 italic leading-relaxed">
+                    <p className="text-xs text-emerald-300 italic leading-relaxed">
                       {isSimulating ? "Este es un ejemplo para practicar con el mapa." : "¡Bien hecho! Separar este residuo ayuda a que pueda aprovecharse."}
                     </p>
                   </div>
@@ -798,25 +756,22 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
                   className="space-y-4 flex-1 flex flex-col justify-between min-h-[220px]"
                 >
                   <div className="space-y-2">
-                    <span className="text-[9px] font-mono font-bold text-emerald-400 uppercase bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 tracking-wider">
-                      {isSimulating ? "Modo práctica" : "Tus registros"}
-                    </span>
-                    <h4 className="text-base font-black font-display text-white">
+                    <h3 className="text-xl font-bold text-white">
                       {isSimulating ? "Datos de ejemplo" : "Resumen de tus registros"}
-                    </h4>
+                    </h3>
                     
-                    <p className="text-[11px] text-slate-300 leading-relaxed">
+                    <p className="text-sm text-slate-300 leading-relaxed">
                       {isSimulating ? "Estos puntos son ejemplos. No se guardan ni suman a tus estadísticas." : "Toca un marcador del mapa para ver su ficha. Solo se cuentan los registros con ubicación."}
                     </p>
 
                     <div className="grid grid-cols-2 gap-3 pt-3">
                       <div className="bg-white/5 border border-white/5 rounded-2xl p-3 flex flex-col justify-between">
-                        <span className="text-[8px] font-mono uppercase text-slate-400 tracking-wide">Registros</span>
-                        <span className="text-xl font-bold text-white font-mono mt-1">{validScanLocations.length}</span>
+                        <span className="text-xs tabular-nums text-slate-400">Registros</span>
+                        <span className="text-xl font-bold text-white tabular-nums mt-1">{validScanLocations.length}</span>
                       </div>
                       <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-3 flex flex-col justify-between">
-                        <span className="text-[8px] font-mono uppercase text-emerald-400 tracking-wide font-medium">CO₂ evitado</span>
-                        <span className="text-xl font-bold text-emerald-300 font-mono mt-1">
+                        <span className="text-xs tabular-nums text-emerald-400 font-semibold">CO₂ evitado</span>
+                        <span className="text-xl font-bold text-emerald-300 tabular-nums mt-1">
                           {Math.round(statsByRegion.totalCo2)}g
                         </span>
                       </div>
@@ -825,8 +780,8 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
 
                   <div className="bg-slate-950 p-3 rounded-2xl border border-white/5 flex items-center justify-between">
                     <div>
-                      <span className="text-[8px] text-slate-500 font-mono uppercase block">Sólidos recuperados</span>
-                      <span className="text-xs font-bold text-emerald-400 font-mono mt-0.5">
+                      <span className="text-xs text-slate-400 tabular-nums block">Sólidos recuperados</span>
+                      <span className="text-sm font-bold text-emerald-400 tabular-nums mt-0.5">
                         {Math.round(statsByRegion.totalWeight / 1000 * 100) / 100} kg de residuos
                       </span>
                     </div>
@@ -840,28 +795,27 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
           {/* B. Simular scans triggers list */}
           <div className="bg-slate-900/60 border border-white/5 p-4 rounded-3xl space-y-3 shadow-md">
             <div className="flex items-center justify-between">
-              <span className="text-[9px] font-bold uppercase tracking-wider font-mono text-emerald-400 flex items-center gap-1.5">
-                <Sparkles className="w-3 h-3 text-emerald-400" />
+              <span className="text-lg font-bold text-white">
                 Modo de práctica
               </span>
               {isSimulating ? (
                 <button
                   onClick={() => { setSimulated([]); setSelectedPin(null); }}
-                  className="text-[10px] font-bold text-emerald-300 hover:underline cursor-pointer"
+                  className="text-xs font-bold text-emerald-300 hover:underline cursor-pointer"
                 >
                   Volver a mis registros
                 </button>
               ) : history.length > 0 && (
                 <button
                   onClick={() => { if (window.confirm("¿Borrar todo tu historial de este dispositivo? No se puede deshacer.")) onClearHistory(); }}
-                  className="text-[9px] font-bold text-rose-400 hover:underline cursor-pointer transition flex items-center gap-1"
+                  className="text-xs font-bold text-rose-400 hover:underline cursor-pointer transition flex items-center gap-1"
                 >
                   <Trash2 className="w-2.5 h-2.5" /> Borrar historial
                 </button>
               )}
             </div>
             
-            <p className="text-[10px] text-slate-300 leading-relaxed">
+            <p className="text-sm text-slate-300 leading-relaxed">
               Toca una provincia para agregar un punto de ejemplo y ver cómo cambia el mapa. No se guarda ni se mezcla con tus registros.
             </p>
 
@@ -871,10 +825,10 @@ export default function EcuadorMap({ history, onClearHistory }: EcuadorMapProps)
                 <button
                   key={prov.name}
                   onClick={() => handleSimulateInProvince(prov)}
-                  className="bg-slate-900 hover:bg-emerald-950/40 border border-white/5 hover:border-emerald-500/30 text-slate-300 hover:text-emerald-350 py-1.5 px-2 rounded-xl text-[10px] font-semibold text-left transition-all truncate flex items-center justify-between cursor-pointer group"
+                  className="bg-slate-900 hover:bg-emerald-950/40 border border-white/5 hover:border-emerald-500/30 text-slate-300 hover:text-emerald-350 py-1.5 px-2 rounded-xl text-xs font-semibold text-left transition-all truncate flex items-center justify-between cursor-pointer group"
                 >
                   <span className="truncate group-hover:translate-x-0.5 transition-transform">{prov.name}</span>
-                  <Plus className="w-3 h-3 text-slate-500 group-hover:text-emerald-400 shrink-0" />
+                  <Plus className="w-3 h-3 text-slate-400 group-hover:text-emerald-400 shrink-0" />
                 </button>
               ))}
             </div>
