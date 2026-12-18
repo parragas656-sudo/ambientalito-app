@@ -63,7 +63,7 @@ export default function Welcome({ needsProfile, skipSplash = false, onSelect, on
       role="dialog"
       aria-modal="true"
       aria-label="Inicio de Ambientalito"
-      className="fixed inset-0 z-[110] overflow-y-auto bg-[radial-gradient(circle_at_50%_30%,#065f46_0%,#022c22_55%,#020617_100%)] text-white"
+      className="tema-fijo fixed inset-0 z-[110] overflow-y-auto bg-[radial-gradient(circle_at_50%_30%,#065f46_0%,#022c22_55%,#020617_100%)] text-white"
       onClick={step === "logo" ? leaveLogo : undefined}
     >
       {!reduced && (

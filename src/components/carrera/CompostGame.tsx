@@ -106,7 +106,7 @@ export default function CompostGame() {
   const soil = `rgb(${Math.round(146 - 92 * done)} ${Math.round(94 - 62 * done)} ${Math.round(42 - 26 * done)})`;
 
   return (
-    <div className="relative mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-slate-900">
+    <div className="tema-fijo relative mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-slate-900">
       <div className="px-4 pt-3">
         <div className="flex justify-between text-sm font-bold text-white"><span>Día {days}</span><span>Compost {Math.floor(pile.progress)} %</span></div>
         <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-slate-700" role="progressbar" aria-label="Avance del compost" aria-valuenow={Math.floor(pile.progress)} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-lime-400 transition-[width] duration-200" style={{ width: `${pile.progress}%` }} /></div>

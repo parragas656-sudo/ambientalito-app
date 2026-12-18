@@ -164,7 +164,7 @@ export default function DroneGame() {
   const key = (fn: () => void) => (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
 
   return (
-    <div className="relative mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-slate-900">
+    <div className="tema-fijo relative mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-slate-900">
       <div className="flex items-center gap-3 px-4 pt-3">
         <span className="text-sm font-bold text-white">Lote {level + 1}</span>
         <div className="flex flex-1 items-center gap-2" role="timer" aria-label={`Faltan ${time} segundos para la lluvia`}>

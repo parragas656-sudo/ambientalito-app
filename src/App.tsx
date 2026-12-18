@@ -44,6 +44,7 @@ import Denuncia from "./components/denuncia/Denuncia";
 import AgroGuide from "./components/AgroGuide";
 import Normas from "./components/Normas";
 import { loadHistory, HISTORY_KEY } from "./lib/history";
+import TemaButton from "./components/TemaButton";
 import InstallButton from "./components/InstallButton";
 import { motion, AnimatePresence } from "motion/react";
 
@@ -1034,35 +1035,36 @@ export default function App() {
       </AnimatePresence>
       
       {/* Immersive Frosted Background Blurs */}
-      <div className="absolute -top-24 -left-24 w-96 h-96 bg-emerald-400 rounded-full blur-[120px] opacity-15 pointer-events-none" />
-      <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-sky-400 rounded-full blur-[120px] opacity-15 pointer-events-none" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-teal-500 rounded-full blur-[160px] opacity-10 pointer-events-none" />
+      <div className="luces absolute -top-24 -left-24 w-96 h-96 bg-emerald-400 rounded-full blur-[120px] opacity-15 pointer-events-none" />
+      <div className="luces absolute -bottom-24 -right-24 w-96 h-96 bg-sky-400 rounded-full blur-[120px] opacity-15 pointer-events-none" />
+      <div className="luces absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-teal-500 rounded-full blur-[160px] opacity-10 pointer-events-none" />
 
       {/* Upper Navigation Header */}
-      <header className="relative md:sticky md:top-0 z-40 bg-slate-950/40 backdrop-blur-xl border-b border-white/10 px-6 py-4">
+      <header className="relative md:sticky md:top-0 z-40 bg-slate-950/40 backdrop-blur-xl border-b border-white/10 px-4 sm:px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 min-[380px]:gap-2.5">
             <div className="p-1 bg-emerald-950/40 rounded-xl border border-emerald-500/30 shadow-md shadow-emerald-500/5 hover:scale-105 transition-transform duration-300">
               <SapoLogo className="w-8 h-8 select-none" />
             </div>
             <div>
-              <h1 className="text-xl font-extrabold text-white flex items-center gap-1.5">
-                Ambientalito <span className="text-emerald-400 text-sm animate-pulse">🍀</span> <span className="opacity-70 text-sm font-normal hidden sm:inline-block">| Diagnóstico & Gestión de Residuos</span>
+              <h1 className="text-base min-[380px]:text-xl font-extrabold text-white flex items-center gap-1.5">
+                Ambientalito <span className="hidden min-[430px]:inline text-emerald-400 text-sm animate-pulse">🍀</span> <span className="opacity-70 text-sm font-normal hidden sm:inline-block">| Diagnóstico & Gestión de Residuos</span>
               </h1>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {profile && (
               <button
                 type="button"
                 onClick={() => setWelcome("choose")}
                 aria-label={`Perfil: ${PROFILES[profile].name}. Cambiar`}
-                className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-white hover:bg-white/10 cursor-pointer"
+                className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-2.5 sm:px-3 text-sm font-semibold text-white hover:bg-white/10 cursor-pointer"
               >
                 <span aria-hidden="true">{PROFILES[profile].icon}</span>
                 <span className="hidden sm:inline">{PROFILES[profile].name}</span>
               </button>
             )}
+            <TemaButton />
             <InstallButton />
           </div>
         </div>

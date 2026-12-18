@@ -71,19 +71,19 @@ export default function CompostCalc() {
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <section className="rounded-3xl border border-white/10 bg-slate-900/70 p-5 text-center lg:sticky lg:top-24 lg:order-2" aria-label="Resultado">
           <svg viewBox="0 0 300 166" className="mx-auto w-full max-w-xs" role="img" aria-label={a.total ? `${a.level}. Carbono y nitrógeno ${Math.round(a.cn)} a 1` : "Sin materiales"}>
-            <path d={arc(90, 10)} fill="none" stroke="#1e293b" strokeWidth="30" />
+            <path d={arc(90, 10)} fill="none" className="text-slate-400" stroke="currentColor" strokeOpacity=".3" strokeWidth="30" />
             <path d={arc(90, 40)} fill="none" stroke="#b7813a" strokeWidth="24" />
             <path d={arc(20, 10)} fill="none" stroke="#2f855a" strokeWidth="24" />
             <path d={arc(40, 20)} fill="none" stroke="#facc15" strokeWidth="24" />
             <path d={arc(35, 25)} fill="none" stroke="#a3e635" strokeWidth="32" />
             <motion.g initial={false} animate={{ rotate: a.total ? angle(a.cn) - 270 : -90 }} transition={{ type: "spring", stiffness: 90, damping: 13 }} style={{ originX: 0.5, originY: 1 }}>
-              <path d="M144 136 150 42l6 94Z" fill="#fff" stroke="#0f172a" strokeWidth="2" strokeLinejoin="round" />
+              <path d="M144 136 150 42l6 94Z" className="text-white" fill="currentColor" stroke="#0f172a" strokeWidth="2" strokeLinejoin="round" />
             </motion.g>
-            <circle cx="150" cy="136" r="11" fill="#fff" stroke="#0f172a" strokeWidth="3" />
-            <text x="40" y="161" textAnchor="middle" fontSize="16" fontWeight="700" fill="#e9c46a">Seco</text><text x="260" y="161" textAnchor="middle" fontSize="16" fontWeight="700" fill="#86efac">Verde</text>
+            <circle cx="150" cy="136" r="11" className="text-white" fill="currentColor" stroke="#0f172a" strokeWidth="3" />
+            <text x="40" y="161" textAnchor="middle" fontSize="16" fontWeight="700" className="texto-acento" style={{ "--acento": "#e9c46a" } as React.CSSProperties}>Seco</text><text x="260" y="161" textAnchor="middle" fontSize="16" fontWeight="700" className="texto-acento" style={{ "--acento": "#86efac" } as React.CSSProperties}>Verde</text>
           </svg>
           <div role="status">
-            <p className="mt-1 text-3xl font-extrabold" style={{ color: a.total ? color : "#fff" }}>{a.total ? a.level : "Agrega materiales"}</p>
+            <p className="texto-acento mt-1 text-3xl font-extrabold" style={{ "--acento": a.total ? color : "#94a3b8" } as React.CSSProperties}>{a.total ? a.level : "Agrega materiales"}</p>
             {a.total > 0 && (
               <p className="mt-1 text-base leading-snug text-slate-200">
                 {need ? <>Está {a.level === "Deficiente" ? "muy" : "un poco"} {a.dryness}. Agrega <strong className="text-white">{fmt(need.kg)} kg</strong> de {need.material.name.toLowerCase()}.</> : "La proporción de seco y verde es la correcta."}

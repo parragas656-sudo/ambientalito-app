@@ -206,8 +206,8 @@ export default function Denuncia() {
                 {d.gps ? <button type="button" onClick={() => set({ gps: null })} className="mt-1 py-2 text-sm text-slate-300 underline underline-offset-4 cursor-pointer">Quitar ubicación</button> : <p className="mt-1.5 text-sm text-slate-400">Úsala solo si estás en el lugar del problema.</p>}
               </Field>
               <div className="grid grid-cols-2 gap-4">
-                <Field label="Fecha" htmlFor="dn-fecha" error={errors.fecha}><input id="dn-fecha" type="date" max={isoDay()} value={d.fecha} onChange={(e) => set({ fecha: e.target.value })} className={`${input} [color-scheme:dark]`} /></Field>
-                <Field label="Hora (opcional)" htmlFor="dn-hora"><input id="dn-hora" type="time" value={d.hora} onChange={(e) => set({ hora: e.target.value })} className={`${input} [color-scheme:dark]`} /></Field>
+                <Field label="Fecha" htmlFor="dn-fecha" error={errors.fecha}><input id="dn-fecha" type="date" max={isoDay()} value={d.fecha} onChange={(e) => set({ fecha: e.target.value })} className={`${input}`} /></Field>
+                <Field label="Hora (opcional)" htmlFor="dn-hora"><input id="dn-hora" type="time" value={d.hora} onChange={(e) => set({ hora: e.target.value })} className={`${input}`} /></Field>
               </div>
               <Field label="¿Cuántas veces lo has visto?"><div className="flex flex-wrap gap-2">{([["una", "Una vez"], ["varias", "Varias veces"], ["siempre", "Casi todos los días"]] as const).map(([k, t]) => <button key={k} type="button" aria-pressed={d.frecuencia === k} onClick={() => set({ frecuencia: k })} className={chip(d.frecuencia === k)}>{t}</button>)}</div></Field>
               <Field label="¿El problema sigue hoy?"><div className="flex flex-wrap gap-2">{([[true, "Sí, sigue"], [false, "Ya no"]] as const).map(([k, t]) => <button key={t} type="button" aria-pressed={d.sigue === k} onClick={() => set({ sigue: k })} className={chip(d.sigue === k)}>{t}</button>)}</div></Field>

@@ -88,7 +88,7 @@ export default function Inicio({ profile, onOpen, onChangeProfile }: Props) {
 
   return (
     <div className="space-y-8">
-      <section className="relative overflow-hidden rounded-3xl p-6 md:p-8" style={{ background: career.hero }}>
+      <section className="tema-fijo relative overflow-hidden rounded-3xl p-6 md:p-8" style={{ background: career.hero }}>
         <span className="pointer-events-none absolute -bottom-6 -right-3 select-none text-[9rem] leading-none opacity-25" aria-hidden="true">{info.icon}</span>
         <div className="relative max-w-xl">
           <p className="text-sm font-semibold text-white/85">
@@ -129,7 +129,7 @@ export default function Inicio({ profile, onOpen, onChangeProfile }: Props) {
                   <p className="text-lg font-bold leading-tight text-white">{step.title}</p>
                   <p className="mt-1 text-sm leading-relaxed text-slate-300">{step.text}</p>
                   {step.link && (
-                    <button type="button" onClick={() => onOpen(step.link!.tab)} className="mt-1 inline-flex items-center gap-1 py-1.5 text-sm font-bold underline-offset-4 hover:underline cursor-pointer" style={{ color: career.accent }}>
+                    <button type="button" onClick={() => onOpen(step.link!.tab)} className="mt-1 inline-flex items-center gap-1 py-1.5 text-sm font-bold underline-offset-4 hover:underline cursor-pointer texto-acento" style={{ "--acento": career.accent } as React.CSSProperties}>
                       {step.link.label} <ChevronRight className="h-4 w-4" />
                     </button>
                   )}

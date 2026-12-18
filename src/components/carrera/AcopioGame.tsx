@@ -115,7 +115,7 @@ export default function AcopioGame() {
   };
 
   return (
-    <div className="relative mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-slate-900">
+    <div className="tema-fijo relative mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-slate-900">
       <div className="flex items-center justify-between px-4 py-3 text-sm font-bold text-white">
         <span>Entrega {Math.min(index + 1, SHIFT)} de {SHIFT}</span><span>{score} {score === 1 ? "acierto" : "aciertos"}</span>
       </div>

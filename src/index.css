@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./temas.css";
 
 @theme {
   /* Una sola letra para toda la app. Viene incluida: se ve igual sin internet. */

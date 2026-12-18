@@ -636,7 +636,7 @@ export default function AmbientalitoGame() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="space-y-6 max-w-4xl mx-auto px-2" id="ambientalito-game-module">
+    <div className="tema-fijo space-y-6 max-w-4xl mx-auto px-2" id="ambientalito-game-module">
       
       {/* 🏡 TOY PLAYROOM TOP NAVBAR */}
       <div className="bg-yellow-400 text-slate-950 border-4 border-slate-900 rounded-3xl p-4 md:p-5 flex flex-col md:flex-row items-center justify-between gap-4 shadow-[6px_6px_0px_rgba(15,23,42,1)] relative overflow-hidden">

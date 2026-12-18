@@ -59,7 +59,7 @@ export default function CycleGame() {
   };
 
   return (
-    <div className="relative mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-emerald-950 p-4">
+    <div className="tema-fijo relative mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-emerald-950 p-4">
       <div className="flex justify-between text-sm font-bold text-white"><span>Parejas {found.length} de {PAIRS.length}</span><span>Intentos {tries}</span></div>
       <p role="status" className="flex min-h-[60px] items-center text-sm font-semibold leading-snug text-lime-100">{fact}</p>
       <div className="grid grid-cols-4 gap-2">

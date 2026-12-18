@@ -49,10 +49,11 @@ export default function InstallButton() {
       <button
         type="button"
         onClick={handleClick}
-        className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold px-3 py-2 rounded-xl transition cursor-pointer"
+        aria-label="Instalar la app"
+        className="flex h-11 min-w-11 items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold px-2.5 sm:px-3 rounded-xl transition cursor-pointer"
       >
         <Download className="w-4 h-4" />
-        <span>Instalar</span>
+        <span className="hidden sm:inline">Instalar</span>
       </button>
       {showIosHelp && (
         <div role="dialog" aria-label="Cómo instalar en iPhone" className="absolute right-0 top-full mt-2 w-64 bg-slate-900 border border-white/15 rounded-2xl p-4 shadow-2xl text-sm text-slate-200 leading-relaxed">
